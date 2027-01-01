@@ -12,8 +12,16 @@ const SUIT_PATHS: Record<Suit, string> = {
     'M12 2 a 4 4 0 0 1 3.8 5.2 A 4 4 0 1 1 15 14.5 c 0.3 1 1 2 2 3.5 H 7 c 1 -1.5 1.7 -2.5 2 -3.5 a 4 4 0 1 1 -0.8 -7.3 A 4 4 0 0 1 12 2 z',
 };
 
-export const SuitIcon = ({ suit, size, color }: { suit: Suit; size: number; color: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block' }}>
-    <path d={SUIT_PATHS[suit]} fill={color} />
+interface Props {
+  suit: Suit;
+  size: number;
+  color: string;
+  /** A thin line around it, for a light color on a white card. */
+  outline?: string;
+}
+
+export const SuitIcon = ({ suit, size, color, outline }: Props) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" overflow="visible" aria-hidden="true" style={{ display: 'block' }}>
+    <path d={SUIT_PATHS[suit]} fill={color} stroke={outline} strokeWidth={outline && 1.3} strokeLinejoin="round" />
   </svg>
 );

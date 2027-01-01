@@ -48,6 +48,7 @@ import {
 } from "./scenario";
 import { START_STATES, openState, stateText } from "./states";
 import { barColor, useIsNewDesign } from "../../app/design";
+import { CardLookPanel } from "./CardLookPanel";
 import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
 
@@ -129,6 +130,8 @@ export function TestLab() {
 
   return (
     <>
+      {/* On the ranking of the score tracker, where the cards are. */}
+      {!open && isNew && playing && gameType !== "play" && gameView === "new" && <CardLookPanel />}
       {!open && (
         <Paper
           elevation={6}
