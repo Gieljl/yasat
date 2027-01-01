@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  Avatar,
   Box,
   Button,
   Divider,
@@ -24,6 +23,7 @@ import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { FullScreenDialog } from "../../components/FullScreenDialog";
 import type { RoundStatEvent } from "../game/roundScoring";
 import { addScores, selectScoreState } from "../game/scoreSlice";
+import { PlayerAvatar } from "../players/PlayerAvatar";
 import { selectPlayers } from "../players/playersSlice";
 import { selectSettings } from "../settings/settingsSlice";
 import {
@@ -68,6 +68,13 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   const message =
     error ?? (allEntered && caller === null ? "Select the player who called Yasat 🎉" : null);
 
+  const goTo = (id: number) => {
+    const field = fields.current[id];
+    // Only as far as needed: by itself an iPhone also moves the whole page.
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView?.({ block: "nearest" });
+  };
+
   const start = () => {
     setInputs({});
     setChosen(null);
@@ -83,7 +90,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
     setError(null);
     // The number keys of a phone have no Enter: go on by itself.
     const next = ids[index + 1];
-    if (isComplete(raw) && next !== undefined && !inputs[next]) fields.current[next]?.focus();
+    if (isComplete(raw) && next !== undefined && !inputs[next]) goTo(next);
   };
 
   const save = () => {
@@ -167,12 +174,9 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
                   spacing={1.5}
                   sx={{ py: 1.5 }}
                 >
-                  <Avatar sx={{ bgcolor: player.color }} variant="rounded">
-                    {player.name.slice(0, 2)}
-                  </Avatar>
+                  <PlayerAvatar name={player.name} color={player.color} size={52} />
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography noWrap>{player.name}</Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="body2" color="text.secondary">
                       {t("total {points}", { points: total })}
                     </Typography>
                   </Box>
@@ -183,7 +187,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
                       const next = ids[index + 1];
                       if (e.key !== "Enter" || next === undefined) return;
                       e.preventDefault();
-                      fields.current[next]?.focus();
+                      goTo(next);
                     }}
                     autoFocus={index === 0}
                     autoComplete="off"

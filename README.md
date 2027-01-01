@@ -32,7 +32,7 @@ yarn test --run  # single run, as in CI
 
 ### Test version (`/test/`)
 
-`/test/` (menu → Test scenarios) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker or against the bots. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/`.
+`/test/` (menu → Settings → Test scenarios) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker or against the bots. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/`.
 
 The scoring rules are those of the score tracker, in `src/features/game/roundScoring.ts`. The cases in `roundScoring.scenarios.json` fill the panel and are tested against the tracker and the bots game, so add a case there when a rule changes.
 

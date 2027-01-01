@@ -14,8 +14,10 @@ import {
   Stack,
   Switch,
 } from "@mui/material";
+import ScienceIcon from "@mui/icons-material/Science";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { getLanguage, setLanguage, t, type Language } from "../../app/language";
+import { APP_URL, TEST_URL, isTestMode } from "../../app/testMode";
 import { setGameView } from "../game/gameSlice";
 import { WeightedValuesScreen } from "../stats/WeightedValues";
 import {
@@ -113,6 +115,13 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             </Stack>
             <Button variant="outlined" onClick={() => setWeightsOpen(true)}>
               {t("Weighted values")}
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<ScienceIcon />}
+              href={isTestMode ? APP_URL : TEST_URL}
+            >
+              {isTestMode ? t("Leave test mode") : t("Test scenarios")}
             </Button>
           </Stack>
         </DialogContent>
