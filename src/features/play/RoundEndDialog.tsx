@@ -26,7 +26,9 @@ import {
   selectPlayTotals,
 } from './playSlice';
 import PlayingCard from './PlayingCard';
+import { shownName } from './playText';
 import { EVENT_LABELS } from './eventLabels';
+import { t } from '../../app/language';
 
 export const RoundEndDialog: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -59,11 +61,11 @@ export const RoundEndDialog: React.FC = () => {
   return (
     <Dialog open={true} maxWidth="sm" fullWidth>
       <DialogTitle>
-        Round {result.roundIndex + 1} — {result.callerWon ? 'Yasat!' : 'Owned!'}
+        {t('Round {round}', { round: result.roundIndex + 1 })} — {result.callerWon ? 'Yasat!' : 'Owned!'}
       </DialogTitle>
       <DialogContent dividers>
         <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-          Caller: {names[result.callerId] ?? result.callerId}
+          {t('Caller: {name}', { name: shownName(names[result.callerId] ?? result.callerId) })}
         </Typography>
         <List dense disablePadding>
           {result.perPlayer.map((p) => {
@@ -84,12 +86,15 @@ export const RoundEndDialog: React.FC = () => {
                       useFlexGap
                     >
                       <Typography sx={{ fontWeight: 600 }}>
-                        {names[p.playerId] ?? p.playerId}
-                        {p.playerId === result.callerId && ' (caller)'}
+                        {shownName(names[p.playerId] ?? p.playerId)}
+                        {p.playerId === result.callerId && ` ${t('(caller)')}`}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        hand {p.handPoints} · +{p.pointsAdded} · total{' '}
-                        {totals[p.playerId] ?? p.newTotal}
+                        {t('hand {hand} · +{added} · total {total}', {
+                          hand: p.handPoints,
+                          added: p.pointsAdded,
+                          total: totals[p.playerId] ?? p.newTotal,
+                        })}
                       </Typography>
                     </Stack>
                   }
@@ -118,10 +123,10 @@ export const RoundEndDialog: React.FC = () => {
         </List>
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleEnd}>End Game</Button>
+        <Button onClick={handleEnd}>{t('End Game')}</Button>
         <Box sx={{ flex: 1 }} />
         <Button variant="contained" onClick={handleNext}>
-          {gameOver ? 'Show Final Results' : 'Next Round'}
+          {gameOver ? t('Show Final Results') : t('Next Round')}
         </Button>
       </DialogActions>
     </Dialog>

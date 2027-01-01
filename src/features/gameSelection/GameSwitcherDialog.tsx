@@ -21,6 +21,7 @@ import { useRegicide } from "../regicide/RegicideContext";
 import { useFlip7 } from "../flip7/Flip7Context";
 import { RegicideLogo } from "../regicide/RegicideLogo";
 import { Flip7Logo } from "../flip7/Flip7Logo";
+import { t } from "../../app/language";
 
 interface Props {
   open: boolean;
@@ -48,9 +49,9 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle sx={{ pr: 6 }}>
-        Switch game
+        {t("Switch game")}
         <IconButton
-          aria-label="close"
+          aria-label={t("close")}
           onClick={onClose}
           sx={{ position: "absolute", right: 8, top: 8 }}
         >
@@ -109,7 +110,7 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
                           color: selected ? "#222" : "text.secondary",
                         }}
                       >
-                        {def.tagline}
+                        {t(def.tagline)}
                       </Typography>
                     </Stack>
                     {selected && (

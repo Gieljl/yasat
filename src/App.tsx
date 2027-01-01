@@ -53,6 +53,7 @@ import {
   MORDAUNTED_URL,
   useGameSelection,
 } from "./features/gameSelection/gameSelectionContext";
+import { t, useLanguage } from "./app/language";
 
 /** The panel of the test version (/test/), loaded only there. */
 const TestLab = React.lazy(() => import("./features/testlab/TestLab"));
@@ -117,7 +118,7 @@ function App() {
     if (trackerGameOver && !trackerNotifiedRef.current) {
       trackerNotifiedRef.current = true;
       enqueueSnackbar(
-        "Game length reached. Score entry disabled — review stats.",
+        t("Game length reached. Score entry disabled — review stats."),
         { variant: "info", autoHideDuration: 6000 },
       );
     }
@@ -197,7 +198,7 @@ function App() {
         <ScoresHistoryNew />
       )}
 
-      <ErrorBoundary fallback={<div>Something went wrong</div>}>
+      <ErrorBoundary fallback={<div>{t("Something went wrong")}</div>}>
         {gameStatus === "started" && gameView === "new" && gameType !== "play" && <PlayerRanking />}
         {gameStatus === "started" && gameView === "new" && gameType === "play" && <PlayPlayerRanking />}
         {gameStatus === "started" && gameView === "play" && <PlayTable />}
@@ -222,6 +223,7 @@ function App() {
           {gameStatus === "started" && gameView !== "play" && gameType !== "play" && (
             <>
               <IconButton
+                aria-label={t("Undo")}
                 disabled={scoreState.past.length < 2}
                 onClick={() => dispatch(ActionCreators.undo())}
                 color="secondary"
@@ -253,6 +255,7 @@ function App() {
               </IconButton>
 
               <IconButton
+                aria-label={t("Redo")}
                 disabled={scoreState.future.length === 0}
                 onClick={() => dispatch(ActionCreators.redo())}
                 color="secondary"
@@ -293,6 +296,8 @@ function App() {
 }
 
 export default function ToggleColorMode() {
+  // Renders the whole app again when the language changes: see app/language.ts.
+  useLanguage();
   const [mode, setMode] = React.useState<"light" | "dark">("dark");
   const [activeGame, setActiveGame] = React.useState<ActiveGame>("yasat");
   React.useEffect(() => {

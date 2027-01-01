@@ -11,7 +11,8 @@
  *    `jesterFlipsRemaining`.
  */
 
-import { Card, Rank, RANKS, Suit, SUITS } from "../play/engine/cards";
+import { Card, Rank, RANKS, Suit, SUITS, suitSymbol } from "../play/engine/cards";
+import { t } from "../../app/language";
 
 export type EnemyRank = "J" | "Q" | "K";
 
@@ -159,7 +160,7 @@ export type PlayKind =
  * Validate a selected set of cards and classify the play, or return an error.
  */
 export function classifyPlay(cards: Card[]): PlayKind | { error: string } {
-  if (cards.length === 0) return { error: "Select at least one card to play." };
+  if (cards.length === 0) return { error: t("Select at least one card to play.") };
 
   if (cards.length === 1) return { kind: "single", card: cards[0] };
 
@@ -181,15 +182,15 @@ export function classifyPlay(cards: Card[]): PlayKind | { error: string } {
     const rank = cards[0].rank;
     if (cards.some((c) => c.rank !== rank)) {
       return {
-        error: "Combos must be the same rank, or pair an Ace with one card.",
+        error: t("Combos must be the same rank, or pair an Ace with one card."),
       };
     }
     const sum = cards.reduce((s, c) => s + attackValue(c), 0);
-    if (sum > 10) return { error: "Combo total must be 10 or less." };
+    if (sum > 10) return { error: t("Combo total must be 10 or less.") };
     return { kind: "combo", cards };
   }
 
-  return { error: "Invalid selection." };
+  return { error: t("Invalid selection.") };
 }
 
 /**
@@ -236,7 +237,7 @@ export function applyPlay(
   state: RegicideState,
   selection: Card[],
 ): RegicideState | { error: string } {
-  if (state.phase !== "play") return { error: "Not in play phase." };
+  if (state.phase !== "play") return { error: t("Not in play phase.") };
 
   const cls = classifyPlay(selection);
   if ("error" in cls) return cls;
@@ -244,7 +245,7 @@ export function applyPlay(
   // Remove played cards from hand
   const playedIds = new Set(playCards(cls).map((c) => c.id));
   if (playCards(cls).some((c) => !state.hand.find((h) => h.id === c.id))) {
-    return { error: "Selected card not in hand." };
+    return { error: t("Selected card not in hand.") };
   }
 
   let s: RegicideState = {
@@ -298,10 +299,10 @@ export function applyJesterFlip(
   state: RegicideState,
 ): RegicideState | { error: string } {
   if (state.jesterFlipsRemaining <= 0) {
-    return { error: "No Jester flips remaining." };
+    return { error: t("No Jester flips remaining.") };
   }
   if (state.phase !== "play" && state.phase !== "damage") {
-    return { error: "Cannot flip Jester right now." };
+    return { error: t("Cannot flip Jester right now.") };
   }
   let tavern = state.tavern.slice();
   const discard = [...state.discard, ...state.hand];
@@ -316,14 +317,14 @@ export function applyJesterFlip(
     discard,
     hand,
     jesterFlipsRemaining: state.jesterFlipsRemaining - 1,
-    message: `Jester used — refilled to ${hand.length} cards.`,
+    message: t("Jester used — refilled to {count} cards.", { count: hand.length }),
   };
 }
 
 /** Yield = skip Steps 2-3, take enemy damage. */
 export function applyYield(state: RegicideState): RegicideState {
   if (state.phase !== "play") return state;
-  return enterDamagePhase({ ...state, message: "You yielded." });
+  return enterDamagePhase({ ...state, message: t("You yielded.") });
 }
 
 /**
@@ -334,17 +335,20 @@ export function resolveDamage(
   state: RegicideState,
   toDiscard: Card[],
 ): RegicideState | { error: string } {
-  if (state.phase !== "damage") return { error: "Not in damage phase." };
+  if (state.phase !== "damage") return { error: t("Not in damage phase.") };
 
   const required = Math.max(0, state.enemy.baseAttack - state.shield);
   const ids = new Set(toDiscard.map((c) => c.id));
   if (toDiscard.some((c) => !state.hand.find((h) => h.id === c.id))) {
-    return { error: "Selected card not in hand." };
+    return { error: t("Selected card not in hand.") };
   }
   const sum = toDiscard.reduce((acc, c) => acc + discardValue(c), 0);
   if (sum < required) {
     return {
-      error: `Need to discard at least ${required}. Selected ${sum}.`,
+      error: t("Need to discard at least {points}. Selected {selected}.", {
+        points: required,
+        selected: sum,
+      }),
     };
   }
   return {
@@ -354,8 +358,8 @@ export function resolveDamage(
     phase: "play",
     message:
       required === 0
-        ? "Shields absorbed the attack."
-        : `Took ${required} damage.`,
+        ? t("Shields absorbed the attack.")
+        : t("Took {points} damage.", { points: required }),
   };
 }
 
@@ -368,7 +372,7 @@ function enterDamagePhase(s: RegicideState): RegicideState {
     return {
       ...s,
       phase: "play",
-      message: "Shields absorbed the attack.",
+      message: t("Shields absorbed the attack."),
     };
   }
   // Loss check: total deck value of hand < required
@@ -377,7 +381,10 @@ function enterDamagePhase(s: RegicideState): RegicideState {
     return {
       ...s,
       phase: "lost",
-      message: `Defeated — couldn't cover ${required} damage (you have ${handTotal}).`,
+      message: t("Defeated — couldn't cover {points} damage (you have {hand}).", {
+        points: required,
+        hand: handTotal,
+      }),
     };
   }
   return { ...s, phase: "damage" };
@@ -403,7 +410,7 @@ function defeatEnemy(s: RegicideState, exactKill: boolean): RegicideState {
       shield: 0,
       damageDealt: 0,
       phase: "won",
-      message: "Victory! All Kings defeated.",
+      message: t("Victory! All Kings defeated."),
     };
   }
   const nextCastle = s.castle.slice();
@@ -418,7 +425,9 @@ function defeatEnemy(s: RegicideState, exactKill: boolean): RegicideState {
     castle: nextCastle,
     enemy: enemyFor(next),
     phase: "play",
-    message: `Defeated ${s.enemy.rank}${suitSymbol(s.enemy.suit)}. New enemy approaches.`,
+    message: t("Defeated {enemy}. New enemy approaches.", {
+      enemy: `${s.enemy.rank}${suitSymbol(s.enemy.suit)}`,
+    }),
   };
 }
 
@@ -446,19 +455,6 @@ function resolveDiamondsDraw(s: RegicideState, value: number): RegicideState {
     tavern: s.tavern.slice(take),
     hand: [...s.hand, ...drawn],
   };
-}
-
-export function suitSymbol(suit: Suit): string {
-  switch (suit) {
-    case "spades":
-      return "♠";
-    case "hearts":
-      return "♥";
-    case "diamonds":
-      return "♦";
-    case "clubs":
-      return "♣";
-  }
 }
 
 /**

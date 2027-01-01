@@ -36,6 +36,10 @@ yarn test --run  # single run, as in CI
 
 The scoring rules are those of the score tracker, in `src/features/game/roundScoring.ts`. The cases in `roundScoring.scenarios.json` fill the panel and are tested against the tracker and the bots game (Vitest) and both implementations of `/new/` (Go and node), so add a case there when a rule changes.
 
+### Languages
+
+The app is in Dutch and English: it follows the device until someone picks a language under menu → Settings. Write a text in English as `t("...")` (`src/app/language.ts`) and add its Dutch to `src/app/nl.ts`; without it the type check fails. The rules are whole texts, in `RulesText.tsx` and `RulesTextNl.tsx`. Scenarios have both languages in their JSON. `/new/` is in Dutch only.
+
 ### Building for Production
 
 ```bash

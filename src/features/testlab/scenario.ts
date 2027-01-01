@@ -13,6 +13,7 @@ import { endGame, restoreGame, type StoredRoundResult } from '../play/playSlice'
 import { buildDeck, cardValue, shuffle, type Card } from '../play/engine/cards';
 import type { RoundState } from '../play/engine/round';
 import { addPlayer, resetPlayers } from '../players/playersSlice';
+import { getLanguage, t, translate } from '../../app/language';
 
 export interface Scenario {
   /** Points in every player's hand. */
@@ -29,10 +30,17 @@ export interface NamedScenario extends Scenario {
   id: string;
   title: string;
   description: string;
+  titleEn: string;
+  descriptionEn: string;
   expect: { totals: number[]; events: RoundStatEvent[][] };
 }
 
 export const SCENARIOS = scenarios as NamedScenario[];
+
+export const scenarioText = (s: NamedScenario) =>
+  getLanguage() === 'nl'
+    ? { title: s.title, description: s.description }
+    : { title: s.titleEn, description: s.descriptionEn };
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -44,9 +52,9 @@ export const playerName = (i: number) => String.fromCharCode(65 + i);
 export function scenarioError({ hands, caller, before }: Scenario): string | null {
   const whole = (n: number, min: number, max: number) =>
     Number.isInteger(n) && n >= min && n <= max;
-  if (!before.every((n) => whole(n, 0, 99))) return 'Een stand is een heel getal van 0 tot en met 99.';
-  if (!hands.every((n) => whole(n, 1, 44))) return 'Een hand is een heel getal van 1 tot en met 44.';
-  if (hands[caller] > 7) return 'Wie Yasat roept, heeft 7 punten of minder.';
+  if (!before.every((n) => whole(n, 0, 99))) return t('A total is a whole number from 0 to 99.');
+  if (!hands.every((n) => whole(n, 1, 44))) return t('A hand is a whole number from 1 to 44.');
+  if (hands[caller] > 7) return t('Whoever calls Yasat has 7 points or fewer.');
   return null;
 }
 
@@ -135,7 +143,7 @@ export function openAgainstBots(scenario: Scenario) {
     if (!dealt) return false;
     const { caller, before } = scenario;
     const seating = before.map((_, i) => `test-${i}`);
-    const name = (i: number) => (i === caller ? `${playerName(i)} (jij)` : playerName(i));
+    const name = (i: number) => (i === caller ? t('{name} (you)', { name: playerName(i) }) : playerName(i));
     const [top, ...drawPile] = dealt.rest;
     const dealerId = seating[(caller + seating.length - 1) % seating.length];
     const round: RoundState = {
@@ -185,7 +193,7 @@ export function openAgainstBots(scenario: Scenario) {
   };
 }
 
-/** The /new site, told to keep its data apart and to open the score sheet. */
+/** The /new site (in Dutch), told to keep its data apart and to open the score sheet. */
 const NEW_TEST_URL = '/new/?score=&proef=';
 
 /** Puts the scenario in the score sheet of /new and goes there. */
@@ -204,13 +212,16 @@ export function openInNewSite(scenario: Scenario) {
         events: i === earlier ? ['yasat'] : [],
       })),
     })),
-    note: `Proef: ${instructions({ hands, caller, before })}`,
+    note: `Proef: ${instructions({ hands, caller, before }, 'nl')}`,
   };
   localStorage.setItem('kjproef.score', JSON.stringify(sheet));
   window.location.assign(NEW_TEST_URL);
 }
 
 /** What to enter to play the scenario. */
-export function instructions({ hands, caller }: Scenario): string {
-  return `vul in ${hands.map((p, i) => `${playerName(i)} ${p}`).join(', ')}. ${playerName(caller)} riep Yasat.`;
+export function instructions({ hands, caller }: Scenario, language = getLanguage()): string {
+  return translate(language, 'enter {hands}. {name} called Yasat.', {
+    hands: hands.map((p, i) => `${playerName(i)} ${p}`).join(', '),
+    name: playerName(caller),
+  });
 }

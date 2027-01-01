@@ -11,6 +11,7 @@ import type { RootState } from '../../app/store';
 import { Difficulty } from './ai/botPolicy';
 import { PlayAction, PlayerId, RoundEvent, RoundState, applyAction, startRound } from './engine/round';
 import { PerPlayerRoundResult, scoreRound } from './engine/scoring';
+import type { LoggedEvent } from './playText';
 import type { GameLength } from '../game/gameLength';
 
 export interface PlaySetupEntry {
@@ -21,7 +22,7 @@ export interface PlaySetupEntry {
 export interface PlayLogEntry {
   /** Monotonic counter. */
   id: number;
-  message: string;
+  event: LoggedEvent;
 }
 
 export interface StoredRoundResult {
@@ -152,9 +153,8 @@ export const playSlice = createSlice({
       state.lastEvents = result.events;
       state.currentRoundEvents.push(...result.events);
       for (const ev of result.events) {
-        const msg = formatEvent(ev, state.playerNames);
-        if (msg) {
-          state.log.push({ id: state.nextLogId++, message: msg });
+        if (ev.type !== 'turnAdvanced') {
+          state.log.push({ id: state.nextLogId++, event: ev });
         }
       }
       // Cap log length to avoid unbounded growth.
@@ -256,48 +256,6 @@ export const playSlice = createSlice({
     }),
   },
 });
-
-function formatEvent(
-  ev: import('./engine/round').RoundEvent,
-  names: Record<PlayerId, string>,
-): string | null {
-  const name = (id: PlayerId) => names[id] ?? id;
-  switch (ev.type) {
-    case 'discarded': {
-      const cardStr = (c: { rank: string; suit: string }) =>
-        `${c.rank}${suitSymbol(c.suit)}`;
-      const shape =
-        ev.cards.length === 1
-          ? `discarded ${cardStr(ev.cards[0])}`
-          : `discarded ${ev.cards.map(cardStr).join(' ')}`;
-      return `${name(ev.playerId)} ${shape}`;
-    }
-    case 'drewFromDeck':
-      return `${name(ev.playerId)} drew from deck`;
-    case 'drewFromDiscard':
-      return `${name(ev.playerId)} took ${ev.card.rank}${suitSymbol(ev.card.suit)}`;
-    case 'yasatDeclared':
-      return `${name(ev.playerId)} declared YASAT!`;
-    case 'deckReshuffled':
-      return 'Deck was reshuffled';
-    default:
-      return null;
-  }
-}
-
-function suitSymbol(s: string): string {
-  switch (s) {
-    case 'spades':
-      return '♠';
-    case 'hearts':
-      return '♥';
-    case 'diamonds':
-      return '♦';
-    case 'clubs':
-      return '♣';
-  }
-  return '';
-}
 
 /**
  * Shared helper: run scoreRound with optional ace overrides, store results,

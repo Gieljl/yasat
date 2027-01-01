@@ -30,6 +30,7 @@ import {
   NEW_YASAT_URL,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
+import { t } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & { children: React.ReactElement },
@@ -71,7 +72,7 @@ export const HomePage: React.FC = () => {
       </Box>
 
       <Typography variant="h5" sx={{ color: "primary.main" }}>
-        Choose a game mode
+        {t("Choose a game mode")}
       </Typography>
 
       <Stack direction="column" spacing={3} alignItems="center">
@@ -82,10 +83,10 @@ export const HomePage: React.FC = () => {
           onClick={() => choose("unranked")}
           sx={{ width: 260, height: 60, fontSize: 18 }}
         >
-          Score Tracker
+          {t("Score Tracker")}
         </Button>
         <Typography variant="caption" color="text.secondary" sx={{ mt: -2, mb: -2, maxWidth: 280, textAlign: "center" }}>
-          For in-person games. Tap scores as you play.
+          {t("For in-person games. Tap scores as you play.")}
         </Typography>
 
         <Button
@@ -95,10 +96,10 @@ export const HomePage: React.FC = () => {
           onClick={() => choose("play")}
           sx={{ width: 260, height: 60, fontSize: 18 }}
         >
-          Play vs. AI
+          {t("Play vs. AI")}
         </Button>
         <Typography variant="caption" color="text.secondary" sx={{ mt: -2, mb: -2, maxWidth: 280, textAlign: "center" }}>
-          Live card game against bots.
+          {t("Live card game against bots.")}
         </Typography>
 
         <Button
@@ -108,7 +109,7 @@ export const HomePage: React.FC = () => {
           onClick={() => setRulesOpen(true)}
           sx={{ width: 260, height: 60, fontSize: 18 }}
         >
-          Rules
+          {t("Rules")}
         </Button>
       </Stack>
 
@@ -119,10 +120,10 @@ export const HomePage: React.FC = () => {
           startIcon={<AutoAwesomeIcon />}
           href={NEW_YASAT_URL}
         >
-          Try the new Yasat
+          {t("Try the new Yasat")}
         </Button>
         <Button
-          aria-label="Switch game"
+          aria-label={t("Switch game")}
           variant="outlined"
           size="medium"
           startIcon={<SwapHorizIcon />}
@@ -133,7 +134,7 @@ export const HomePage: React.FC = () => {
             "&:hover": { borderColor: accent, opacity: 0.85 },
           }}
         >
-          Switch game ({activeGameDef.label})
+          {t("Switch game ({game})", { game: activeGameDef.label })}
         </Button>
       </Stack>
 
@@ -156,12 +157,12 @@ export const HomePage: React.FC = () => {
               edge="start"
               color="primary"
               onClick={() => setRulesOpen(false)}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              {`${activeGameDef.label} rules explained`}
+              {t("{game} rules explained", { game: activeGameDef.label })}
             </Typography>
           </Toolbar>
         </AppBar>

@@ -16,10 +16,12 @@ import { useAppDispatch } from '../../app/hooks';
 import { goHome, startGame, setGameLength } from '../game/gameSlice';
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from '../game/gameLength';
 import { initGame } from './playSlice';
+import { HUMAN_NAME } from './playText';
 import type { Difficulty } from './ai/botPolicy';
 import logo from '../../yasa7.png';
 import logolight from '../../yasa7_light.png';
 import '../../App.css';
+import { t, type Text } from '../../app/language';
 
 const BOT_NAMES = [
   'Sanne',
@@ -61,7 +63,7 @@ export const PlayCreator: React.FC = () => {
   const [difficulty, setDifficulty] = React.useState<Difficulty>('normal');
   const [length, setLength] = React.useState<GameLength>('bo10');
 
-  const difficultyHint: Record<Difficulty, string> = {
+  const difficultyHint: Record<Difficulty, Text> = {
     easy: 'Easy: bots play simpler and declare Yasat earlier.',
     normal: 'Normal: bots play for weighted stats and better long-term value.',
     godlike: 'Godlike: bots use one-turn lookahead and optimise for weighted stats.',
@@ -74,7 +76,7 @@ export const PlayCreator: React.FC = () => {
       isBot: true,
     }));
     const players = [
-      { name: 'You', isBot: false },
+      { name: HUMAN_NAME, isBot: false },
       ...bots,
     ];
     dispatch(
@@ -92,7 +94,7 @@ export const PlayCreator: React.FC = () => {
   return (
     <>
       <IconButton
-        aria-label="Back to home"
+        aria-label={t('Back to home')}
         color="primary"
         onClick={() => dispatch(goHome())}
         sx={{ position: 'absolute', top: 8, left: 8 }}
@@ -113,11 +115,11 @@ export const PlayCreator: React.FC = () => {
         sx={{ width: '100%', pt: 4, pb: 10, maxWidth: 360, mx: 'auto', px: 2 }}
       >
       <Typography variant="h6" color="primary">
-        Play vs. AI
+        {t('Play vs. AI')}
       </Typography>
 
       <Stack direction="row" spacing={2} alignItems="center">
-        <Typography>Opponents:</Typography>
+        <Typography>{t('Opponents:')}</Typography>
         <IconButton
           size="small"
           onClick={() => setNumBots((n) => Math.max(1, n - 1))}
@@ -138,24 +140,24 @@ export const PlayCreator: React.FC = () => {
       </Stack>
 
       <Stack direction="row" spacing={2} alignItems="center">
-        <Typography>Difficulty:</Typography>
+        <Typography>{t('Difficulty:')}</Typography>
         <Select
           size="small"
           value={difficulty}
           onChange={(e) => setDifficulty(e.target.value as Difficulty)}
         >
-          <MenuItem value="easy">Easy</MenuItem>
-          <MenuItem value="normal">Normal</MenuItem>
-          <MenuItem value="godlike">Godlike</MenuItem>
+          <MenuItem value="easy">{t('Easy')}</MenuItem>
+          <MenuItem value="normal">{t('Normal')}</MenuItem>
+          <MenuItem value="godlike">{t('Godlike')}</MenuItem>
         </Select>
       </Stack>
 
       <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 320, textAlign: 'center', mt: -1 }}>
-        {difficultyHint[difficulty]}
+        {t(difficultyHint[difficulty])}
       </Typography>
 
       <Stack direction="row" spacing={2} alignItems="center">
-        <Typography>Length:</Typography>
+        <Typography>{t('Length:')}</Typography>
         <Select
           size="small"
           value={length}
@@ -163,19 +165,19 @@ export const PlayCreator: React.FC = () => {
         >
           {GAME_LENGTH_OPTIONS.map((opt) => (
             <MenuItem key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.label)}
             </MenuItem>
           ))}
         </Select>
       </Stack>
 
       <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 320, textAlign: 'center', mt: -1 }}>
-        {GAME_LENGTH_DESCRIPTION[length]}
+        {t(GAME_LENGTH_DESCRIPTION[length])}
       </Typography>
 
       <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
         <Button variant="contained" size="large" onClick={start}>
-          Start Game
+          {t('Start game')}
         </Button>
       </Box>
     </Stack>

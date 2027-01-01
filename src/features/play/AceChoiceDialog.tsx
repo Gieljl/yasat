@@ -22,6 +22,7 @@ import {
 } from './playSlice';
 import PlayingCard from './PlayingCard';
 import type { Card } from './engine/cards';
+import { t } from '../../app/language';
 
 /**
  * Shown after a round ends when the human player holds at least one ace.
@@ -91,20 +92,20 @@ export const AceChoiceDialog: React.FC = () => {
 
   return (
     <Dialog open maxWidth="xs" fullWidth>
-      <DialogTitle>Choose Ace Values</DialogTitle>
+      <DialogTitle>{t('Choose Ace Values')}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          Current score: <strong>{currentTotal}</strong>
+          {t('Current score:')} <strong>{currentTotal}</strong>
         </Typography>
 
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Choose whether each Ace counts as 1 or 11.
+          {t('Choose whether each Ace counts as 1 or 11.')}
         </Typography>
 
         {nonAces.length > 0 && (
           <>
             <Typography variant="caption" color="text.secondary">
-              Other cards
+              {t('Other cards')}
             </Typography>
             <Stack
               direction="row"
@@ -121,7 +122,7 @@ export const AceChoiceDialog: React.FC = () => {
         )}
 
         <Typography variant="caption" color="text.secondary">
-          Aces
+          {t('Aces')}
         </Typography>
         <Stack spacing={1.5} sx={{ mt: 0.5 }}>
           {aces.map((ace) => (
@@ -148,13 +149,13 @@ export const AceChoiceDialog: React.FC = () => {
         </Stack>
 
         <Typography variant="subtitle1" sx={{ mt: 2 }}>
-          Hand total: <strong>{handPreview}</strong> · New score:{' '}
+          {t('Hand total:')} <strong>{handPreview}</strong> · {t('New score:')}{' '}
           <strong>{projectedTotal}</strong>
         </Typography>
       </DialogContent>
       <DialogActions>
         <Button variant="contained" onClick={handleConfirm}>
-          Confirm
+          {t('Confirm')}
         </Button>
       </DialogActions>
     </Dialog>

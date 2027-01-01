@@ -36,3 +36,9 @@ describe('migration to v7', () => {
     expect(out.game.status).toBe('home');
   });
 });
+
+it('clears the log of a play game in the migration to v8', () => {
+  const play = { seating: ['a'], log: [{ id: 1, message: 'You drew from deck' }] };
+  expect(migrations[8]({ play }).play).toEqual({ seating: ['a'], log: [] });
+  expect(migrations[8]({ players: [] })).toEqual({ players: [] });
+});

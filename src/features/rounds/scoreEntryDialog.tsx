@@ -47,6 +47,7 @@ import {
 } from "../game/scoreSlice";
 import { scoreRoundPoints, type RoundStatEvent } from "../game/roundScoring";
 import { EVENT_TO_STAT_NAME } from "../play/eventLabels";
+import { t } from "../../app/language";
 
 const KILL_SOUNDS: Partial<Record<RoundStatEvent, string>> = {
   kill: kill2,
@@ -176,7 +177,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
 
     //check if score entered for the player is above 7
     if (newScores.some((player) => player.id === id && player.score > 7)) {
-      enqueueSnackbar("Yasat score should be 7 or less", {
+      enqueueSnackbar(t("Yasat score should be 7 or less"), {
         variant: "error",
       });
       return;
@@ -212,25 +213,25 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
 
   const validateScores = () => {
     if (newScores.length < players.length) {
-      return "Enter all scores";
+      return t("Enter all scores");
     }
 
     if (newScores.some((player) => !Number.isInteger(player.score))) {
-      return "Scores must be whole numbers";
+      return t("Scores must be whole numbers");
     }
 
     if (newScores.some((player) => player.score > 44 || player.score < 1)) {
-      return "Scores must be at least 1 and cannot be higher than 44";
+      return t("Scores must be at least 1 and cannot be higher than 44");
     }
 
     if (yasatPlayer === null) {
-      return "Select the player who called Yasat 🎉";
+      return t("Select the player who called Yasat 🎉");
     }
 
     if (
       newScores.some((player) => player.id === yasatPlayer && player.score > 7)
     ) {
-      return "Yasat player score should be 7 or less";
+      return t("Yasat player score should be 7 or less");
     }
 
     return null;
@@ -273,7 +274,10 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
     if (scoreState.future.length > 0) {
       // give a message with the numer of rounds that is going to be deleted with an optopn to proceed or cancel
       enqueueSnackbar(
-        `This will delete ${scoreState.future.length} rounds of redo "future". Are you sure you want to proceed?`,
+        t(
+          'This will delete {count} rounds of redo "future". Are you sure you want to proceed?',
+          { count: scoreState.future.length }
+        ),
         {
           variant: "warning",
           persist: true,
@@ -284,21 +288,21 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                 onClick={() => {
                   dispatch(addScores(roundScores));
                   handleClose();
-                  enqueueSnackbar("Scores updated! ", { variant: "success" });
+                  enqueueSnackbar(t("Scores updated!"), { variant: "success" });
                   closeSnackbar(key);
                 }}
               >
-                Yes
+                {t("Yes")}
               </Button>
               <Button
                 color="inherit"
                 onClick={() => {
-                  enqueueSnackbar("Scores not updated", { variant: "info" });
+                  enqueueSnackbar(t("Scores not updated"), { variant: "info" });
                   closeSnackbar(key);
                   handleClose();
                 }}
               >
-                No
+                {t("No")}
               </Button>
             </>
           ),
@@ -313,7 +317,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
     // Close the dialog
     handleClose();
 
-    enqueueSnackbar("Scores updated!", { variant: "success" });
+    enqueueSnackbar(t("Scores updated!"), { variant: "success" });
   };
 
   // add the scores entered in text fields to the roundScores state
@@ -336,7 +340,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
     ]);
 
     if (score > 7 && id === yasatPlayer) {
-      enqueueSnackbar("Yasat score should be 7 or less", {
+      enqueueSnackbar(t("Yasat score should be 7 or less"), {
         variant: "error",
       });
       return;
@@ -373,7 +377,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
   return (
     <div>
       {gameStatus === "started" && !disabled && (
-        <StyledFab color="primary" aria-label="add" onClick={handleClickOpen}>
+        <StyledFab color="primary" aria-label={t("Add round scores")} onClick={handleClickOpen}>
           <AddIcon />
         </StyledFab>
       )}
@@ -391,12 +395,12 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
               edge="start"
               color="primary"
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              Enter round scores
+              {t("Enter round scores")}
             </Typography>
           </Toolbar>
         </AppBar>
@@ -452,7 +456,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                         color="text.secondary"
                         gutterBottom
                       >
-                        Points
+                        {t("Points")}
                       </Typography>
                       <Chip
                         label={
@@ -496,7 +500,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                   }}
                   required
                   error={errorStates[player.id] || false}
-                  label="Score"
+                  label={t("Score")}
                   variant="outlined"
                   inputProps={{ inputMode: "numeric" }}
                   sx={{ ml: 6, mr: 2, width: "77px" }}
@@ -516,11 +520,11 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
 
           {autoYasat ? (
             <><Typography sx={{ fontSize: 14 }} color="text.secondary" gutterBottom>
-              Auto Yasat
+              {t("Auto Yasat")}
             </Typography><CheckCircleOutlineIcon sx={{ fontSize: 25 }} color="success" /></>
           ) : (
             <Typography sx={{ fontSize: 14 }} color="text.secondary" gutterBottom>
-              Select Yasat player 🎉
+              {t("Select Yasat player 🎉")}
             </Typography>
           )}
         </Stack>
@@ -531,7 +535,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
           color="primary"
           onClick={handleScores}
         >
-          Save
+          {t("Save")}
         </Button>
       </Dialog>
     </div>

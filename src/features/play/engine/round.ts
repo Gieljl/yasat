@@ -7,6 +7,7 @@
  */
 import { buildDeck, Card, handPoints, shuffle } from './cards';
 import { classifyDiscard, pickableFromDiscard } from './combos';
+import { t } from '../../../app/language';
 
 export type PlayerId = string;
 
@@ -121,17 +122,17 @@ export function pickableDiscardCards(state: RoundState): Card[] {
 /** Primary reducer. Does not mutate inputs. */
 export function applyAction(state: RoundState, action: PlayAction): ApplyResult {
   if (state.phase === 'ended') {
-    return { state, events: [], error: 'Round has ended.' };
+    return { state, events: [], error: t('Round has ended.') };
   }
   const actor = currentPlayer(state);
 
   if (action.type === 'declareYasat') {
     if (state.awaitingDraw) {
-      return { state, events: [], error: 'Yasat can only be declared at the start of your turn.' };
+      return { state, events: [], error: t('Yasat can only be declared at the start of your turn.') };
     }
     const pts = handPoints(actor.hand);
     if (pts > 7) {
-      return { state, events: [], error: `Cannot declare Yasat with ${pts} points (max 7).` };
+      return { state, events: [], error: t('Cannot declare Yasat with {points} points (max 7).', { points: pts }) };
     }
     return {
       state: { ...state, phase: 'ended', callerId: actor.id },
@@ -141,22 +142,22 @@ export function applyAction(state: RoundState, action: PlayAction): ApplyResult 
 
   // discardThenDraw — enforce discard-before-draw atomically.
   if (state.awaitingDraw) {
-    return { state, events: [], error: 'Already discarded this turn.' };
+    return { state, events: [], error: t('Already discarded this turn.') };
   }
   const { discard, drawFrom } = action;
   const shape = classifyDiscard(discard);
-  if (!shape) return { state, events: [], error: 'Invalid discard combination.' };
+  if (!shape) return { state, events: [], error: t('Invalid discard combination.') };
 
   // Verify all discarded cards are actually in the actor's hand.
   const handIds = new Set(actor.hand.map((c) => c.id));
   for (const c of discard) {
     if (!handIds.has(c.id)) {
-      return { state, events: [], error: `Card ${c.id} is not in your hand.` };
+      return { state, events: [], error: t('Card {card} is not in your hand.', { card: c.id }) };
     }
   }
   const discardIds = new Set(discard.map((c) => c.id));
   if (discardIds.size !== discard.length) {
-    return { state, events: [], error: 'Discard contains duplicate cards.' };
+    return { state, events: [], error: t('Discard contains duplicate cards.') };
   }
 
   const events: RoundEvent[] = [];
@@ -168,7 +169,7 @@ export function applyAction(state: RoundState, action: PlayAction): ApplyResult 
 
   if (drawFrom === 'deck') {
     const pulled = pullFromDeck(newDrawPile, newDiscardPlies);
-    if (!pulled) return { state, events: [], error: 'Draw pile is empty.' };
+    if (!pulled) return { state, events: [], error: t('Draw pile is empty.') };
     newDrawPile = pulled.drawPile;
     newDiscardPlies = pulled.discardPlies;
     drawnCard = pulled.card;
@@ -178,7 +179,7 @@ export function applyAction(state: RoundState, action: PlayAction): ApplyResult 
     const pickable = pickableFromDiscard(topPly);
     const target = pickable.find((c) => c.id === drawFrom.fromDiscardId);
     if (!target) {
-      return { state, events: [], error: 'That card is not available to draw from the discard pile.' };
+      return { state, events: [], error: t('That card is not available to draw from the discard pile.') };
     }
     // remove target from the top ply
     const idx = topPly.findIndex((c) => c.id === target.id);

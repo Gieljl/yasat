@@ -9,6 +9,7 @@ import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { StatsTable } from "./Stats";
+import { t } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -34,6 +35,7 @@ export function StatsFullScreenDialog() {
     <div>
       <IconButton
         onClick={handleClickOpen}
+        aria-label={t("Statistics")}
         color="primary"
         size="large"
       >
@@ -54,12 +56,12 @@ export function StatsFullScreenDialog() {
               edge="start"
               color="primary"
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              Statistics
+              {t("Statistics")}
             </Typography>
           </Toolbar>
         </AppBar>

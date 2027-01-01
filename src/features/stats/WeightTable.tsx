@@ -31,6 +31,7 @@ import {
   selectStatsGameType,
 } from "./statsSlice";
 import { SnackbarKey, closeSnackbar, enqueueSnackbar } from "notistack";
+import { t } from "../../app/language";
 
 export function WeightTable() {
   const dispatch = useAppDispatch();
@@ -82,11 +83,11 @@ export function WeightTable() {
         }}
         color="inherit"
       >
-        close
+        {t("close")}
       </Button>
     );
     enqueueSnackbar(
-      "Player(s) with the highest streak of the game will get 1 * weighted value as a Bonus.",
+      t("Player(s) with the highest streak of the game will get 1 * weighted value as a Bonus."),
       {
         variant: "info",
         action,
@@ -98,18 +99,18 @@ export function WeightTable() {
     <>
       <FormControl sx={{ margin: 3 }} required>
         <InputLabel id="demo-simple-select-required-label">
-          Game Type
+          {t("Game Type")}
         </InputLabel>
         <Select
           labelId="simple-select-required-label"
           id="simple-select-required"
           value={gameType}
-          label="Game Type"
+          label={t("Game Type")}
           onChange={handleChange}
           variant="outlined"
         >
-          <MenuItem value={"default"}>Default</MenuItem>
-          <MenuItem value={"custom"}>Custom</MenuItem>
+          <MenuItem value={"default"}>{t("Default")}</MenuItem>
+          <MenuItem value={"custom"}>{t("Custom")}</MenuItem>
         </Select>
       </FormControl>
       <TableContainer>
@@ -118,8 +119,8 @@ export function WeightTable() {
             <TableRow
               sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
             >
-              <TableCell>Stat</TableCell>
-              <TableCell align="center">Weighted Value</TableCell>
+              <TableCell>{t("Stat")}</TableCell>
+              <TableCell align="center">{t("Weighted Value")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -130,7 +131,11 @@ export function WeightTable() {
               >
                 <TableCell component="th" scope="row">
                   <Stack direction="row" alignItems="center">
-                    <Typography>{row.statName}</Typography>
+                    <Typography>
+                      {row.statName === "Longest Streak"
+                        ? t("Longest Streak")
+                        : row.statName}
+                    </Typography>
                     {row.statName === "Longest Streak" ? (
                       <IconButton
                         size="small"

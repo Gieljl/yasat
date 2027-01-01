@@ -4,6 +4,7 @@
  */
 import { Box, Typography } from '@mui/material';
 import { GameLength, GAME_LENGTH_OPTIONS } from './gameLength';
+import { t } from '../../app/language';
 
 interface GameProgressIndicatorProps {
   roundsPlayed: number;
@@ -18,8 +19,8 @@ export function GameProgressIndicator({
     GAME_LENGTH_OPTIONS.find((o) => o.value === length)?.label ?? 'Classic';
   const roundLabel =
     length === 'bo10'
-      ? `Round ${Math.min(roundsPlayed + 1, 10)} / 10`
-      : `Round ${roundsPlayed + 1}`;
+      ? t('Round {round} / 10', { round: Math.min(roundsPlayed + 1, 10) })
+      : t('Round {round}', { round: roundsPlayed + 1 });
 
   return (
     <Box
@@ -39,7 +40,7 @@ export function GameProgressIndicator({
         •
       </Typography>
       <Typography variant="caption" color="text.secondary">
-        {modeLabel}
+        {t(modeLabel)}
       </Typography>
     </Box>
   );

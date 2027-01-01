@@ -21,6 +21,7 @@ import { FaFire } from "react-icons/fa";
 import { useAppSelector } from "../../app/hooks";
 import { selectStatsWeight } from "../stats/statsSlice";
 import { RootState } from "../../app/store";
+import { t } from "../../app/language";
 
 export type PlayerScoreCardProps = {
   player: player;
@@ -113,12 +114,13 @@ export const PlayerScoreCard = ({
 
       case "Longest Streak":
         const tooltiptext = hasLongestStreak
-          ? `Longest Streak! This adds ${
-              statsWeigts.find(
-                (weightedStat) => weightedStat.statName === stat.name
-              )?.weight
-            } to your score.`
-          : `${stat.count} is not the longest streak`;
+          ? t("Longest Streak! This adds {weight} to your score.", {
+              weight:
+                statsWeigts.find(
+                  (weightedStat) => weightedStat.statName === stat.name
+                )?.weight ?? 0,
+            })
+          : t("{count} is not the longest streak", { count: stat.count });
         return (
           <Tooltip
             title={tooltiptext}
@@ -225,7 +227,7 @@ export const PlayerScoreCard = ({
 
     // check if streak is ended this round
     if (prevStreak > 0 && currentStreak === 0) {
-      return "Ended";
+      return t("Ended");
     }
     if (currentStreak > prevStreak) {
       return "+1";
@@ -258,7 +260,7 @@ export const PlayerScoreCard = ({
               color="text.secondary"
               gutterBottom
             >
-              Points
+              {t("Points")}
             </Typography>
             <Chip
               label={score}
@@ -273,7 +275,7 @@ export const PlayerScoreCard = ({
               color="text.secondary"
               gutterBottom
             >
-              Score
+              {t("Score")}
             </Typography>
             <Chip label={weightedScore} variant="filled" color="primary" />
           </Stack>
@@ -284,7 +286,7 @@ export const PlayerScoreCard = ({
                 color="text.secondary"
                 gutterBottom
               >
-                Streak
+                {t("Streak")}
               </Typography>
               {streakLength === 1 ? (
                 <Chip label={streakLength} variant="filled" />
@@ -302,7 +304,7 @@ export const PlayerScoreCard = ({
           <>
             <Divider variant="fullWidth" sx={{ mt: 2, mb: 1 }}>
               <Typography sx={{ fontSize: 10 }} color="text.secondary">
-                Round breakdown
+                {t("Round breakdown")}
               </Typography>
             </Divider>
 
@@ -374,7 +376,7 @@ export const PlayerScoreCard = ({
           <>
             <Divider variant="fullWidth" sx={{ mt: 2, mb: 1 }}>
               <Typography sx={{ fontSize: 10 }} color="text.secondary">
-                Game stats
+                {t("Game stats")}
               </Typography>
             </Divider>
             {statistics.stats.map((stat) => (

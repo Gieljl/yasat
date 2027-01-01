@@ -2,12 +2,14 @@
  * Shared game-length configuration used across ranked, unranked, and play.
  */
 
+import type { Text } from '../../app/language';
+
 export type GameLength = 'bo10' | 'firstTo10' | 'classic';
 
 export interface GameLengthOption {
   value: GameLength;
-  label: string;
-  description: string;
+  label: Text;
+  description: Text;
 }
 
 export const GAME_LENGTH_OPTIONS: readonly GameLengthOption[] = [
@@ -28,10 +30,10 @@ export const GAME_LENGTH_OPTIONS: readonly GameLengthOption[] = [
   },
 ];
 
-export const GAME_LENGTH_DESCRIPTION: Record<GameLength, string> =
+export const GAME_LENGTH_DESCRIPTION: Record<GameLength, Text> =
   GAME_LENGTH_OPTIONS.reduce(
     (acc, opt) => ({ ...acc, [opt.value]: opt.description }),
-    {} as Record<GameLength, string>,
+    {} as Record<GameLength, Text>,
   );
 
 /**
