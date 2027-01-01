@@ -84,6 +84,16 @@ export function classifyDiscard(cards: readonly Card[]): DiscardShape | null {
   return null;
 }
 
+/** Why cards may not be discarded together, or null if they may. */
+export function discardProblem(
+  cards: readonly Card[],
+): 'not-a-pair' | 'mixed-colors' | 'not-in-a-row' | null {
+  if (cards.length === 0 || classifyDiscard(cards)) return null;
+  if (cards.length === 2) return 'not-a-pair';
+  const inOneSuit = cards.map((c) => ({ ...c, suit: cards[0].suit }));
+  return isStraight(inOneSuit) ? 'mixed-colors' : 'not-in-a-row';
+}
+
 export function isValidDiscard(cards: readonly Card[]): boolean {
   return classifyDiscard(cards) !== null;
 }

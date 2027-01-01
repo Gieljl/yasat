@@ -1,7 +1,7 @@
 /**
  * A scenario is a round that is about to end: everyone's total and hand, and
- * who calls Yasat. These functions put one into the score tracker, a game
- * against the bots, or the score sheet of the /new site.
+ * who calls Yasat. These functions put one into the score tracker or a game
+ * against the bots.
  */
 import { ActionCreators } from 'redux-undo';
 import type { AppDispatch } from '../../app/store';
@@ -13,7 +13,7 @@ import { endGame, restoreGame, type StoredRoundResult } from '../play/playSlice'
 import { buildDeck, cardValue, shuffle, type Card } from '../play/engine/cards';
 import type { RoundState } from '../play/engine/round';
 import { addPlayer, resetPlayers } from '../players/playersSlice';
-import { getLanguage, t, translate } from '../../app/language';
+import { getLanguage, t } from '../../app/language';
 
 export interface Scenario {
   /** Points in every player's hand. */
@@ -193,34 +193,9 @@ export function openAgainstBots(scenario: Scenario) {
   };
 }
 
-/** The /new site (in Dutch), told to keep its data apart and to open the score sheet. */
-const NEW_TEST_URL = '/new/?score=&proef=';
-
-/** Puts the scenario in the score sheet of /new and goes there. */
-export function openInNewSite(scenario: Scenario) {
-  const { before, caller, hands } = scenario;
-  const sheet = {
-    players: before.map((_, i) => playerName(i)),
-    length: 'classic',
-    rounds: earlierCallers(scenario).map((earlier) => ({
-      caller: earlier ?? -1,
-      won: earlier !== null,
-      results: before.map((total, i) => ({
-        hand: 0,
-        added: 0,
-        total,
-        events: i === earlier ? ['yasat'] : [],
-      })),
-    })),
-    note: `Proef: ${instructions({ hands, caller, before }, 'nl')}`,
-  };
-  localStorage.setItem('kjproef.score', JSON.stringify(sheet));
-  window.location.assign(NEW_TEST_URL);
-}
-
 /** What to enter to play the scenario. */
-export function instructions({ hands, caller }: Scenario, language = getLanguage()): string {
-  return translate(language, 'enter {hands}. {name} called Yasat.', {
+export function instructions({ hands, caller }: Scenario): string {
+  return t('enter {hands}. {name} called Yasat.', {
     hands: hands.map((p, i) => `${playerName(i)} ${p}`).join(', '),
     name: playerName(caller),
   });

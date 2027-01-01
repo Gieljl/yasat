@@ -18,7 +18,7 @@ import PlayingCard from './PlayingCard';
 import logo from '../../yasa7.png';
 import logolight from '../../yasa7_light.png';
 import { classifyDiscard, pickableFromDiscard } from './engine/combos';
-import { Card, handPoints } from './engine/cards';
+import { Card, handPoints, sortHand } from './engine/cards';
 import {
   clearError,
   clearLastEvents,
@@ -32,7 +32,9 @@ import {
   selectPlayRound,
   submitAction,
 } from './playSlice';
-import { HUMAN_NAME, eventText, shownName } from './playText';
+import { HUMAN_NAME, eventText, shownName, turnHint } from './playText';
+import GameEndDialog from './GameEndDialog';
+import { usePlaySounds } from './sounds';
 import { useBotDriver } from './useBotDriver';
 import { usePlayGameEnd } from './usePlayGameEnd';
 import RoundEndDialog from './RoundEndDialog';
@@ -64,6 +66,7 @@ export const PlayTable: React.FC = () => {
 
   useBotDriver();
   usePlayGameEnd();
+  usePlaySounds();
 
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
@@ -434,7 +437,7 @@ export const PlayTable: React.FC = () => {
 
       {/* Your hand */}
       <Box sx={{ px: 1 }}>
-        <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" sx={{ mb: 2.5 }}>
+        <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" sx={{ mb: 0.5 }}>
           <Typography
             variant="subtitle2"
             sx={{
@@ -462,27 +465,35 @@ export const PlayTable: React.FC = () => {
           )}
         </Stack>
 
+        {/* Room for two lines, so the cards stay put. */}
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          aria-live="polite"
+          sx={{ textAlign: 'center', minHeight: '2.9em', maxWidth: 360, mx: 'auto' }}
+        >
+          {isMyTurn && turnHint(selectedCards, canYasat)}
+        </Typography>
+
         <Stack
           direction="row"
           spacing={1}
           flexWrap="wrap"
           justifyContent="center"
           useFlexGap
-          sx={{ pt: 1.5 }}
+          sx={{ pt: 1 }}
           ref={humanHandRef}
         >
-          {[...humanHand]
-            .sort((a, b) => a.suit.localeCompare(b.suit) || a.rank.localeCompare(b.rank))
-            .map((c) => (
-              <PlayingCard
-                key={c.id}
-                card={c}
-                size="md"
-                selected={selected.has(c.id)}
-                onClick={() => toggleCard(c.id)}
-                disabled={!isMyTurn}
-              />
-            ))}
+          {sortHand(humanHand).map((c) => (
+            <PlayingCard
+              key={c.id}
+              card={c}
+              size="md"
+              selected={selected.has(c.id)}
+              onClick={() => toggleCard(c.id)}
+              disabled={!isMyTurn}
+            />
+          ))}
         </Stack>
 
         <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
@@ -554,6 +565,7 @@ export const PlayTable: React.FC = () => {
 
       <AceChoiceDialog />
       <RoundEndDialog />
+      <GameEndDialog />
     </Box>
   );
 };

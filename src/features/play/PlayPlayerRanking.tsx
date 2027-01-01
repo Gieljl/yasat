@@ -26,6 +26,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import StyleIcon from '@mui/icons-material/Style';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import ReplayIcon from '@mui/icons-material/Replay';
 import { SnackbarKey, closeSnackbar, enqueueSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
@@ -47,6 +48,7 @@ import type { PlayerId } from './engine/round';
 import type { RootState } from '../../app/store';
 import { EVENT_TO_STAT_NAME } from './eventLabels';
 import { usePlayGameEnd } from './usePlayGameEnd';
+import { playAgain } from './playAgain';
 import logo from '../../yasa7.png';
 import logolight from '../../yasa7_light.png';
 import { t } from '../../app/language';
@@ -355,6 +357,16 @@ export function PlayPlayerRanking() {
       </Stack>
 
       <Stack direction="column" spacing={3} mt="70px" width="85%">
+        {gameOver && (
+          <Button
+            variant="contained"
+            startIcon={<ReplayIcon />}
+            onClick={() => dispatch(playAgain())}
+            sx={{ alignSelf: 'center' }}
+          >
+            {t('Play again')}
+          </Button>
+        )}
         {ranked.map(({ player: p, gameStats, weighted, roundStats, roundWeighted }) => (
           <PlayerScoreCard
             key={p.id}

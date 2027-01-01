@@ -13,7 +13,6 @@ import {
   Typography,
 } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { setGameView } from '../game/gameSlice';
 import { goHome } from '../game/gameSlice';
 import {
   beginNextRound,
@@ -26,6 +25,9 @@ import {
   selectPlayTotals,
 } from './playSlice';
 import PlayingCard from './PlayingCard';
+import { sortHand } from './engine/cards';
+import { playSound, selectSoundOn } from './sounds';
+import { selectPlayStandings } from './standings';
 import { shownName } from './playText';
 import { EVENT_LABELS } from './eventLabels';
 import { t } from '../../app/language';
@@ -37,6 +39,8 @@ export const RoundEndDialog: React.FC = () => {
   const totals = useAppSelector(selectPlayTotals);
   const round = useAppSelector(selectPlayRound);
   const gameOver = useAppSelector(selectPlayGameOver);
+  const soundOn = useAppSelector(selectSoundOn);
+  const won = useAppSelector((s) => selectPlayStandings(s)[0]?.id === s.play.humanId);
 
   if (!result) return null;
 
@@ -47,7 +51,8 @@ export const RoundEndDialog: React.FC = () => {
   const handleNext = () => {
     dispatch(clearRoundResult());
     if (gameOver) {
-      dispatch(setGameView('new'));
+      // GameEndDialog opens now.
+      if (soundOn) playSound(won ? 'win' : 'lose');
       return;
     }
     dispatch(beginNextRound());
@@ -112,7 +117,7 @@ export const RoundEndDialog: React.FC = () => {
                     useFlexGap
                     sx={{ mt: 1 }}
                   >
-                    {hand.map((c) => (
+                    {sortHand(hand).map((c) => (
                       <PlayingCard key={c.id} card={c} size="sm" />
                     ))}
                   </Stack>

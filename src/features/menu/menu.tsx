@@ -46,12 +46,10 @@ import CloseIcon from "@mui/icons-material/Close";
 import RulesPopUp from "../game/RulesText";
 import ReplayIcon from "@mui/icons-material/Replay";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ScienceIcon from "@mui/icons-material/Science";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {
   GAMES,
-  NEW_YASAT_URL,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
@@ -252,12 +250,6 @@ export default function Menu() {
             <SwapHorizIcon />
           </ListItemIcon>
           <ListItemText primary={t("Switch game ({game})", { game: activeGameDef.label })} />
-        </ListItemButton>
-        <ListItemButton key="newYasat" component="a" href={NEW_YASAT_URL}>
-          <ListItemIcon>
-            <AutoAwesomeIcon />
-          </ListItemIcon>
-          <ListItemText primary={t("Try the new Yasat")} />
         </ListItemButton>
         <ListItemButton
           key="testMode"

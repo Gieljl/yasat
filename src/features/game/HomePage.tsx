@@ -15,7 +15,6 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import CloseIcon from "@mui/icons-material/Close";
 import ScoreboardIcon from "@mui/icons-material/Scoreboard";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { TransitionProps } from "@mui/material/transitions";
 import { useAppDispatch } from "../../app/hooks";
@@ -27,7 +26,6 @@ import RulesPopUp from "./RulesText";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
 import {
   GAMES,
-  NEW_YASAT_URL,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { t } from "../../app/language";
@@ -114,14 +112,6 @@ export const HomePage: React.FC = () => {
       </Stack>
 
       <Stack spacing={2} alignItems="center" sx={{ width: "100%", pt: 2 }}>
-        <Button
-          variant="outlined"
-          size="medium"
-          startIcon={<AutoAwesomeIcon />}
-          href={NEW_YASAT_URL}
-        >
-          {t("Try the new Yasat")}
-        </Button>
         <Button
           aria-label={t("Switch game")}
           variant="outlined"
