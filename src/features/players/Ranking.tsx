@@ -20,7 +20,7 @@ export function PlayerRanking() {
       // The first state in the past is empty: the game had no players yet.
       rounds={[...past.slice(1), present]}
       length={length}
-      top={<ShareBar />}
+      bottom={<ShareBar />}
       actions={
         <>
           <RoundHistoryDialog />

@@ -12,7 +12,7 @@ import { WhoPicker } from "./WhoPicker";
 import { isGuest, rightsOf, selectShare } from "./shareSlice";
 
 /**
- * Above a shared game: that it is shared, and what this device may do. A quiet
+ * Under the scores of a shared game: that it is shared, and what this device may do. A quiet
  * line, that only stands out when something is wrong.
  */
 export function ShareBar() {

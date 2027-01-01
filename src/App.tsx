@@ -214,8 +214,6 @@ function App() {
         />
       )}
       </React.Suspense>
-      {/* The ranking has a fixed bar at the top, and shows it under that. */}
-      {isScoreTracker && gameView === "classic" && <ShareBar />}
       {gameStatus === "started" && gameView === "classic" && (
         <Logo size="medium" />
       )}
@@ -227,6 +225,13 @@ function App() {
 
       {gameStatus === "started" && gameView === "classic" && (
         <ScoresHistoryNew />
+      )}
+      {/* The ranking shows it itself, under the round. */}
+      {share && isScoreTracker && gameView === "classic" && (
+        // Clear of the bar at the bottom.
+        <Box sx={{ flexShrink: 0, width: "100%", textAlign: "center", pt: 1, pb: 14 }}>
+          <ShareBar />
+        </Box>
       )}
 
       <ErrorBoundary fallback={<div>{t("Something went wrong")}</div>}>
