@@ -1,12 +1,17 @@
 import { getContrastRatio } from "@mui/material/styles";
-import { DEFAULT_LOOK, cardColors, type CardLook } from "./cardLook";
+import { cardColors } from "./cardLook";
 import { PLAYER_COLORS } from "./playerColors";
 
-it.each(["white", "edge", "tint", "full"] as const)("keeps the text readable on a %s card", (card) => {
-  const look: CardLook = { ...DEFAULT_LOOK, card, number: "player", name: "player" };
+it.each([
+  ["white", false],
+  ["white", true],
+  ["full", false],
+  ["full", true],
+])("keeps the text readable on a %s card (soft: %s)", (card, soft) => {
+  const design = card === "full" ? "full" : "box";
   for (const color of PLAYER_COLORS) {
-    const { background, number, name } = cardColors(look, color, "hearts");
-    expect(getContrastRatio(number, background)).toBeGreaterThanOrEqual(3);
-    expect(getContrastRatio(name, background)).toBeGreaterThanOrEqual(3);
+    const c = cardColors({ design, soft, coloredName: true }, color);
+    expect(getContrastRatio(c.name, c.background)).toBeGreaterThanOrEqual(3);
+    expect(getContrastRatio(c.onPaint, c.paint)).toBeGreaterThanOrEqual(3);
   }
 });

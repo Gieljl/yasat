@@ -2,7 +2,6 @@ import React from "react";
 import {
   Box,
   Button,
-  Chip,
   IconButton,
   Paper,
   ToggleButton,
@@ -12,28 +11,18 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import TuneIcon from "@mui/icons-material/Tune";
 import { t, type Text } from "../../app/language";
-import { tryCardLook, useCardLook, type CardLook } from "../players/cardLook";
+import { tryCardLook, useCardLook, type CardDesign, type CardLook } from "../players/cardLook";
 
-const white: CardLook = { card: "white", number: "ink", icon: "player", name: "ink", bigSuit: false };
-const PRESETS: { name: Text; look: CardLook }[] = [
-  { name: "Icon", look: white },
-  { name: "Large icon", look: { ...white, bigSuit: true } },
-  { name: "Icon and name", look: { ...white, name: "player" } },
-  { name: "All in color", look: { ...white, number: "player", name: "player" } },
-  { name: "Colored edge", look: { ...white, card: "edge" } },
-  { name: "Soft color", look: { ...white, card: "tint" } },
-  { name: "Full color", look: { ...white, card: "full", bigSuit: true } },
-  { name: "Red and black", look: { ...white, number: "suit", icon: "suit", name: "player" } },
+const DESIGNS: [CardDesign, Text][] = [
+  ["box", "Block"],
+  ["slant", "Slanted block"],
+  ["chip", "Chip"],
+  ["mini", "Small card"],
+  ["stripe", "Stripe"],
+  ["marker", "Highlighter"],
+  ["edge", "Edge"],
+  ["full", "Whole card"],
 ];
-
-const INKS = [
-  ["ink", "Black"],
-  ["suit", "Red/black"],
-  ["player", "Player"],
-] as const;
-
-const same = (a: CardLook, b: CardLook) =>
-  (Object.keys(a) as (keyof CardLook)[]).every((key) => a[key] === b[key]);
 
 /** Trying out the cards of the ranking, which stay in view above it. */
 export function CardLookPanel() {
@@ -96,7 +85,6 @@ export function CardLookPanel() {
     </Box>
   );
 
-  const full = look.card === "full";
   return (
     <Paper
       elevation={8}
@@ -128,38 +116,40 @@ export function CardLookPanel() {
           <CloseIcon />
         </IconButton>
       </Box>
-      <Box sx={{ display: "flex", gap: 0.75, overflowX: "auto", pb: 0.5, flexShrink: 0 }}>
-        {PRESETS.map((preset) => {
-          const on = same(preset.look, look);
+      <Box
+        role="group"
+        aria-label={t("Card style")}
+        sx={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 0.75, pb: 0.5 }}
+      >
+        {DESIGNS.map(([design, name]) => {
+          const on = look.design === design;
           return (
-            <Chip
-              key={preset.name}
-              label={t(preset.name)}
-              color={on ? "primary" : "default"}
+            <Button
+              key={design}
+              size="small"
+              variant={on ? "contained" : "outlined"}
+              disableElevation
               aria-pressed={on}
-              onClick={() => tryCardLook(preset.look)}
-              sx={{ flexShrink: 0 }}
-            />
+              onClick={() => tryCardLook({ ...look, design })}
+              sx={{ minWidth: 0, minHeight: 44, px: 0.5, fontSize: 13, lineHeight: 1.1 }}
+            >
+              {t(name)}
+            </Button>
           );
         })}
       </Box>
-      {row("card", "Card", [
-        ["white", "White"],
-        ["edge", "Edge"],
-        ["tint", "Soft"],
-        ["full", "Full"],
+      {row("soft", "Color", [
+        [false, "Full"],
+        [true, "Soft"],
       ])}
-      {row("number", "Number", INKS, full)}
-      {row("icon", "Icon", INKS, full)}
-      {row("name", "Name", INKS, full)}
-      {row("bigSuit", "Large icon", [
-        [false, "Off"],
-        [true, "On"],
-      ])}
-      {full && (
-        <Typography variant="caption" color="text.secondary">
-          {t("On a full color the text is black or white, so that it stays readable.")}
-        </Typography>
+      {row(
+        "coloredName",
+        "Name",
+        [
+          [false, "Black"],
+          [true, "Player's color"],
+        ],
+        look.design === "full" && !look.soft
       )}
     </Paper>
   );

@@ -1,31 +1,31 @@
 import { useSyncExternalStore } from "react";
 import { darken, getContrastRatio, lighten } from "@mui/material/styles";
-import { CARD_RED, INK } from "../../app/design";
+import { INK } from "../../app/design";
 import { isTestMode } from "../../app/testMode";
-import { colorOf, type Suit } from "../play/engine/cards";
 import { textOn } from "./playerColors";
 
-/** Black, the red or black of the suit, or the color of the player. */
-export type Ink = "ink" | "suit" | "player";
+/** Where a player's card in the ranking has the color of the player. */
+export type CardDesign =
+  | "box" // a block with the score in it
+  | "slant" // the same, cut off at an angle
+  | "chip" // the score on a poker chip
+  | "mini" // the score on a small, tilted card
+  | "stripe" // along the left side
+  | "marker" // a highlighter under the name
+  | "edge" // around the card
+  | "full"; // the whole card
 
-/** How a player's card in the ranking looks. Test mode can change it, to try things out. */
+/** How the cards look. Test mode can change it, to try things out. */
 export interface CardLook {
-  card: "white" | "edge" | "tint" | "full";
-  number: Ink;
-  icon: Ink;
-  name: Ink;
-  /** A large, pale suit behind the text. */
-  bigSuit: boolean;
+  design: CardDesign;
+  /** A light shade instead of the color itself. */
+  soft: boolean;
+  /** The name in the color of the player, instead of black. */
+  coloredName: boolean;
 }
 
 /** What the app uses. */
-export const DEFAULT_LOOK: CardLook = {
-  card: "white",
-  number: "ink",
-  icon: "player",
-  name: "ink",
-  bigSuit: true,
-};
+export const DEFAULT_LOOK: CardLook = { design: "box", soft: false, coloredName: false };
 
 /** Darkened until large, bold text in it reads well on the background. */
 const readable = (color: string, background: string) => {
@@ -37,27 +37,18 @@ const readable = (color: string, background: string) => {
 };
 
 /** The colors of one card. */
-export function cardColors(look: CardLook, color: string, suit: Suit) {
-  if (look.card === "full") {
-    const text = textOn(color);
-    return { background: color, edge: INK, text, number: text, icon: text, name: text };
-  }
-  const background = look.card === "tint" ? lighten(color, 0.72) : "#fff";
-  const suitColor = colorOf({ suit }) === "red" ? CARD_RED : INK;
-  const text = (ink: Ink) =>
-    ink === "ink" ? INK : ink === "suit" ? suitColor : readable(color, background);
-  return {
-    background,
-    edge: look.card === "edge" ? color : INK,
-    text: INK,
-    number: text(look.number),
-    // The icon keeps the exact color: it gets an outline instead.
-    icon: look.icon === "player" ? color : text(look.icon),
-    name: text(look.name),
-  };
+export function cardColors({ design, soft, coloredName }: CardLook, color: string) {
+  const paint = soft ? lighten(color, 0.6) : color;
+  const onPaint = soft ? INK : textOn(color);
+  const full = design === "full";
+  const background = full ? paint : "#fff";
+  const text = full ? onPaint : INK;
+  // On its own color a name has nothing to stand out with.
+  const name = coloredName && (!full || soft) ? readable(color, background) : text;
+  return { paint, onPaint, background, text, name };
 }
 
-const KEY = "yasat-card-look";
+const KEY = "yasat-card-design";
 const listeners = new Set<() => void>();
 
 function saved(): CardLook {

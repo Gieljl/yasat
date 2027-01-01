@@ -114,7 +114,6 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
             key={row.playerId}
             player={players.find((p) => p.id === row.playerId)!}
             row={row}
-            seat={players.findIndex((p) => p.id === row.playerId)}
             first={i === 0}
             last={i === rows.length - 1}
             open={showStats || openCard === row.playerId}
