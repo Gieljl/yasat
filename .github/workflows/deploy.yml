@@ -12,8 +12,10 @@ permissions:
   pages: write
   id-token: write
 
+# Pull request tests get a group of their own: a group holds only one waiting
+# run, so in a shared one a push to a pull request cancels a waiting deploy.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('test-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
