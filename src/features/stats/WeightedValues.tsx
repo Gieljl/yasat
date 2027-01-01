@@ -20,6 +20,42 @@ const Transition = React.forwardRef(function Transition(
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
+export function WeightedValuesScreen({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog
+      fullScreen
+      open={open}
+      onClose={onClose}
+      TransitionComponent={Transition}
+    >
+      <AppBar
+        sx={{ background: "#424242", color: "primary.main", position: "relative" }}
+      >
+        <Toolbar>
+          <IconButton
+            edge="start"
+            color="primary"
+            onClick={onClose}
+            aria-label={t("close")}
+          >
+            <CloseIcon />
+          </IconButton>
+          <Typography sx={{ ml: 1, flex: 1 }} variant="h6" component="div">
+            {t("Weighted values")}
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <WeightTable />
+    </Dialog>
+  );
+}
+
 export function WeightedValuesDialog() {
   const [open, setOpen] = React.useState(false);
 
@@ -42,31 +78,7 @@ export function WeightedValuesDialog() {
         <LiaBalanceScaleRightSolid />
       </IconButton>
 
-      <Dialog
-        fullScreen
-        open={open}
-        onClose={handleClose}
-        TransitionComponent={Transition}
-      >
-        <AppBar
-          sx={{ background: "#424242", color: "primary.main", position: "relative" }}
-        >
-          <Toolbar>
-            <IconButton
-              edge="start"
-              color="primary"
-              onClick={handleClose}
-              aria-label={t("close")}
-            >
-              <CloseIcon />
-            </IconButton>
-            <Typography sx={{ ml: 1, flex: 1 }} variant="h6" component="div">
-              {t("Weighted values")}
-            </Typography>
-          </Toolbar>
-        </AppBar>
-        <WeightTable />
-      </Dialog>
+      <WeightedValuesScreen open={open} onClose={handleClose} />
     </div>
   );
 }

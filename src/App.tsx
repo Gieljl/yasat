@@ -10,6 +10,7 @@ import {
   IconButton,
   Stack,
   styled,
+  useMediaQuery,
 } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
@@ -35,6 +36,7 @@ import { PERSIST_KEY, isTestMode } from "./app/testMode";
 import { selectScoreState } from "./features/game/scoreSlice";
 import { selectGameLength } from "./features/game/gameSlice";
 import { isGameLengthMet } from "./features/game/gameLength";
+import { selectSettings } from "./features/settings/settingsSlice";
 import { selectPlayers } from "./features/players/playersSlice";
 import { selectStatsWeight } from "./features/stats/statsSlice";
 import { computeGameResults } from "./features/game/gameResults";
@@ -62,13 +64,10 @@ const TestLab = React.lazy(() => import("./features/testlab/TestLab"));
 const isOldMordauntedPath = () =>
   window.location.pathname.replace(/\/+$/, "") === "/yasatwar";
 
-const ColorModeContext = React.createContext({ toggleColorMode: () => {} });
-
 function App() {
   const regicide = useRegicide();
   const flip7 = useFlip7();
   const { activeGame, setActiveGame } = useGameSelection();
-  const colorMode = React.useContext(ColorModeContext);
   const gameStatus = useSelector((state: RootState) => state.game.status);
   const gameView = useSelector((state: RootState) => state.game.view);
   const gameType = useSelector((state: RootState) => state.game.type);
@@ -214,7 +213,7 @@ function App() {
         }}
       >
         <Toolbar>
-          <Menu toggleColorMode={colorMode.toggleColorMode} />
+          <Menu />
           
           {gameView !== "play" && gameType !== "play" && (
             <ScoreEntryDialog disabled={trackerGameOver} />
@@ -298,20 +297,15 @@ function App() {
 export default function ToggleColorMode() {
   // Renders the whole app again when the language changes: see app/language.ts.
   useLanguage();
-  const [mode, setMode] = React.useState<"light" | "dark">("dark");
+  const settings = useAppSelector(selectSettings);
+  const systemIsDark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: true });
+  const mode =
+    settings.theme === "system" ? (systemIsDark ? "dark" : "light") : settings.theme;
   const [activeGame, setActiveGame] = React.useState<ActiveGame>("yasat");
   React.useEffect(() => {
     // The service worker may still answer these with this app: send them on.
     if (isOldMordauntedPath()) window.location.replace(MORDAUNTED_URL);
   }, []);
-  const colorMode = React.useMemo(
-    () => ({
-      toggleColorMode: () => {
-        setMode((prevMode) => (prevMode === "light" ? "dark" : "light"));
-      },
-    }),
-    []
-  );
   const gameSelection = React.useMemo(
     () => ({ activeGame, setActiveGame }),
     [activeGame, setActiveGame]
@@ -326,8 +320,9 @@ export default function ToggleColorMode() {
         primary: { main: primaryMain },
         secondary: { main: "#f50057" },
       },
+      ...(settings.lessMotion && { transitions: { create: () => "none" } }),
     });
-  }, [mode, activeGame]);
+  }, [mode, activeGame, settings.lessMotion]);
 
   // Customized Material Design Snackbar
 
@@ -343,24 +338,22 @@ export default function ToggleColorMode() {
   }));
 
   return (
-    <ColorModeContext.Provider value={colorMode}>
-      <ThemeProvider theme={theme}>
-        <SnackbarProvider
-          maxSnack={3}
-          Components={{
-            info: StyledMaterialDesignContent,
-          }}
-        >
-          <GameSelectionProvider value={gameSelection}>
-            <RegicideProvider>
-              <Flip7Provider>
-                <App />
-              </Flip7Provider>
-            </RegicideProvider>
-          </GameSelectionProvider>
-        </SnackbarProvider>
-      </ThemeProvider>
-    </ColorModeContext.Provider>
+    <ThemeProvider theme={theme}>
+      <SnackbarProvider
+        maxSnack={3}
+        Components={{
+          info: StyledMaterialDesignContent,
+        }}
+      >
+        <GameSelectionProvider value={gameSelection}>
+          <RegicideProvider>
+            <Flip7Provider>
+              <App />
+            </Flip7Provider>
+          </RegicideProvider>
+        </GameSelectionProvider>
+      </SnackbarProvider>
+    </ThemeProvider>
   );
 }
 

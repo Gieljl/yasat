@@ -39,6 +39,7 @@ import { useBotDriver } from './useBotDriver';
 import { usePlayGameEnd } from './usePlayGameEnd';
 import RoundEndDialog from './RoundEndDialog';
 import AceChoiceDialog from './AceChoiceDialog';
+import { selectSettings } from '../settings/settingsSlice';
 import { selectStatsWeight } from '../stats/statsSlice';
 import { computePlayWeightedScores } from './weightedScore';
 import { selectPlayLength } from './playSlice';
@@ -61,6 +62,7 @@ export const PlayTable: React.FC = () => {
   const statsWeights = useAppSelector(selectStatsWeight);
   const length = useAppSelector(selectPlayLength);
   const names = useAppSelector(selectPlayNames);
+  const { lessMotion } = useAppSelector(selectSettings);
 
   useBotDriver();
   usePlayGameEnd();
@@ -94,6 +96,10 @@ export const PlayTable: React.FC = () => {
   React.useLayoutEffect(() => {
     if (!lastEvents.length) return;
     const clearEvents = () => dispatch(clearLastEvents());
+    if (lessMotion) {
+      clearEvents();
+      return;
+    }
     const containerRect = containerRef.current?.getBoundingClientRect();
     if (!containerRect) {
       clearEvents();
@@ -173,7 +179,7 @@ export const PlayTable: React.FC = () => {
       return () => window.clearTimeout(cleanup);
     }
     clearEvents();
-  }, [lastEvents, dispatch, humanId]);
+  }, [lastEvents, dispatch, humanId, lessMotion]);
 
   React.useEffect(() => {
     setSelected(new Set());

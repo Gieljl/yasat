@@ -13,14 +13,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  FormControl,
-  FormHelperText,
   IconButton,
-  InputLabel,
   ListItemButton,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
   Slide,
   Stack,
   Toolbar,
@@ -30,26 +24,27 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import InfoIcon from "@mui/icons-material/Info";
-import { useAppDispatch } from "../../app/hooks";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { APP_URL, TEST_URL, isTestMode } from "../../app/testMode";
 import { goHome } from "../game/gameSlice";
 import { endGame } from "../play/playSlice";
-import { resetPlayers } from "../players/playersSlice";
-import { resetScores } from "../game/scoreSlice";
+import { resetPlayers, selectPlayers } from "../players/playersSlice";
+import { resetScores, setStartScores } from "../game/scoreSlice";
 import { ActionCreators } from "redux-undo";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
-import { setGameView } from "../game/gameSlice";
 import { TransitionProps, closeSnackbar, enqueueSnackbar } from "notistack";
-import { resetStats } from "../stats/statsSlice";
+import { changeSettings, savePlayers } from "../settings/settingsSlice";
+import { SettingsDialog } from "../settings/SettingsDialog";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import logo from "../../yasa7.png";
 import logolight from "../../yasa7_light.png";
 import CloseIcon from "@mui/icons-material/Close";
 import RulesPopUp from "../game/RulesText";
+import ReplayIcon from "@mui/icons-material/Replay";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import ScienceIcon from "@mui/icons-material/Science";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
@@ -58,15 +53,11 @@ import {
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
-import { getLanguage, setLanguage, t, type Language } from "../../app/language";
+import { t } from "../../app/language";
 
 type Anchor = "top" | "left" | "bottom" | "right";
 
-export default function Menu({
-  toggleColorMode,
-}: {
-  toggleColorMode: () => void;
-}) {
+export default function Menu() {
   const [state, setState] = React.useState({
     top: false,
     left: false,
@@ -77,8 +68,11 @@ export default function Menu({
   const dispatch = useAppDispatch();
   const gameStatus = useSelector((state: RootState) => state.game.status);
   const gameType = useSelector((state: RootState) => state.game.type);
-  const gameView = useSelector((state: RootState) => state.game.view);
-  const isPlayingBots = gameStatus === "started" && gameType === "play";
+  const players = useAppSelector(selectPlayers);
+  const inTrackerGame = gameStatus === "started" && gameType !== "play";
+
+  const toggleColorMode = () =>
+    dispatch(changeSettings({ theme: theme.palette.mode === "dark" ? "light" : "dark" }));
 
   const toggleDrawer =
     (anchor: Anchor, open: boolean) =>
@@ -98,13 +92,13 @@ export default function Menu({
     window.location.reload();
   };
 
-  /** Clear all local game state and return to the home screen. */
+  /** End the game and return to the home screen. Settings and weights stay. */
   const clearAllLocalState = () => {
+    if (inTrackerGame) dispatch(savePlayers(players));
     dispatch(goHome());
     dispatch(endGame());
     dispatch(resetPlayers());
     dispatch(resetScores());
-    dispatch(resetStats());
     dispatch(ActionCreators.clearHistory());
   };
 
@@ -138,6 +132,35 @@ export default function Menu({
         ),
       }
     );
+  };
+
+  const playAgain = () => {
+    dispatch(resetScores());
+    dispatch(ActionCreators.clearHistory());
+    dispatch(setStartScores(players));
+  };
+
+  const onClickPlayAgain = () => {
+    enqueueSnackbar(t("Start again with the same players? This deletes the scores."), {
+      variant: "warning",
+      persist: true,
+      action: (key) => (
+        <>
+          <Button
+            color="inherit"
+            onClick={() => {
+              playAgain();
+              closeSnackbar(key);
+            }}
+          >
+            {t("Yes")}
+          </Button>
+          <Button color="inherit" onClick={() => closeSnackbar(key)}>
+            {t("No")}
+          </Button>
+        </>
+      ),
+    });
   };
 
   const onClickLeaveGame = () => {
@@ -181,6 +204,14 @@ export default function Menu({
           </ListItemIcon>
           <ListItemText primary={t("New Game")} onClick={onClickNewGame} />
         </ListItemButton>
+        {inTrackerGame && (
+          <ListItemButton key="playAgain" onClick={onClickPlayAgain}>
+            <ListItemIcon>
+              <ReplayIcon />
+            </ListItemIcon>
+            <ListItemText primary={t("Again with the same players")} />
+          </ListItemButton>
+        )}
         {gameStatus === "started" && (
           <ListItemButton key="leaveGame" onClick={onClickLeaveGame}>
             <ListItemIcon>
@@ -254,10 +285,6 @@ export default function Menu({
   const [openSwitcher, setOpenSwitcher] = React.useState(false);
   const { activeGame } = useGameSelection();
   const activeGameDef = GAMES[activeGame];
-
-  const handleChange = (event: SelectChangeEvent) => {
-    dispatch(setGameView(event.target.value as "classic" | "new"));
-  };
 
   const handleClickOpenRules = () => {
     setOpenRules(true);
@@ -340,57 +367,6 @@ export default function Menu({
     </Dialog>
   );
 
-  const SettingsDialogContent: React.FC = () => (
-    <Dialog open={openSettings} onClose={handleCloseSettings} fullWidth>
-      <DialogTitle id="settings-dialog" sx={{ color: 'primary.main' }}>{t("Settings")}</DialogTitle>
-      <DialogContent>
-        <Stack direction="column" alignItems="left" spacing={5} mt={5}>
-          <FormControl required disabled={isPlayingBots}>
-            <InputLabel id="demo-simple-select-required-label">
-              {t("Game View")}
-            </InputLabel>
-            <Select
-              labelId="demo-simple-select-required-label"
-              id="demo-simple-select-required"
-              value={gameView === "classic" ? "classic" : "new"}
-              label={t("Game View")}
-              onChange={handleChange}
-              variant="outlined"
-            >
-              <MenuItem value={"classic"}>{t("Classic (Points and stats)")}</MenuItem>
-              <MenuItem value={"new"}>{t("New (Weighted stats score)")}</MenuItem>
-            </Select>
-            {isPlayingBots && (
-              <FormHelperText>
-                {t("Only for the score tracker, not for a game against bots.")}
-              </FormHelperText>
-            )}
-          </FormControl>
-          <FormControl>
-            {/* In both languages, to find it in the wrong one. */}
-            <InputLabel id="language-label">Taal / Language</InputLabel>
-            <Select
-              labelId="language-label"
-              id="language-select"
-              value={getLanguage()}
-              label="Taal / Language"
-              onChange={(event) => setLanguage(event.target.value as Language)}
-              variant="outlined"
-            >
-              <MenuItem value="nl">Nederlands</MenuItem>
-              <MenuItem value="en">English</MenuItem>
-            </Select>
-          </FormControl>
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleCloseSettings} autoFocus>
-          {t("Close")}
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-
   const AboutDialogContent: React.FC = () => (
     <Dialog
       open={open}
@@ -425,8 +401,7 @@ export default function Menu({
             <MenuIcon />
           </IconButton>
           <AboutDialogContent />
-          {/* Called, not mounted: a change in it must not reopen the dialog. */}
-          {SettingsDialogContent({})}
+          <SettingsDialog open={openSettings} onClose={handleCloseSettings} />
           <RulesDialogContent />
           <GameSwitcherDialog
             open={openSwitcher}

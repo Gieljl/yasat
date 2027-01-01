@@ -12,9 +12,10 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useAppDispatch } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, startGame, setGameLength } from '../game/gameSlice';
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from '../game/gameLength';
+import { changeSettings, selectSettings } from '../settings/settingsSlice';
 import { initGame } from './playSlice';
 import { HUMAN_NAME } from './playText';
 import type { Difficulty } from './ai/botPolicy';
@@ -59,9 +60,10 @@ function shuffled<T>(arr: readonly T[]): T[] {
 export const PlayCreator: React.FC = () => {
   const dispatch = useAppDispatch();
   const theme = useTheme();
-  const [numBots, setNumBots] = React.useState(2);
-  const [difficulty, setDifficulty] = React.useState<Difficulty>('normal');
-  const [length, setLength] = React.useState<GameLength>('bo10');
+  const { bots } = useAppSelector(selectSettings);
+  const [numBots, setNumBots] = React.useState(bots.count);
+  const [difficulty, setDifficulty] = React.useState<Difficulty>(bots.difficulty);
+  const [length, setLength] = React.useState<GameLength>(bots.length);
 
   const difficultyHint: Record<Difficulty, Text> = {
     easy: 'Easy: bots play simpler and declare Yasat earlier.',
@@ -71,13 +73,13 @@ export const PlayCreator: React.FC = () => {
 
   const start = () => {
     const picks = shuffled(BOT_NAMES);
-    const bots = Array.from({ length: numBots }, (_, i) => ({
+    const opponents = Array.from({ length: numBots }, (_, i) => ({
       name: picks[i] ?? `Bot${i + 1}`,
       isBot: true,
     }));
     const players = [
       { name: HUMAN_NAME, isBot: false },
-      ...bots,
+      ...opponents,
     ];
     dispatch(
       initGame({
@@ -87,6 +89,7 @@ export const PlayCreator: React.FC = () => {
         length,
       }),
     );
+    dispatch(changeSettings({ bots: { count: numBots, difficulty, length } }));
     dispatch(setGameLength(length));
     dispatch(startGame());
   };

@@ -22,6 +22,15 @@ const nl = {
   'Leave Game': 'Spel verlaten',
   'Leave game': 'Spel verlaten',
   Settings: 'Instellingen',
+  Theme: 'Thema',
+  System: 'Systeem',
+  Light: 'Licht',
+  Dark: 'Donker',
+  Sound: 'Geluid',
+  'Fewer animations': 'Minder animaties',
+  'Again with the same players': 'Opnieuw met dezelfde spelers',
+  'Start again with the same players? This deletes the scores.':
+    'Opnieuw beginnen met dezelfde spelers? Dit wist de punten.',
   'Light Mode': 'Lichte modus',
   'Dark Mode': 'Donkere modus',
   Refresh: 'Vernieuwen',
@@ -87,6 +96,7 @@ const nl = {
 
   // Players
   'Add player': 'Speler erbij',
+  'Played before: tap to add': 'Eerder gespeeld: tik om toe te voegen',
   'Player editor': 'Speler maken',
   Preview: 'Voorbeeld',
   Others: 'Anderen',
