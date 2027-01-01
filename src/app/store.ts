@@ -36,7 +36,7 @@ const reducers = combineReducers({
  * that older clients' storage cannot satisfy. The matching migration should
  * repair the state (or return `undefined` to force a fresh initial state).
  */
-const PERSIST_VERSION = 8;
+const PERSIST_VERSION = 9;
 
 type PersistedRootState = PersistedState &
   Record<string, any>;
@@ -158,6 +158,11 @@ export const migrations: Record<number, (state: any) => any> = {
   8: (state: PersistedRootState | undefined): PersistedRootState | undefined => {
     if (!state?.play) return state;
     return { ...state, play: { ...state.play, log: [] } } as PersistedRootState;
+  },
+  // v9: a choice between two designs. Everyone starts with the new one.
+  9: (state: PersistedRootState | undefined): PersistedRootState | undefined => {
+    if (!state?.settings) return state;
+    return { ...state, settings: { design: 'new', ...state.settings } } as PersistedRootState;
   },
 };
 

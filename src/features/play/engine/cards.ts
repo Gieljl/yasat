@@ -48,12 +48,12 @@ export const RANKS: readonly Rank[] = [
 ] as const;
 
 /** True if the card is red (hearts or diamonds). */
-export function isRed(card: Card): boolean {
+export function isRed(card: Pick<Card, 'suit'>): boolean {
   return card.suit === 'hearts' || card.suit === 'diamonds';
 }
 
 /** Returns the "color group" used for same-color straight validation. */
-export function colorOf(card: Card): 'red' | 'black' {
+export function colorOf(card: Pick<Card, 'suit'>): 'red' | 'black' {
   return isRed(card) ? 'red' : 'black';
 }
 

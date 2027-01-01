@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Chip, Stack, Toolbar, useTheme } from "@mui/material";
+import { Button, Chip, Stack, Toolbar } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { closeSnackbar, enqueueSnackbar } from "notistack";
@@ -10,8 +10,9 @@ import { GameProgressIndicator } from "../game/GameProgressIndicator";
 import { rankPlayers } from "../game/gameResults";
 import type { ScoreState } from "../game/scoreSlice";
 import { selectStatsWeight } from "../stats/statsSlice";
-import logo from "../../yasa7.png";
-import logolight from "../../yasa7_light.png";
+import { useIsNewDesign } from "../../app/design";
+import { Logo } from "../../components/Logo";
+import { PlayerCard } from "./PlayerCard";
 import { PlayerScoreCard } from "./PlayerScoreCard";
 import type { player } from "./playersSlice";
 
@@ -30,10 +31,12 @@ interface Props {
 
 /** The ranking by weighted score, of the score tracker and of a game against the bots. */
 export function RankingView({ players, rounds, length, actions, top, emptyText }: Props) {
-  const theme = useTheme();
+  const isNew = useIsNewDesign();
   const weights = useAppSelector(selectStatsWeight);
   const [showStats, setShowStats] = React.useState(false);
   const [showLastRound, setShowLastRound] = React.useState(false);
+  /** The card that was tapped open, in the new design. */
+  const [openCard, setOpenCard] = React.useState<number | null>(null);
   const roundsPlayed = Math.max(0, rounds.length - 1);
   const rows = rankPlayers(
     players.map((p) => p.id),
@@ -43,6 +46,7 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
 
   const toggleStats = () => {
     setShowStats(!showStats);
+    setOpenCard(null);
     if (showStats) return;
     enqueueSnackbar(t("Tap statistics to show weight and score."), {
       variant: "info",
@@ -68,20 +72,15 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
           pt: 1,
           overflowX: "auto",
           overflowY: "hidden",
-          bgcolor: "background.paper",
+          bgcolor: isNew ? "background.default" : "background.paper",
+          ...(isNew && { pb: 1, borderBottom: 1, borderColor: "divider" }),
           color: "primary.main",
           "& > *": { flexShrink: 0 },
           "&::-webkit-scrollbar": { display: "none" },
         }}
       >
         {/* Without the logo there is room for both chips on a phone. */}
-        {!showStats && (
-          <img
-            src={theme.palette.mode === "light" ? logolight : logo}
-            className="App-logo-small"
-            alt="logo"
-          />
-        )}
+        {!showStats && openCard === null && <Logo size="small" />}
         {actions}
         <Chip
           label={t("Stats")}
@@ -92,7 +91,7 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
           disabled={roundsPlayed === 0}
           sx={{ ml: 1 }}
         />
-        {showStats && (
+        {(showStats || openCard !== null) && (
           <Chip
             label={showLastRound ? t("Round") : t("Game")}
             color="primary"
@@ -105,9 +104,27 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
         )}
       </Stack>
 
-      <Stack spacing={3} sx={{ mt: "70px", width: "85%" }}>
+      <Stack
+        spacing={isNew ? 0 : 3}
+        sx={{ mt: isNew ? "84px" : "70px", width: isNew ? "min(92%, 560px)" : "85%" }}
+      >
         {top}
-        {rows.map((row) => (
+        {isNew && rows.map((row, i) => (
+          <PlayerCard
+            key={row.playerId}
+            player={players.find((p) => p.id === row.playerId)!}
+            row={row}
+            first={i === 0}
+            last={i === rows.length - 1}
+            open={showStats || openCard === row.playerId}
+            onToggle={() => {
+              setShowStats(false);
+              setOpenCard(showStats || openCard === row.playerId ? null : row.playerId);
+            }}
+            showLastRound={showLastRound}
+          />
+        ))}
+        {!isNew && rows.map((row) => (
           <PlayerScoreCard
             key={row.playerId}
             player={players.find((p) => p.id === row.playerId)!}
@@ -117,7 +134,7 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
           />
         ))}
         {roundsPlayed === 0 && emptyText && (
-          <Chip label={emptyText} variant="outlined" sx={{ alignSelf: "center" }} />
+          <Chip label={emptyText} variant="outlined" sx={{ alignSelf: "center", ...(isNew && { mt: 2 }) }} />
         )}
         <GameProgressIndicator roundsPlayed={roundsPlayed} length={length} />
         {/* Room for the bar at the bottom and the button that sticks out of it. */}

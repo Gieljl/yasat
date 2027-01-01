@@ -18,6 +18,7 @@ import multikill from "../../assets/audio/multikill.mp3";
 import megakill from "../../assets/audio/megakill.mp3";
 import monsterkill from "../../assets/audio/monsterkill.mp3";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { useIsNewDesign } from "../../app/design";
 import { t, type Text } from "../../app/language";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { FullScreenDialog } from "../../components/FullScreenDialog";
@@ -26,6 +27,8 @@ import { addScores, selectScoreState } from "../game/scoreSlice";
 import { PlayerAvatar } from "../players/PlayerAvatar";
 import { selectPlayers } from "../players/playersSlice";
 import { selectSettings } from "../settings/settingsSlice";
+import { AddRoundButton } from "./AddRoundButton";
+import { ScorePad } from "./ScorePad";
 import {
   entryError,
   isComplete,
@@ -60,6 +63,9 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   /** Why the round could not be saved, until something changes. */
   const [error, setError] = React.useState<Text | null>(null);
   const [celebrating, setCelebrating] = React.useState(false);
+  /** Whose points the keys of the new design fill in. The first one to begin with. */
+  const [active, setActive] = React.useState<number | null>(null);
+  const isNew = useIsNewDesign();
   const fields = React.useRef<Record<number, HTMLInputElement | null>>({});
 
   const ids = players.map((p) => p.id);
@@ -68,7 +74,19 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   const message =
     error ?? (allEntered && caller === null ? "Select the player who called Yasat 🎉" : null);
 
+  const status = message
+    ? t(message)
+    : caller !== null
+      ? t("Caller: {name}", { name: players.find((p) => p.id === caller)?.name ?? "" })
+      : null;
+
+  const choose = (id: number) => {
+    setChosen(chosen === id ? null : id);
+    setError(null);
+  };
+
   const goTo = (id: number) => {
+    setActive(id);
     const field = fields.current[id];
     // Only as far as needed: by itself an iPhone also moves the whole page.
     field?.focus({ preventScroll: true });
@@ -77,6 +95,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
 
   const start = () => {
     setInputs({});
+    setActive(null);
     setChosen(null);
     setError(null);
     setCelebrating(false);
@@ -117,7 +136,8 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
 
   return (
     <>
-      {gameStatus === "started" && !disabled && (
+      {gameStatus === "started" && !disabled && isNew && <AddRoundButton onClick={start} />}
+      {gameStatus === "started" && !disabled && !isNew && (
         <Fab
           aria-label={t("Add round scores")}
           onClick={start}
@@ -143,95 +163,105 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
             duration={3000}
             particleCount={40}
             width={300}
-            colors={["#7df3e1", "#f50057", "#FFC700"]}
+            colors={[isNew ? "#4f8cff" : "#7df3e1", "#f50057", "#FFC700"]}
             onComplete={() => setCelebrating(false)}
           />
         </Box>
       )}
 
       <FullScreenDialog open={open} onClose={() => setOpen(false)} title={t("Enter round scores")}>
-        <Stack
-          component="form"
-          noValidate
-          onSubmit={(e: React.FormEvent) => {
-            e.preventDefault();
-            trySave();
-          }}
-          sx={{ width: "100%", maxWidth: 560, mx: "auto", p: 2, boxSizing: "border-box" }}
-        >
-          <Typography color="text.secondary" sx={{ mb: 1 }}>
-            {t("Enter everyone's points and tap Yasat for the player who called it.")}
-          </Typography>
-          <Stack divider={<Divider />}>
-            {players.map((player, index) => {
-              const isCaller = caller === player.id;
-              const total = present.playerscores.find((s) => s.id === player.id)?.score ?? 0;
-              return (
-                <Stack
-                  key={player.id}
-                  direction="row"
-                  alignItems="center"
-                  spacing={1.5}
-                  sx={{ py: 1.5 }}
-                >
-                  <PlayerAvatar name={player.name} color={player.color} size={52} />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {t("total {points}", { points: total })}
-                    </Typography>
-                  </Box>
-                  <TextField
-                    value={inputs[player.id] ?? ""}
-                    onChange={(e) => change(index, e.target.value)}
-                    onKeyDown={(e) => {
-                      const next = ids[index + 1];
-                      if (e.key !== "Enter" || next === undefined) return;
-                      e.preventDefault();
-                      goTo(next);
-                    }}
-                    autoFocus={index === 0}
-                    autoComplete="off"
-                    error={isWrong(inputs[player.id], isCaller)}
-                    label={t("Points")}
-                    inputRef={(el: HTMLInputElement | null) => {
-                      fields.current[player.id] = el;
-                    }}
-                    inputProps={{
-                      inputMode: "numeric",
-                      "aria-label": t("Points of {name}", { name: player.name }),
-                    }}
-                    sx={{ width: 84, flexShrink: 0 }}
-                  />
-                  <Button
-                    variant={isCaller ? "contained" : "outlined"}
-                    aria-pressed={isCaller}
-                    aria-label={t("{name} called Yasat", { name: player.name })}
-                    onClick={() => {
-                      setChosen(chosen === player.id ? null : player.id);
-                      setError(null);
-                    }}
-                    sx={{ flexShrink: 0, height: 48 }}
-                  >
-                    Yasat
-                  </Button>
-                </Stack>
-              );
-            })}
-          </Stack>
-          <Typography
-            color={message ? "error" : "text.secondary"}
-            sx={{ mt: 2, minHeight: 24, textAlign: "center" }}
-            role="status"
+        {isNew ? (
+          <ScorePad
+            players={players}
+            totals={new Map(present.playerscores.map((s) => [s.id, s.score]))}
+            inputs={inputs}
+            active={active ?? ids[0]}
+            onActivate={goTo}
+            onChange={change}
+            caller={caller}
+            onCaller={choose}
+            message={status}
+            isError={message !== null}
+            onSave={trySave}
+          />
+        ) : (
+          <Stack
+            component="form"
+            noValidate
+            onSubmit={(e: React.FormEvent) => {
+              e.preventDefault();
+              trySave();
+            }}
+            sx={{ width: "100%", maxWidth: 560, mx: "auto", p: 2, boxSizing: "border-box" }}
           >
-            {message
-              ? t(message)
-              : caller !== null &&
-                t("Caller: {name}", { name: players.find((p) => p.id === caller)?.name ?? "" })}
-          </Typography>
-          <Button type="submit" variant="contained" size="large" sx={{ mt: 2, alignSelf: "center" }}>
-            {t("Save")}
-          </Button>
-        </Stack>
+            <Typography color="text.secondary" sx={{ mb: 1 }}>
+              {t("Enter everyone's points and tap Yasat for the player who called it.")}
+            </Typography>
+            <Stack divider={<Divider />}>
+              {players.map((player, index) => {
+                const isCaller = caller === player.id;
+                const total = present.playerscores.find((s) => s.id === player.id)?.score ?? 0;
+                return (
+                  <Stack
+                    key={player.id}
+                    direction="row"
+                    alignItems="center"
+                    spacing={1.5}
+                    sx={{ py: 1.5 }}
+                  >
+                    <PlayerAvatar name={player.name} color={player.color} size={52} />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        {t("total {points}", { points: total })}
+                      </Typography>
+                    </Box>
+                    <TextField
+                      value={inputs[player.id] ?? ""}
+                      onChange={(e) => change(index, e.target.value)}
+                      onKeyDown={(e) => {
+                        const next = ids[index + 1];
+                        if (e.key !== "Enter" || next === undefined) return;
+                        e.preventDefault();
+                        goTo(next);
+                      }}
+                      autoFocus={index === 0}
+                      autoComplete="off"
+                      error={isWrong(inputs[player.id], isCaller)}
+                      label={t("Points")}
+                      inputRef={(el: HTMLInputElement | null) => {
+                        fields.current[player.id] = el;
+                      }}
+                      inputProps={{
+                        inputMode: "numeric",
+                        "aria-label": t("Points of {name}", { name: player.name }),
+                      }}
+                      sx={{ width: 84, flexShrink: 0 }}
+                    />
+                    <Button
+                      variant={isCaller ? "contained" : "outlined"}
+                      aria-pressed={isCaller}
+                      aria-label={t("{name} called Yasat", { name: player.name })}
+                      onClick={() => choose(player.id)}
+                      sx={{ flexShrink: 0, height: 48 }}
+                    >
+                      Yasat
+                    </Button>
+                  </Stack>
+                );
+              })}
+            </Stack>
+            <Typography
+              color={message ? "error" : "text.secondary"}
+              sx={{ mt: 2, minHeight: 24, textAlign: "center" }}
+              role="status"
+            >
+              {status}
+            </Typography>
+            <Button type="submit" variant="contained" size="large" sx={{ mt: 2, alignSelf: "center" }}>
+              {t("Save")}
+            </Button>
+          </Stack>
+        )}
       </FullScreenDialog>
 
       <ConfirmDialog

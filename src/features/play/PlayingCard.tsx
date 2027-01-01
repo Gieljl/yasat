@@ -2,6 +2,9 @@ import React from 'react';
 import { Box } from '@mui/material';
 import { Card } from './engine/cards';
 import { t } from '../../app/language';
+import { useTheme } from '@mui/material/styles';
+import { CARD_BACK, CARD_RED, GOLD, INK, SERIF } from '../../app/design';
+import { SuitIcon } from './SuitIcon';
 
 export interface PlayingCardProps {
   card?: Card;
@@ -21,23 +24,15 @@ const SIZES = {
   lg: { w: 79, h: 114, fs: 22, corner: 18 },
 };
 
-const SUIT_PATHS: Record<string, string> = {
-  // Modern, slightly rounded/geometric suit silhouettes.
-  spades:
-    'M12 2 C 7 8, 2 12, 2 16 a 4 4 0 0 0 7 2.8 C 8.6 20, 8 21, 7 22 h 10 c -1 -1 -1.6 -2 -2 -3.2 A 4 4 0 0 0 22 16 c 0 -4 -5 -8 -10 -14 z',
-  hearts:
-    'M12 21 C 4 14, 2 10, 2 7 a 5 5 0 0 1 10 -1 a 5 5 0 0 1 10 1 c 0 3 -2 7 -10 14 z',
-  diamonds:
-    'M12 2 L 22 12 L 12 22 L 2 12 Z',
-  clubs:
-    'M12 2 a 4 4 0 0 1 3.8 5.2 A 4 4 0 1 1 15 14.5 c 0.3 1 1 2 2 3.5 H 7 c 1 -1.5 1.7 -2.5 2 -3.5 a 4 4 0 1 1 -0.8 -7.3 A 4 4 0 0 1 12 2 z',
+/** In the new design the cards are larger and lie closer together. */
+const NEW_SIZES: typeof SIZES = {
+  sm: { w: 40, h: 57, fs: 20, corner: 20 },
+  md: { w: 68, h: 98, fs: 26, corner: 25 },
+  lg: { w: 80, h: 116, fs: 32, corner: 32 },
 };
 
-const SuitIcon: React.FC<{ suit: string; size: number; color: string }> = ({ suit, size, color }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block' }}>
-    <path d={SUIT_PATHS[suit]} fill={color} />
-  </svg>
-);
+export const cardSize = (size: keyof typeof SIZES, isNew: boolean) =>
+  (isNew ? NEW_SIZES : SIZES)[size];
 
 export const PlayingCard: React.FC<PlayingCardProps> = ({
   card,
@@ -48,9 +43,66 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   onClick,
   size = 'md',
 }) => {
-  const s = SIZES[size];
+  const theme = useTheme();
+  const isNew = theme.design === 'new';
+  const s = cardSize(size, isNew);
   const red = card ? card.suit === 'hearts' || card.suit === 'diamonds' : false;
   const clickable = !!onClick && !disabled;
+
+  const label = card
+    ? t('{rank} of {suit}', { rank: card.rank, suit: t(card.suit) })
+    : faceDown
+      ? t('face-down card')
+      : t('empty');
+
+  if (isNew) {
+    const ringColor = theme.palette.mode === 'dark' ? GOLD : theme.palette.primary.main;
+    const ring = selected ? 4 : pickable || (faceDown && clickable) ? 3 : 0;
+    return (
+      <Box
+        onClick={clickable ? onClick : undefined}
+        role={clickable ? 'button' : undefined}
+        aria-label={label}
+        sx={{
+          width: s.w,
+          height: s.h,
+          boxSizing: 'border-box',
+          flexShrink: 0,
+          position: 'relative',
+          borderRadius: `${Math.max(5, s.w * 0.1)}px`,
+          bgcolor: '#fff',
+          color: red ? CARD_RED : INK,
+          border: `1px solid ${INK}`,
+          boxShadow: ring ? `0 0 0 ${ring}px ${ringColor}` : 'none',
+          fontFamily: SERIF,
+          fontWeight: 900,
+          cursor: clickable ? 'pointer' : 'default',
+          transform: selected ? 'translateY(-16px)' : 'none',
+          transition: 'transform 120ms, box-shadow 120ms',
+          userSelect: 'none',
+          ...(faceDown && {
+            p: size === 'sm' ? '2px' : '4px',
+            backgroundClip: 'content-box',
+            backgroundColor: CARD_BACK,
+            backgroundImage: `repeating-linear-gradient(45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px)`,
+            outline: '3px solid #fff',
+            outlineOffset: '-4px',
+          }),
+        }}
+      >
+        {card && !faceDown && (
+          <>
+            <Box sx={{ position: 'absolute', top: '4%', left: '9%', fontSize: s.corner, lineHeight: 1.1 }}>
+              {card.rank}
+            </Box>
+            <Box sx={{ position: 'absolute', bottom: '8%', right: '10%' }}>
+              <SuitIcon suit={card.suit} size={s.w * 0.52} color="currentColor" />
+            </Box>
+          </>
+        )}
+      </Box>
+    );
+  }
 
   const border = selected
     ? '2px solid #7df3e1'
@@ -67,13 +119,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     <Box
       onClick={clickable ? onClick : undefined}
       role={clickable ? 'button' : undefined}
-      aria-label={
-        card
-          ? t('{rank} of {suit}', { rank: card.rank, suit: t(card.suit) })
-          : faceDown
-            ? t('face-down card')
-            : t('empty')
-      }
+      aria-label={label}
       sx={{
         width: s.w,
         height: s.h,

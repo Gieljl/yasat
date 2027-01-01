@@ -7,6 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { barColor } from "../app/design";
 import { t } from "../app/language";
 import { useVisibleArea } from "./useVisibleArea";
 
@@ -38,7 +39,7 @@ export function FullScreenDialog({ open, onClose, title, action, children }: Pro
       PaperProps={{ sx: { scrollPaddingTop: 72, scrollPaddingBottom: 16 } }}
       aria-labelledby={titleId}
     >
-      <AppBar sx={{ background: "#424242", color: "primary.light", position: "sticky" }}>
+      <AppBar sx={{ background: barColor, color: "primary.light", position: "sticky" }}>
         <Toolbar>
           <IconButton edge="start" color="inherit" onClick={onClose} aria-label={t("Close")}>
             <CloseIcon />
