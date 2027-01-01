@@ -12,6 +12,7 @@ const APP_ENV_KEYS = [
   "REACT_APP_BUILD_VERSION",
   "REACT_APP_POSTHOG_KEY",
   "REACT_APP_POSTHOG_HOST",
+  "REACT_APP_STATS_SERVER",
 ];
 
 const OUT_DIR = "build";
@@ -51,7 +52,8 @@ function serviceWorker(): Plugin {
       mkdirSync(path.join(outDir, "test"), { recursive: true });
       copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "test", "index.html"));
       const manifest = Object.keys(bundle)
-        .filter((file) => !file.endsWith(".map"))
+        // The statistics page is only for the maker: not kept on every phone.
+        .filter((file) => !file.endsWith(".map") && !/^(stats\/|assets\/stats-)/.test(file))
         .sort()
         .map((file) => ({
           url: "/" + file,
@@ -100,12 +102,17 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), serviceWorker()],
     define,
     server: { port: 3000 },
-    build: { outDir: OUT_DIR },
+    build: {
+      outDir: OUT_DIR,
+      rollupOptions: {
+        input: { index: path.resolve("index.html"), stats: path.resolve("stats/index.html") },
+      },
+    },
     test: {
       globals: true,
       environment: "jsdom",
       setupFiles: ["./src/setupTests.ts"],
-      include: ["src/**/*.test.{ts,tsx}"],
+      include: ["src/**/*.test.{ts,tsx}", "server/src/**/*.test.ts"],
     },
   };
 });

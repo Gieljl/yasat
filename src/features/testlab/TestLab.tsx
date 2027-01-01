@@ -52,6 +52,8 @@ import { CardLookPanel } from "./CardLookPanel";
 import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
 
+const ExampleStats = React.lazy(() => import("../../stats/ExampleStats"));
+
 const OWN = "eigen";
 
 /** The panel of test mode: open a game under way, or make a round and play it. */
@@ -75,6 +77,7 @@ export function TestLab() {
   const [scenario, setScenario] = React.useState<Scenario>(SCENARIOS[0]);
   const [hint, setHint] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState(false);
+  const [statsOpen, setStatsOpen] = React.useState(false);
 
   const preset = SCENARIOS.find((s) => s.id === id);
   const { hands, caller, before, streak } = scenario;
@@ -171,6 +174,12 @@ export function TestLab() {
         </Paper>
       )}
 
+      {statsOpen && (
+        <React.Suspense fallback={null}>
+          <ExampleStats onClose={() => setStatsOpen(false)} />
+        </React.Suspense>
+      )}
+
       <Dialog fullScreen open={open} onClose={() => setOpen(false)}>
         <AppBar sx={{ position: "relative", background: barColor, color: "primary.light" }}>
           <Toolbar>
@@ -229,6 +238,14 @@ export function TestLab() {
                 ))}
               </List>
             ))}
+            <List disablePadding sx={{ mt: 2 }}>
+              <ListItemButton divider onClick={() => setStatsOpen(true)}>
+                <ListItemText
+                  primary={t("Statistics")}
+                  secondary={t("Statistics page with made-up figures")}
+                />
+              </ListItemButton>
+            </List>
           </Box>
         )}
 

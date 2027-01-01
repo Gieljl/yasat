@@ -46,6 +46,11 @@ registerRoute(
       return false;
     }
 
+    // The statistics page is a page of its own.
+    if (url.pathname === '/stats' || url.pathname.startsWith('/stats/')) {
+      return false;
+    }
+
     // If this looks like a URL for a resource, because it contains
     // a file extension, skip.
     if (url.pathname.match(fileExtensionRegexp)) {

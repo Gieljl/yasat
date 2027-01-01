@@ -9,5 +9,6 @@ declare namespace NodeJS {
     readonly REACT_APP_BUILD_VERSION?: string;
     readonly REACT_APP_POSTHOG_KEY?: string;
     readonly REACT_APP_POSTHOG_HOST?: string;
+    readonly REACT_APP_STATS_SERVER?: string;
   }
 }

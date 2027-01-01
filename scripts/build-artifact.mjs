@@ -43,6 +43,7 @@ const result = await build({
   define: {
     "process.env.PUBLIC_URL": '""',
     "process.env.REACT_APP_BUILD_DATE": '""',
+    "process.env.REACT_APP_STATS_SERVER": '""',
     "process.env.REACT_APP_BUILD_VERSION": JSON.stringify(label),
   },
   build: {

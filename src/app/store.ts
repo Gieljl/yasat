@@ -19,6 +19,7 @@ import {
   REGISTER,
 } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
+import { gameReporter } from './gameReport';
 import { PERSIST_KEY } from './testMode';
 
 const reducers = combineReducers({
@@ -184,7 +185,7 @@ export const store = configureStore({
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         ignoredActionPaths: ['err'],
       },
-    }),
+    }).concat(gameReporter),
   // devTools: process.env.NODE_ENV !== 'production'
 });
 
