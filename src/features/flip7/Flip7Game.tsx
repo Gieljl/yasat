@@ -235,8 +235,14 @@ function RoundEntryRow({
   onChange: (next: Flip7RoundEntry) => void;
 }) {
   const score = entryScore(entry);
+  // What is in the field. Kept apart from the sum, so that an empty field
+  // stays empty instead of turning into a 0 that you have to type around.
+  const [sumText, setSumText] = React.useState(
+    entry.numberSum ? String(entry.numberSum) : "",
+  );
   const setStatus = (status: "stayed" | "busted") => {
     if (status === "busted") {
+      setSumText("");
       onChange({ ...makeEmptyEntry(), busted: true });
     } else {
       onChange({ ...entry, busted: false });
@@ -317,17 +323,15 @@ function RoundEntryRow({
         <Stack spacing={1.5} sx={{ mt: 2 }}>
           <TextField
             size="small"
-            type="number"
             label={t("Number cards (sum)")}
-            value={entry.numberSum}
+            value={sumText}
             onChange={(e) => {
-              const raw = e.target.value === "" ? 0 : Number(e.target.value);
-              const clamped = Number.isFinite(raw)
-                ? Math.max(0, Math.min(78, Math.floor(raw)))
-                : 0;
-              onChange({ ...entry, numberSum: clamped });
+              const digits = e.target.value.replace(/\D/g, "");
+              const sum = Math.min(78, Number(digits));
+              setSumText(digits === "" ? "" : String(sum));
+              onChange({ ...entry, numberSum: sum });
             }}
-            inputProps={{ min: 0, max: 78, inputMode: "numeric" }}
+            inputProps={{ inputMode: "numeric" }}
             InputProps={{
               endAdornment: entry.doubled ? (
                 <InputAdornment position="end">
