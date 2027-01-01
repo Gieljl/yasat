@@ -121,7 +121,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               startIcon={<ScienceIcon />}
               href={isTestMode ? APP_URL : TEST_URL}
             >
-              {isTestMode ? t("Leave test mode") : t("Test scenarios")}
+              {isTestMode ? t("Leave test mode") : t("Test mode")}
             </Button>
           </Stack>
         </DialogContent>

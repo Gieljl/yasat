@@ -30,9 +30,9 @@ yarn test        # Vitest in watch mode
 yarn test --run  # single run, as in CI
 ```
 
-### Test version (`/test/`)
+### Test mode (`/test/`)
 
-`/test/` (menu → Settings → Test scenarios) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker or against the bots. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/`.
+`/test/` (menu → Settings → Test mode) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker or against the bots. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/`.
 
 The scoring rules are those of the score tracker, in `src/features/game/roundScoring.ts`. The cases in `roundScoring.scenarios.json` fill the panel and are tested against the tracker and the bots game, so add a case there when a rule changes.
 
@@ -40,7 +40,7 @@ The panel also lists games under way to open with one tap (six rounds in, the la
 
 ### Test version as a Claude artifact
 
-`yarn build:artifact "PR 43"` writes the app to `build-artifact/index.html` and `phone.html`, to publish together as an artifact and try a change on a phone before it is merged. On a phone it is the app itself; on a computer it shows `phone.html` in an iPhone 13 mini and an iPhone 17, side by side (`src/artifact/Desktop.tsx`). It opens in the test version; the label shows under menu → About. What an artifact cannot do is replaced by `src/artifact/`: no service worker (so no update pop-up), no PostHog, and `#test` / `#app` instead of `/test/` and `/`.
+`yarn build:artifact "PR 43"` writes the app to `build-artifact/index.html` and `phone.html`, to publish together as an artifact and try a change on a phone before it is merged. On a phone it is the app itself; on a computer it shows `phone.html` in an iPhone 13 mini and an iPhone 17, side by side (`src/artifact/Desktop.tsx`). It opens in test mode; the label shows under menu → About. What an artifact cannot do is replaced by `src/artifact/`: no service worker (so no update pop-up), no PostHog, and `#test` / `#app` instead of `/test/` and `/`.
 
 ### Languages
 
@@ -92,7 +92,7 @@ src/
 │   ├── play/                # Play vs. AI: engine, bot policy, table UI, play slice
 │   ├── gameSelection/       # Game switcher (Yasat / Regicide / Flip 7)
 │   ├── regicide/            # Bundled solo game
-│   ├── testlab/             # Panel of the test version (/test/)
+│   ├── testlab/             # Panel of test mode (/test/)
 │   ├── flip7/               # Bundled press-your-luck game
 │   └── menu/                # Navigation drawer (new game, settings, theme, rules)
 └── service-worker.ts        # PWA service worker

@@ -1,5 +1,5 @@
 /**
- * Start states of the test version: a game that is already under way, to see
+ * Start states of test mode: a game that is already under way, to see
  * a change in the app without playing up to that point first. The rounds are
  * scored by the same rules as real ones, so the totals, statistics and history
  * are those of a game that can happen.

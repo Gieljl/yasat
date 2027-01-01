@@ -51,7 +51,7 @@ import { t } from "../../app/language";
 
 const OWN = "eigen";
 
-/** The panel of the test version: open a game under way, or make a round and play it. */
+/** The panel of test mode: open a game under way, or make a round and play it. */
 export function TestLab() {
   const dispatch = useAppDispatch();
   const weights = useAppSelector(selectStatsWeight);
@@ -170,7 +170,7 @@ export function TestLab() {
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="h1">
-              {t("Test version")}
+              {t("Test mode")}
             </Typography>
             <Button color="inherit" href={APP_URL}>
               {t("Normal app")}
@@ -226,7 +226,7 @@ export function TestLab() {
 
           <TextField
             select
-            label={t("Scenario")}
+            label={t("Situation")}
             value={id}
             helperText={preset ? scenarioText(preset).description : t("Made by yourself.")}
             onChange={(e) => {
@@ -242,7 +242,7 @@ export function TestLab() {
                 {scenarioText(s).title}
               </MenuItem>
             ))}
-            {id === OWN && <MenuItem value={OWN}>{t("Your own scenario")}</MenuItem>}
+            {id === OWN && <MenuItem value={OWN}>{t("Your own situation")}</MenuItem>}
           </TextField>
 
           <Table size="small" sx={{ "& td, & th": { px: 0.75 } }}>

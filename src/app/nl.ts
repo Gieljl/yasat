@@ -31,8 +31,8 @@ const nl = {
   'Again with the same players': 'Opnieuw met dezelfde spelers',
   'Switch game': 'Wissel van spel',
   'Switch game ({game})': 'Wissel van spel ({game})',
-  'Leave test mode': 'Proefversie verlaten',
-  'Test scenarios': "Scenario's testen",
+  'Leave test mode': 'Test mode verlaten',
+  'Test mode': 'Test mode',
   'About {game}': 'Over {game}',
   'Game View': 'Weergave',
   'Only for the score tracker, not for a game against bots.':
@@ -230,21 +230,20 @@ const nl = {
   'face-down card': 'dichte kaart',
   empty: 'leeg',
 
-  // Test version
+  // Test mode
   Both: 'Allebei',
   'Games under way': 'Lopende spellen',
   'One round': 'Eén ronde',
   'Tap a situation to open the app there. Your real games are left alone.':
     'Tik op een situatie en de app opent daar. Je echte spellen blijven ongemoeid.',
-  Test: 'Proef',
+  Test: 'Test',
   'Hide the explanation': 'Uitleg verbergen',
-  'Test version': 'Proefversie',
   'Normal app': 'Gewone app',
   'Pick a situation or change the numbers, and play that round. Your real games are left alone.':
     'Kies een situatie of pas de getallen aan, en speel die ronde na. Je echte spellen blijven ongemoeid.',
-  Scenario: 'Scenario',
+  Situation: 'Situatie',
   'Made by yourself.': 'Zelf samengesteld.',
-  'Your own scenario': 'Eigen scenario',
+  'Your own situation': 'Eigen situatie',
   Player: 'Speler',
   Total: 'Stand',
   Hand: 'Hand',
