@@ -25,6 +25,7 @@ import logo from "../../yasa7.png";
 import logolight from "../../yasa7_light.png";
 import "../../App.css";
 import { AddPlayerDialog } from "../players/AddPlayerDialog";
+import { t } from "../../app/language";
 
 export const GameCreator = () => {
   const theme = useTheme();
@@ -40,7 +41,7 @@ export const GameCreator = () => {
   return (
     <>
       <IconButton
-        aria-label="Back to home"
+        aria-label={t("Back to home")}
         color="primary"
         onClick={() => dispatch(goHome())}
         sx={{ position: "absolute", top: 8, left: 8 }}
@@ -68,24 +69,24 @@ export const GameCreator = () => {
         }}
       >
         <Typography variant="h6" color="primary">
-          Score tracker
+          {t("Score Tracker")}
         </Typography>
         <PlayerList editable />
         {players.length < 1 && (
-          <Stack direction={"column"} alignItems={"center"}>
+          <Stack direction={"column"} alignItems={"center"} textAlign="center">
             <Typography
               sx={{ fontSize: 15 }}
               color="text.secondary"
               gutterBottom
             >
-              Add at least 2 players
+              {t("Add at least 2 players")}
             </Typography>
             <Typography
               sx={{ fontSize: 15 }}
               color="text.secondary"
               gutterBottom
             >
-              to start the game...
+              {t("to start the game...")}
             </Typography>
           </Stack>
         )}
@@ -93,13 +94,13 @@ export const GameCreator = () => {
         <AddPlayerDialog />
         <FormControl required>
           <InputLabel id="demo-simple-select-required-label">
-            Game View
+            {t("Game View")}
           </InputLabel>
           <Select
             labelId="demo-simple-select-required-label"
             id="demo-simple-select-required"
             value={gameView}
-            label="Game View"
+            label={t("Game View")}
             onChange={handleChange}
             variant="outlined"
             sx={{
@@ -107,8 +108,8 @@ export const GameCreator = () => {
               width: "150px",
             }}
           >
-            <MenuItem value={"classic"}>Classic</MenuItem>
-            <MenuItem value={"new"}>New</MenuItem>
+            <MenuItem value={"classic"}>{t("Classic")}</MenuItem>
+            <MenuItem value={"new"}>{t("New")}</MenuItem>
           </Select>
         </FormControl>
         <Typography
@@ -117,24 +118,24 @@ export const GameCreator = () => {
           sx={{ maxWidth: 220, textAlign: "center", mt: -4 }}
         >
           {gameView === "classic"
-            ? "Track points per round and round-by-round stats."
-            : "Score by weighted stats."}
+            ? t("Track points per round and round-by-round stats.")
+            : t("Score by weighted stats.")}
         </Typography>
 
         <FormControl required>
-          <InputLabel id="game-length-label">Game Length</InputLabel>
+          <InputLabel id="game-length-label">{t("Game Length")}</InputLabel>
           <Select
             labelId="game-length-label"
             id="game-length-select"
             value={length}
-            label="Game Length"
+            label={t("Game Length")}
             onChange={(e) => setLength(e.target.value as GameLength)}
             variant="outlined"
             sx={{ height: "50px", width: "150px" }}
           >
             {GAME_LENGTH_OPTIONS.map((opt) => (
               <MenuItem key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.label)}
               </MenuItem>
             ))}
           </Select>
@@ -144,7 +145,7 @@ export const GameCreator = () => {
           color="text.secondary"
           sx={{ maxWidth: 220, textAlign: "center", mt: -4 }}
         >
-          {GAME_LENGTH_DESCRIPTION[length]}
+          {t(GAME_LENGTH_DESCRIPTION[length])}
         </Typography>
 
         <Button
@@ -162,7 +163,7 @@ export const GameCreator = () => {
             width: "150px",
           }}
         >
-          Start game
+          {t("Start game")}
         </Button>
 
         <Button
@@ -174,7 +175,7 @@ export const GameCreator = () => {
             width: "150px",
           }}
         >
-          Home
+          {t("Home")}
         </Button>
       </Stack>
     </>

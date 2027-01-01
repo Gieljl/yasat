@@ -42,6 +42,7 @@ import {
   newGame,
   winners,
 } from "./flip7Engine";
+import { getLanguage, t } from "../../app/language";
 
 // === Flip 7 rulebook palette =============================================
 const FLIP7 = {
@@ -108,10 +109,10 @@ function SetupScreen({
             variant="h5"
             sx={{ color: FLIP7.navy, fontWeight: 800, letterSpacing: 1 }}
           >
-            PRESS YOUR LUCK
+            {t("PRESS YOUR LUCK")}
           </Typography>
           <Typography variant="body2" sx={{ color: FLIP7.navy }}>
-            First to 200 points wins.
+            {t("First to 200 points wins.")}
           </Typography>
         </Box>
       </Stack>
@@ -120,7 +121,7 @@ function SetupScreen({
         <TextField
           fullWidth
           size="small"
-          placeholder="Player name"
+          placeholder={t("Player name")}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -146,13 +147,14 @@ function SetupScreen({
           onClick={addPlayer}
           disabled={!draft.trim()}
           sx={{
+            flexShrink: 0,
             bgcolor: FLIP7.yellow,
             color: FLIP7.navy,
             fontWeight: 700,
             "&:hover": { bgcolor: "#e6bc35" },
           }}
         >
-          Add
+          {t("Add")}
         </Button>
       </Stack>
 
@@ -162,7 +164,7 @@ function SetupScreen({
             variant="body2"
             sx={{ color: FLIP7.navy, fontStyle: "italic" }}
           >
-            Add 2 or more players to start.
+            {t("Add 2 or more players to start.")}
           </Typography>
         ) : (
           players.map((p, idx) => (
@@ -188,7 +190,7 @@ function SetupScreen({
                 size="small"
                 onClick={() => removePlayer(p.id)}
                 sx={{ color: FLIP7.red }}
-                aria-label={`Remove ${p.name}`}
+                aria-label={t("Remove {name}", { name: p.name })}
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>
@@ -214,7 +216,7 @@ function SetupScreen({
           },
         }}
       >
-        START GAME
+        {t("START GAME")}
       </Button>
     </Stack>
   );
@@ -301,13 +303,13 @@ function RoundEntryRow({
           },
         }}
       >
-        <ToggleButton value="stayed">Stayed / Flip 7</ToggleButton>
+        <ToggleButton value="stayed">{t("Stayed / Flip 7")}</ToggleButton>
         <ToggleButton value="busted">
           <LocalFireDepartmentIcon
             fontSize="small"
             sx={{ mr: 0.5, color: entry.busted ? FLIP7.red : "inherit" }}
           />
-          Busted
+          {t("Busted")}
         </ToggleButton>
       </ToggleButtonGroup>
 
@@ -316,7 +318,7 @@ function RoundEntryRow({
           <TextField
             size="small"
             type="number"
-            label="Number cards (sum)"
+            label={t("Number cards (sum)")}
             value={entry.numberSum}
             onChange={(e) => {
               const raw = e.target.value === "" ? 0 : Number(e.target.value);
@@ -444,7 +446,7 @@ function RoundEntryDialog({
           letterSpacing: 1,
         }}
       >
-        ROUND {roundNumber}
+        {t("ROUND {round}", { round: roundNumber })}
       </DialogTitle>
       <DialogContent sx={{ bgcolor: FLIP7.teal, p: 2 }}>
         <Stack spacing={1.5} sx={{ mt: 1 }}>
@@ -460,7 +462,7 @@ function RoundEntryDialog({
       </DialogContent>
       <DialogActions sx={{ bgcolor: FLIP7.teal, p: 2 }}>
         <Button onClick={onClose} sx={{ color: FLIP7.navy, fontWeight: 700 }}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           variant="contained"
@@ -472,7 +474,7 @@ function RoundEntryDialog({
             "&:hover": { bgcolor: "#e6bc35" },
           }}
         >
-          Save round
+          {t("Save round")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -583,11 +585,11 @@ function PlayerCard({
       {lastDelta != null && (
         <Stack direction="row" spacing={1} sx={{ mt: 1 }} alignItems="center">
           <Typography variant="caption" sx={{ color: FLIP7.navy }}>
-            Last round:
+            {t("Last round:")}
           </Typography>
           <Chip
             size="small"
-            label={lastRound?.busted ? "BUST" : `+${lastDelta}`}
+            label={lastRound?.busted ? t("BUST") : `+${lastDelta}`}
             sx={{
               bgcolor: lastRound?.busted ? FLIP7.red : FLIP7.teal,
               color: lastRound?.busted ? "#fff" : FLIP7.navy,
@@ -677,12 +679,12 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
             FLIP 7
           </Typography>
           {state && (
-            <Tooltip title="Restart with same players">
+            <Tooltip title={t("Restart with same players")}>
               <IconButton
                 color="inherit"
                 onClick={newGameSamePlayers}
                 sx={{ mr: 0.5 }}
-                aria-label="Restart"
+                aria-label={t("Restart")}
               >
                 <RefreshIcon />
               </IconButton>
@@ -694,13 +696,13 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
             onClick={() => setShowHelp(true)}
             sx={{ mr: 1, color: FLIP7.yellow, fontWeight: 700 }}
           >
-            Rules
+            {t("Rules")}
           </Button>
           <IconButton
             edge="end"
             color="inherit"
             onClick={onExit}
-            aria-label="close"
+            aria-label={t("close")}
           >
             <CloseIcon />
           </IconButton>
@@ -722,7 +724,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
               sx={{ rowGap: 1 }}
             >
               <Chip
-                label={`Round ${state.rounds.length}`}
+                label={t("Round {round}", { round: state.rounds.length })}
                 sx={{
                   bgcolor: FLIP7.navy,
                   color: FLIP7.yellow,
@@ -731,7 +733,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                 }}
               />
               <Chip
-                label={`Target ${state.targetScore}`}
+                label={t("Target {points}", { points: state.targetScore })}
                 sx={{
                   bgcolor: FLIP7.cream,
                   color: FLIP7.navy,
@@ -740,7 +742,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                 }}
               />
               <Chip
-                label={`${state.players.length} players`}
+                label={t("{count} players", { count: state.players.length })}
                 sx={{
                   bgcolor: FLIP7.cream,
                   color: FLIP7.navy,
@@ -773,13 +775,15 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                     sx={{ color: FLIP7.navy, fontWeight: 800 }}
                   >
                     {winnerSet.size === 1
-                      ? `${
-                          state.players.find((p) => winnerSet.has(p.id))?.name
-                        } wins!`
-                      : `Tie: ${state.players
-                          .filter((p) => winnerSet.has(p.id))
-                          .map((p) => p.name)
-                          .join(", ")}`}
+                      ? t("{name} wins!", {
+                          name: state.players.find((p) => winnerSet.has(p.id))?.name ?? "",
+                        })
+                      : t("Tie: {names}", {
+                          names: state.players
+                            .filter((p) => winnerSet.has(p.id))
+                            .map((p) => p.name)
+                            .join(", "),
+                        })}
                   </Typography>
                 </Stack>
               </Box>
@@ -828,7 +832,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                   },
                 }}
               >
-                ENTER ROUND {roundNumber}
+                {t("ENTER ROUND {round}", { round: roundNumber })}
               </Button>
               <Button
                 variant="outlined"
@@ -845,7 +849,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                   },
                 }}
               >
-                Undo round
+                {t("Undo round")}
               </Button>
               <Button
                 variant="outlined"
@@ -860,7 +864,7 @@ export function Flip7Game({ onExit }: { onExit: () => void }) {
                   },
                 }}
               >
-                New game
+                {t("New game")}
               </Button>
             </Stack>
           </Stack>
@@ -895,19 +899,20 @@ function Flip7Help({ open, onClose }: { open: boolean; onClose: () => void }) {
             variant="h6"
             sx={{ flex: 1, color: FLIP7.yellow, fontWeight: 800 }}
           >
-            FLIP 7 — quick rules
+            {t("FLIP 7 — quick rules")}
           </Typography>
           <IconButton
             edge="end"
             color="inherit"
             onClick={onClose}
-            aria-label="close"
+            aria-label={t("close")}
           >
             <CloseIcon />
           </IconButton>
         </Toolbar>
       </AppBar>
       <DialogContent sx={{ bgcolor: FLIP7.cream }}>
+        {getLanguage() === "nl" ? <Flip7RulesNl /> : (
         <Stack spacing={1.5} sx={{ mt: 1, color: FLIP7.navy }}>
           <Typography variant="body2">
             <strong>Objective.</strong> First player to <strong>200</strong>{" "}
@@ -937,8 +942,41 @@ function Flip7Help({ open, onClose }: { open: boolean; onClose: () => void }) {
             <em>Undo round</em> to fix mistakes.
           </Typography>
         </Stack>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Flip7RulesNl() {
+  return (
+    <Stack spacing={1.5} sx={{ mt: 1, color: FLIP7.navy }}>
+      <Typography variant="body2">
+        <strong>Doel.</strong> Wie het eerst <strong>200</strong> punten heeft,
+        wint.
+      </Typography>
+      <Typography variant="body2">
+        <strong>Elke ronde</strong> kies je steeds: nog een kaart pakken (
+        <em>Hit</em>) of stoppen en je punten houden (<em>Stay</em>). Pak je een
+        getal dat je al hebt, dan ben je kapot en krijg je die ronde 0 punten.
+        Met <strong>zeven verschillende getallen (Flip 7)</strong> eindigt de
+        ronde en krijg je 15 punten extra.
+      </Typography>
+      <Typography variant="body2">
+        <strong>Punten per ronde:</strong>
+        <br />• Tel je getalkaarten op.
+        <br />• Heb je de kaart <strong>×2</strong>, verdubbel dan die som.
+        <br />• Tel daarna +2 / +4 / +6 / +8 / +10 van je andere kaarten erbij.
+        <br />• Tel 15 op bij een Flip 7.
+        <br />• Wie kapot is, krijgt 0 punten.
+      </Typography>
+      <Typography variant="body2">
+        <strong>Dit scoreblad.</strong> Tik na elke ronde op{" "}
+        <em>Ronde invoeren</em> en kies per speler <em>Gestopt / Flip 7</em> of{" "}
+        <em>Kapot</em>. Vul de som van de getalkaarten in en tik de extra
+        kaarten aan. Een fout herstel je met <em>Ronde ongedaan maken</em>.
+      </Typography>
+    </Stack>
   );
 }
 

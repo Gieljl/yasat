@@ -3,6 +3,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { removePlayer, selectPlayers } from "./playersSlice";
 import { Avatar } from "@mui/material";
+import { t } from "../../app/language";
 
 interface PlayerListProps {
   /** When true, each avatar shows a small delete badge. */
@@ -30,7 +31,7 @@ export function PlayerList({ editable = false }: PlayerListProps = {}) {
             badgeContent={
               <IconButton
                 size="small"
-                aria-label={`remove ${player.name}`}
+                aria-label={t("remove {name}", { name: player.name })}
                 onClick={() => dispatch(removePlayer(player.id))}
                 sx={{
                   p: 0,

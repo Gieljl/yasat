@@ -23,9 +23,11 @@ import {
   selectPlayNames,
   selectPlayTotals,
 } from './playSlice';
+import { shownName } from './playText';
 import { computePlayWeightedScores } from './weightedScore';
 import type { RootState } from '../../app/store';
 import { enqueueSnackbar } from 'notistack';
+import { t } from '../../app/language';
 
 export function usePlayGameEnd(): void {
   const dispatch = useAppDispatch();
@@ -78,10 +80,10 @@ export function usePlayGameEnd(): void {
     triggeredRef.current = true;
     dispatch(markGameOver());
 
-    const winnerName = names[winnerId] ?? 'Winner';
+    const winnerName = shownName(names[winnerId] ?? winnerId);
     const winnerScore = weighted[winnerId] ?? 0;
     enqueueSnackbar(
-      `Game over! Winner: ${winnerName} \u2014 final score ${winnerScore}.`,
+      t('Game over! Winner: {name} — final score {score}.', { name: winnerName, score: winnerScore }),
       { variant: 'success', autoHideDuration: 6000 },
     );
   }, [

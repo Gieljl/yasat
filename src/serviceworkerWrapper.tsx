@@ -10,6 +10,7 @@ import {
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import { useFlip7 } from './features/flip7/Flip7Context';
 import { useRegicide } from './features/regicide/RegicideContext';
+import { t } from './app/language';
 
 /** After "Later", the same version is not offered again for this long. */
 export const SNOOZE_TIME = 60 * 60 * 1000;
@@ -66,20 +67,22 @@ const ServiceWorkerWrapper: FC = () => {
       // Above the other dialogs and the score entry buttons (2000).
       sx={{ zIndex: 2100 }}
     >
-      <DialogTitle id="update-dialog-title">New version available</DialogTitle>
+      <DialogTitle id="update-dialog-title">{t('New version available')}</DialogTitle>
       <DialogContent>
         <DialogContentText id="update-dialog-description">
           {unsavedGame
-            ? `Updating restarts the app and ends your current ${unsavedGame} game. Choose Later to finish it first.`
-            : 'Update now to get the latest version. Your Yasat game is saved.'}
+            ? t('Updating restarts the app and ends your current {game} game. Choose Later to finish it first.', {
+                game: unsavedGame,
+              })
+            : t('Update now to get the latest version. Your Yasat game is saved.')}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button color="inherit" onClick={later} disabled={updating}>
-          Later
+          {t('Later')}
         </Button>
         <Button variant="contained" onClick={update} disabled={updating} autoFocus>
-          {updating ? 'Updating…' : 'Update now'}
+          {updating ? t('Updating…') : t('Update now')}
         </Button>
       </DialogActions>
     </Dialog>

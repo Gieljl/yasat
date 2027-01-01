@@ -4,9 +4,12 @@ import {
  
   Typography,
 } from "@mui/material";
+import { getLanguage } from "../../app/language";
+import RulesTextNl from "./RulesTextNl";
 
 
 const RulesPopUp: React.FC = () => {
+  if (getLanguage() === "nl") return <RulesTextNl />;
 
   return (
     <Typography>

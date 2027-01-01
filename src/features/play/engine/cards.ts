@@ -145,3 +145,16 @@ function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+export function suitSymbol(suit: Suit): string {
+  switch (suit) {
+    case 'spades':
+      return '♠';
+    case 'hearts':
+      return '♥';
+    case 'diamonds':
+      return '♦';
+    case 'clubs':
+      return '♣';
+  }
+}

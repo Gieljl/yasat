@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { Card } from './engine/cards';
+import { t } from '../../app/language';
 
 export interface PlayingCardProps {
   card?: Card;
@@ -66,7 +67,13 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     <Box
       onClick={clickable ? onClick : undefined}
       role={clickable ? 'button' : undefined}
-      aria-label={card ? `${card.rank} of ${card.suit}` : faceDown ? 'face-down card' : 'empty'}
+      aria-label={
+        card
+          ? t('{rank} of {suit}', { rank: card.rank, suit: t(card.suit) })
+          : faceDown
+            ? t('face-down card')
+            : t('empty')
+      }
       sx={{
         width: s.w,
         height: s.h,

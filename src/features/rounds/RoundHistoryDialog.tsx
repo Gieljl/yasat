@@ -9,6 +9,7 @@ import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import HistoryIcon from "@mui/icons-material/History";
 import ScoreHistoryNew from "../rounds/ScoresHistoryNew";
+import { t } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -34,7 +35,7 @@ export function RoundHistoryDialog() {
       <IconButton
         onClick={handleClickOpen}
         size="large"
-        aria-label="History"
+        aria-label={t("History")}
         color="primary"
       >
         <HistoryIcon />
@@ -54,12 +55,12 @@ export function RoundHistoryDialog() {
               edge="start"
               color="primary"
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              Rounds history
+              {t("Rounds history")}
             </Typography>
           </Toolbar>
         </AppBar>

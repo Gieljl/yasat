@@ -28,9 +28,11 @@ import {
   selectPlayLastError,
   selectPlayLastEvents,
   selectPlayLog,
+  selectPlayNames,
   selectPlayRound,
   submitAction,
 } from './playSlice';
+import { HUMAN_NAME, eventText, shownName } from './playText';
 import { useBotDriver } from './useBotDriver';
 import { usePlayGameEnd } from './usePlayGameEnd';
 import RoundEndDialog from './RoundEndDialog';
@@ -39,6 +41,7 @@ import { selectStatsWeight } from '../stats/statsSlice';
 import { computePlayWeightedScores } from './weightedScore';
 import { selectPlayLength } from './playSlice';
 import { GameProgressIndicator } from '../game/GameProgressIndicator';
+import { t } from '../../app/language';
 
 export const PlayTable: React.FC = () => {
   const theme = useTheme();
@@ -55,6 +58,7 @@ export const PlayTable: React.FC = () => {
   const history = useAppSelector((s) => s.play.roundHistory);
   const statsWeights = useAppSelector(selectStatsWeight);
   const length = useAppSelector(selectPlayLength);
+  const names = useAppSelector(selectPlayNames);
 
   useBotDriver();
   usePlayGameEnd();
@@ -182,9 +186,9 @@ export const PlayTable: React.FC = () => {
   if (!round) {
     return (
       <Stack alignItems="center" sx={{ pt: 8 }} spacing={2}>
-        <Typography>No play game in progress.</Typography>
+        <Typography>{t('No play game in progress.')}</Typography>
         <Button variant="contained" onClick={() => dispatch(goHome())}>
-          Home
+          {t('Home')}
         </Button>
       </Stack>
     );
@@ -225,7 +229,7 @@ export const PlayTable: React.FC = () => {
 
   const drawFromDiscard = (cardId: string) => {
     if (!canDiscard) {
-      enqueueSnackbar('Select a valid discard first.', { variant: 'info' });
+      enqueueSnackbar(t('Select a valid discard first'), { variant: 'info' });
       return;
     }
     dispatch(
@@ -242,7 +246,7 @@ export const PlayTable: React.FC = () => {
   };
 
   const onClickLeaveGame = () => {
-    enqueueSnackbar('Leave the current game and return to the start screen?', {
+    enqueueSnackbar(t('Leave the current game and return to the start screen?'), {
       variant: 'warning',
       persist: true,
       action: (key) => (
@@ -255,10 +259,10 @@ export const PlayTable: React.FC = () => {
               closeSnackbar(key);
             }}
           >
-            Yes
+            {t('Yes')}
           </Button>
           <Button color="inherit" onClick={() => closeSnackbar(key)}>
-            No
+            {t('No')}
           </Button>
         </>
       ),
@@ -299,7 +303,7 @@ export const PlayTable: React.FC = () => {
             className="App-logo-small"
             alt="logo"
           />
-          <Tooltip title="Show weighted stats view">
+          <Tooltip title={t('Show weighted stats view')}>
             <Button
               size="small"
               variant="contained"
@@ -307,16 +311,16 @@ export const PlayTable: React.FC = () => {
               startIcon={<QueryStatsIcon />}
               onClick={() => dispatch(setGameView('new'))}
             >
-              Stats
+              {t('Stats')}
             </Button>
           </Tooltip>
           <Box sx={{ flex: 1 }} />
-          <Tooltip title="Leave game">
+          <Tooltip title={t('Leave game')}>
             <IconButton
               size="small"
               sx={{ color: theme.palette.primary.main }}
               onClick={onClickLeaveGame}
-              aria-label="Leave game"
+              aria-label={t('Leave game')}
             >
               <ExitToAppIcon />
             </IconButton>
@@ -347,7 +351,7 @@ export const PlayTable: React.FC = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                {p.name}
+                {shownName(p.name)}
                 {thinking === p.id && ' …'}
               </Typography>
               <Chip
@@ -370,7 +374,7 @@ export const PlayTable: React.FC = () => {
               ))}
             </Stack>
             <Typography variant="caption" color="text.secondary">
-              total {totals[p.id] ?? 0}
+              {t('total {points}', { points: totals[p.id] ?? 0 })}
             </Typography>
           </Stack>
         ))}
@@ -379,7 +383,7 @@ export const PlayTable: React.FC = () => {
       {/* Center: deck + discard */}
       <Stack direction="row" spacing={3} justifyContent="center" alignItems="center" sx={{ mb: 2 }}>
         <Stack alignItems="center" ref={deckRef}>
-          <Tooltip title={canDiscard ? 'Draw from deck' : 'Select a valid discard first'}>
+          <Tooltip title={canDiscard ? t('Draw from deck') : t('Select a valid discard first')}>
             <span>
               <PlayingCard
                 faceDown
@@ -390,7 +394,7 @@ export const PlayTable: React.FC = () => {
             </span>
           </Tooltip>
           <Typography variant="caption" color="text.secondary">
-            deck {round.drawPile.length}
+            {t('deck {count}', { count: round.drawPile.length })}
           </Typography>
         </Stack>
 
@@ -417,7 +421,7 @@ export const PlayTable: React.FC = () => {
             )}
           </Stack>
           <Typography variant="caption" color="text.secondary">
-            discard{topPly.length > 1 ? ' · tap a glowing card to take it' : ''}
+            {topPly.length > 1 ? t('discard · tap a glowing card to take it') : t('discard')}
           </Typography>
         </Stack>
       </Stack>
@@ -432,7 +436,7 @@ export const PlayTable: React.FC = () => {
               color: isMyTurn ? theme.palette.primary.main : 'text.primary',
             }}
           >
-            {human?.name ?? 'You'}
+            {shownName(human?.name ?? HUMAN_NAME)}
           </Typography>
           {humanId && (
             <Chip
@@ -444,11 +448,11 @@ export const PlayTable: React.FC = () => {
             />
           )}
           <Typography variant="caption" color="text.secondary">
-            hand {myPoints} · total {totals[humanId ?? ''] ?? 0}
+            {t('hand {hand} · total {total}', { hand: myPoints, total: totals[humanId ?? ''] ?? 0 })}
           </Typography>
-          {isMyTurn && <Chip size="small" label="Your turn" color="primary" />}
+          {isMyTurn && <Chip size="small" label={t('Your turn')} color="primary" />}
           {discardShape && (
-            <Chip size="small" variant="outlined" label={discardShape} />
+            <Chip size="small" variant="outlined" label={t(discardShape)} />
           )}
         </Stack>
 
@@ -482,7 +486,7 @@ export const PlayTable: React.FC = () => {
             disabled={!canDiscard}
             onClick={drawFromDeck}
           >
-            Discard &amp; Draw
+            {t('Discard & Draw')}
           </Button>
           <Button
             variant="contained"
@@ -491,7 +495,7 @@ export const PlayTable: React.FC = () => {
             disabled={!canYasat}
             onClick={declareYasat}
           >
-            Declare Yasat
+            {t('Declare Yasat')}
           </Button>
         </Stack>
       </Box>
@@ -500,7 +504,7 @@ export const PlayTable: React.FC = () => {
       {log.length > 0 && (
         <Box sx={{ mt: 2, px: 1, maxWidth: 520, mx: 'auto' }}>
           <Typography variant="caption" color="text.secondary">
-            Log
+            {t('Log')}
           </Typography>
           <Box
             sx={{
@@ -514,7 +518,7 @@ export const PlayTable: React.FC = () => {
           >
             {log.slice(-8).map((e) => (
               <Typography key={e.id} variant="caption" display="block">
-                {e.message}
+                {eventText(e.event, names)}
               </Typography>
             ))}
           </Box>

@@ -60,6 +60,7 @@ import {
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
+import { getLanguage, setLanguage, t, type Language } from "../../app/language";
 
 type Anchor = "top" | "left" | "bottom" | "right";
 
@@ -111,7 +112,7 @@ export default function Menu({
 
   const onClickNewGame = () => {
     enqueueSnackbar(
-      `This will delete all data of the game in progress. Are you sure you want to proceed?`,
+      t("This will delete all data of the game in progress. Are you sure you want to proceed?"),
       {
         variant: "warning",
         persist: true,
@@ -124,7 +125,7 @@ export default function Menu({
                 closeSnackbar(key);
               }}
             >
-              Yes
+              {t("Yes")}
             </Button>
             <Button
               color="inherit"
@@ -133,7 +134,7 @@ export default function Menu({
                 handleClose();
               }}
             >
-              No
+              {t("No")}
             </Button>
           </>
         ),
@@ -142,7 +143,7 @@ export default function Menu({
   };
 
   const onClickLeaveGame = () => {
-    enqueueSnackbar(`Leave the current game and return to the start screen?`, {
+    enqueueSnackbar(t("Leave the current game and return to the start screen?"), {
       variant: "warning",
       persist: true,
       action: (key) => (
@@ -154,7 +155,7 @@ export default function Menu({
               closeSnackbar(key);
             }}
           >
-            Yes
+            {t("Yes")}
           </Button>
           <Button
             color="inherit"
@@ -162,7 +163,7 @@ export default function Menu({
               closeSnackbar(key);
             }}
           >
-            No
+            {t("No")}
           </Button>
         </>
       ),
@@ -180,21 +181,21 @@ export default function Menu({
           <ListItemIcon>
             <AddCircleIcon />
           </ListItemIcon>
-          <ListItemText primary="New Game" onClick={onClickNewGame} />
+          <ListItemText primary={t("New Game")} onClick={onClickNewGame} />
         </ListItemButton>
         {gameStatus === "started" && (
           <ListItemButton key="leaveGame" onClick={onClickLeaveGame}>
             <ListItemIcon>
               <ExitToAppIcon />
             </ListItemIcon>
-            <ListItemText primary="Leave Game" />
+            <ListItemText primary={t("Leave Game")} />
           </ListItemButton>
         )}
         <ListItemButton key="settings" onClick={handleClickOpenSettings}>
           <ListItemIcon>
             <SettingsIcon />
           </ListItemIcon>
-          <ListItemText primary="Settings" onClick={handleClickOpenSettings} />
+          <ListItemText primary={t("Settings")} onClick={handleClickOpenSettings} />
         </ListItemButton>
         <ListItemButton key="Theme">
           <ListItemIcon onClick={toggleColorMode}>
@@ -205,7 +206,7 @@ export default function Menu({
             )}
           </ListItemIcon>
           <ListItemText
-            primary={theme.palette.mode === "dark" ? "Light Mode" : "Dark Mode"}
+            primary={theme.palette.mode === "dark" ? t("Light Mode") : t("Dark Mode")}
             onClick={toggleColorMode}
           />
         </ListItemButton>
@@ -213,19 +214,19 @@ export default function Menu({
           <ListItemIcon>
             <RefreshIcon />
           </ListItemIcon>
-          <ListItemText primary="Refresh" onClick={refreshApp} />
+          <ListItemText primary={t("Refresh")} onClick={refreshApp} />
         </ListItemButton>
         <ListItemButton key="switchGame" onClick={() => setOpenSwitcher(true)}>
           <ListItemIcon>
             <SwapHorizIcon />
           </ListItemIcon>
-          <ListItemText primary={`Switch Game (${activeGameDef.label})`} />
+          <ListItemText primary={t("Switch game ({game})", { game: activeGameDef.label })} />
         </ListItemButton>
         <ListItemButton key="newYasat" component="a" href={NEW_YASAT_URL}>
           <ListItemIcon>
             <AutoAwesomeIcon />
           </ListItemIcon>
-          <ListItemText primary="Try the new Yasat" />
+          <ListItemText primary={t("Try the new Yasat")} />
         </ListItemButton>
         <ListItemButton
           key="testMode"
@@ -236,20 +237,20 @@ export default function Menu({
             <ScienceIcon />
           </ListItemIcon>
           <ListItemText
-            primary={isTestMode ? "Leave test mode" : "Test scenarios"}
+            primary={isTestMode ? t("Leave test mode") : t("Test scenarios")}
           />
         </ListItemButton>
         <ListItemButton key="rules">
           <ListItemIcon>
             <HelpOutlineIcon />
           </ListItemIcon>
-          <ListItemText primary="Rules" onClick={handleClickOpenRules} />
+          <ListItemText primary={t("Rules")} onClick={handleClickOpenRules} />
         </ListItemButton>
         <ListItemButton key="about">
           <ListItemIcon>
             <InfoIcon />
           </ListItemIcon>
-          <ListItemText primary={`About ${activeGameDef.label}`} onClick={handleClickOpen} />
+          <ListItemText primary={t("About {game}", { game: activeGameDef.label })} onClick={handleClickOpen} />
         </ListItemButton>
       </List>
     </Box>
@@ -314,12 +315,12 @@ export default function Menu({
             edge="start"
             color="primary"
             onClick={handleCloseRules}
-            aria-label="close"
+            aria-label={t("close")}
           >
             <CloseIcon />
           </IconButton>
           <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-            {`${activeGameDef.label} rules explained`}
+            {t("{game} rules explained", { game: activeGameDef.label })}
           </Typography>
         </Toolbar>
       </AppBar>
@@ -341,7 +342,7 @@ export default function Menu({
           onClick={handleCloseRules}
           variant="contained"
         >
-          Close
+          {t("Close")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -349,35 +350,50 @@ export default function Menu({
 
   const SettingsDialogContent: React.FC = () => (
     <Dialog open={openSettings} onClose={handleCloseSettings} fullWidth>
-      <DialogTitle id="settings-dialog" sx={{ color: 'primary.main' }}>{"Game settings"}</DialogTitle>
+      <DialogTitle id="settings-dialog" sx={{ color: 'primary.main' }}>{t("Settings")}</DialogTitle>
       <DialogContent>
         <Stack direction="column" alignItems="left" spacing={5} mt={5}>
           <FormControl required disabled={isPlayingBots}>
             <InputLabel id="demo-simple-select-required-label">
-              Game View
+              {t("Game View")}
             </InputLabel>
             <Select
               labelId="demo-simple-select-required-label"
               id="demo-simple-select-required"
               value={gameView === "classic" ? "classic" : "new"}
-              label="Game View"
+              label={t("Game View")}
               onChange={handleChange}
               variant="outlined"
             >
-              <MenuItem value={"classic"}>Classic (Points and stats)</MenuItem>
-              <MenuItem value={"new"}>New (Weighted stats score)</MenuItem>
+              <MenuItem value={"classic"}>{t("Classic (Points and stats)")}</MenuItem>
+              <MenuItem value={"new"}>{t("New (Weighted stats score)")}</MenuItem>
             </Select>
             {isPlayingBots && (
               <FormHelperText>
-                Only for the score tracker, not for a game against bots.
+                {t("Only for the score tracker, not for a game against bots.")}
               </FormHelperText>
             )}
+          </FormControl>
+          <FormControl>
+            {/* In both languages, to find it in the wrong one. */}
+            <InputLabel id="language-label">Taal / Language</InputLabel>
+            <Select
+              labelId="language-label"
+              id="language-select"
+              value={getLanguage()}
+              label="Taal / Language"
+              onChange={(event) => setLanguage(event.target.value as Language)}
+              variant="outlined"
+            >
+              <MenuItem value="nl">Nederlands</MenuItem>
+              <MenuItem value="en">English</MenuItem>
+            </Select>
           </FormControl>
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={handleCloseSettings} autoFocus>
-          Close
+          {t("Close")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -390,20 +406,20 @@ export default function Menu({
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
     >
-      <DialogTitle id="alert-dialog-title">{`About ${activeGameDef.label}`}</DialogTitle>
+      <DialogTitle id="alert-dialog-title">{t("About {game}", { game: activeGameDef.label })}</DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">
-          One of the most significant outfits in the card gaming scene!
+          {t("One of the most significant outfits in the card gaming scene!")}
         </DialogContentText>
         <DialogContentText sx={{ mt: 2, fontSize: '0.75rem', color: 'text.secondary' }}>
           {process.env.REACT_APP_BUILD_DATE
-            ? `Built: ${process.env.REACT_APP_BUILD_DATE}`
-            : `Build: ${process.env.REACT_APP_BUILD_VERSION || 'dev'}`}
+            ? t("Built: {date}", { date: process.env.REACT_APP_BUILD_DATE })
+            : t("Build: {version}", { version: process.env.REACT_APP_BUILD_VERSION || "dev" })}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} autoFocus>
-          Agree
+          {t("Agree")}
         </Button>
       </DialogActions>
     </Dialog>
@@ -417,7 +433,8 @@ export default function Menu({
             <MenuIcon />
           </IconButton>
           <AboutDialogContent />
-          <SettingsDialogContent />
+          {/* Called, not mounted: a change in it must not reopen the dialog. */}
+          {SettingsDialogContent({})}
           <RulesDialogContent />
           <GameSwitcherDialog
             open={openSwitcher}

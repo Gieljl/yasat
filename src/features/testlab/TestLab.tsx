@@ -38,8 +38,10 @@ import {
   openInTracker,
   playerName,
   scenarioError,
+  scenarioText,
   type Scenario,
 } from "./scenario";
+import { t } from "../../app/language";
 
 const OWN = "eigen";
 
@@ -135,12 +137,12 @@ export function TestLab() {
             onClick={() => setOpen(true)}
             sx={{ flexShrink: 0 }}
           >
-            Proef
+            {t("Test")}
           </Button>
           {hint && (
             <IconButton
               size="small"
-              aria-label="Uitleg verbergen"
+              aria-label={t("Hide the explanation")}
               onClick={() => setHint(null)}
             >
               <CloseIcon fontSize="small" />
@@ -155,31 +157,30 @@ export function TestLab() {
             <IconButton
               edge="start"
               color="primary"
-              aria-label="Sluiten"
+              aria-label={t("Close")}
               onClick={() => setOpen(false)}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="h1">
-              Proefversie
+              {t("Test version")}
             </Typography>
             <Button color="inherit" href={APP_URL}>
-              Gewone app
+              {t("Normal app")}
             </Button>
           </Toolbar>
         </AppBar>
 
         <Stack spacing={2} sx={{ p: 2, width: "100%", maxWidth: 560, mx: "auto", boxSizing: "border-box" }}>
           <Typography variant="body2" color="text.secondary">
-            Kies een situatie of pas de getallen aan, en speel die ronde na.
-            Je echte spellen blijven ongemoeid.
+            {t("Pick a situation or change the numbers, and play that round. Your real games are left alone.")}
           </Typography>
 
           <TextField
             select
-            label="Scenario"
+            label={t("Scenario")}
             value={id}
-            helperText={preset?.description ?? "Zelf samengesteld."}
+            helperText={preset ? scenarioText(preset).description : t("Made by yourself.")}
             onChange={(e) => {
               const next = SCENARIOS.find((s) => s.id === e.target.value);
               if (!next) return;
@@ -190,19 +191,19 @@ export function TestLab() {
           >
             {SCENARIOS.map((s) => (
               <MenuItem key={s.id} value={s.id}>
-                {s.title}
+                {scenarioText(s).title}
               </MenuItem>
             ))}
-            {id === OWN && <MenuItem value={OWN}>Eigen scenario</MenuItem>}
+            {id === OWN && <MenuItem value={OWN}>{t("Your own scenario")}</MenuItem>}
           </TextField>
 
           <Table size="small" sx={{ "& td, & th": { px: 0.75 } }}>
             <TableHead>
               <TableRow>
-                <TableCell>Speler</TableCell>
-                <TableCell>Stand</TableCell>
-                <TableCell>Hand</TableCell>
-                <TableCell>Riep Yasat</TableCell>
+                <TableCell>{t("Player")}</TableCell>
+                <TableCell>{t("Total")}</TableCell>
+                <TableCell>{t("Hand")}</TableCell>
+                <TableCell>{t("Called Yasat")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -212,12 +213,12 @@ export function TestLab() {
                     {playerName(i)}
                   </TableCell>
                   <TableCell>
-                    {numberField(`Stand van ${playerName(i)}`, before[i], (n) =>
+                    {numberField(t("Total of {name}", { name: playerName(i) }), before[i], (n) =>
                       change({ before: replaceAt(before, i, n) })
                     )}
                   </TableCell>
                   <TableCell>
-                    {numberField(`Hand van ${playerName(i)}`, points, (n) =>
+                    {numberField(t("Hand of {name}", { name: playerName(i) }), points, (n) =>
                       change({ hands: replaceAt(hands, i, n) })
                     )}
                   </TableCell>
@@ -225,7 +226,7 @@ export function TestLab() {
                     <Radio
                       checked={caller === i}
                       onChange={() => change({ caller: i })}
-                      inputProps={{ "aria-label": `${playerName(i)} riep Yasat` }}
+                      inputProps={{ "aria-label": t("{name} called Yasat", { name: playerName(i) }) }}
                     />
                   </TableCell>
                 </TableRow>
@@ -239,14 +240,14 @@ export function TestLab() {
               disabled={hands.length >= MAX_PLAYERS}
               onClick={() => resize(1)}
             >
-              Speler erbij
+              {t("Add player")}
             </Button>
             <Button
               size="small"
               disabled={hands.length <= MIN_PLAYERS}
               onClick={() => resize(-1)}
             >
-              Speler eraf
+              {t("Remove player")}
             </Button>
           </Stack>
 
@@ -254,7 +255,7 @@ export function TestLab() {
             <TextField
               select
               size="small"
-              label="Lopende streak van"
+              label={t("Running streak of")}
               value={streak ? streak.player : ""}
               onChange={(e) =>
                 change({
@@ -268,7 +269,7 @@ export function TestLab() {
               SelectProps={{ displayEmpty: true }}
               sx={{ flex: 1 }}
             >
-              <MenuItem value="">Niemand</MenuItem>
+              <MenuItem value="">{t("Nobody")}</MenuItem>
               {hands.map((_, i) => (
                 <MenuItem key={i} value={i}>
                   {playerName(i)}
@@ -278,7 +279,7 @@ export function TestLab() {
             <TextField
               select
               size="small"
-              label="Aantal rondes"
+              label={t("Number of rounds")}
               disabled={!streak}
               value={streak?.length ?? 1}
               onChange={(e) =>
@@ -298,17 +299,17 @@ export function TestLab() {
           {error && <Alert severity="warning">{error}</Alert>}
           {failed && (
             <Alert severity="warning">
-              Met één kaartspel kun je deze handen niet delen. Verlaag een hand.
+              {t("One deck of cards cannot deal these hands. Lower a hand.")}
             </Alert>
           )}
 
           {results && (
             <Box>
               <Typography variant="subtitle1" component="h2">
-                Verwachte uitslag
+                {t("Expected result")}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Gewogen punten van deze ronde, zonder de bonus voor de langste streak.
+                {t("Weighted points of this round, without the bonus for the longest streak.")}
               </Typography>
               {results.map((r, i) => {
                 const stats = r.events.map((e) => EVENT_TO_STAT_NAME[e]);
@@ -318,8 +319,13 @@ export function TestLab() {
                 return (
                   <Box key={i} sx={{ py: 1, borderBottom: 1, borderColor: "divider" }}>
                     <Typography variant="body2">
-                      <b>{playerName(i)}</b>: stand {before[i]} → {r.total} · gewogen{" "}
-                      {sum > 0 ? `+${sum}` : sum} · streak {streakNow}
+                      <b>{playerName(i)}</b>:{" "}
+                      {t("total {before} → {after} · weighted {weighted} · streak {streak}", {
+                        before: before[i],
+                        after: r.total,
+                        weighted: sum > 0 ? `+${sum}` : sum,
+                        streak: streakNow,
+                      })}
                     </Typography>
                     <Stack direction="row" gap={0.5} flexWrap="wrap" sx={{ mt: 0.5 }}>
                       {stats.map((s, k) => (
@@ -337,37 +343,37 @@ export function TestLab() {
           )}
 
           <Typography variant="subtitle1" component="h2">
-            Naspelen in
+            {t("Play it in")}
           </Typography>
           <Button
             variant="contained"
             disabled={!!error}
             onClick={() => {
               dispatch(openInTracker(scenario));
-              start(`Tik op +, ${instructions(scenario)}`);
+              start(t("Tap +, {instructions}", { instructions: instructions(scenario) }));
             }}
           >
-            Scoretracker
+            {t("Score Tracker")}
           </Button>
           <Button
             variant="outlined"
             disabled={!!error}
             onClick={() => {
               if (dispatch(openAgainstBots(scenario))) {
-                start(`Jij bent ${playerName(caller)}. Kies Declare Yasat.`);
+                start(t("You are {name}. Choose Declare Yasat.", { name: playerName(caller) }));
               } else {
                 setFailed(true);
               }
             }}
           >
-            Spel tegen AI
+            {t("Play vs. AI")}
           </Button>
           <Button
             variant="outlined"
             disabled={!!error}
             onClick={() => openInNewSite(scenario)}
           >
-            Scoreblad van /new
+            {t("Score sheet of /new")}
           </Button>
         </Stack>
       </Dialog>

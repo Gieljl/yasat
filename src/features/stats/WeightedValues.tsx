@@ -9,6 +9,7 @@ import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { WeightTable } from "./WeightTable";
+import { t } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -34,6 +35,7 @@ export function WeightedValuesDialog() {
     <div>
       <IconButton
         onClick={handleClickOpen}
+        aria-label={t("Weighted values")}
         color="primary"
         size="large"
       >
@@ -54,12 +56,12 @@ export function WeightedValuesDialog() {
               edge="start"
               color="primary"
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 1, flex: 1 }} variant="h6" component="div">
-              Weighted values
+              {t("Weighted values")}
             </Typography>
           </Toolbar>
         </AppBar>

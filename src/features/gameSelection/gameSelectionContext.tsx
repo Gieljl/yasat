@@ -1,4 +1,5 @@
 import * as React from "react";
+import { type Text } from "../../app/language";
 
 export type ActiveGame = "yasat" | "regicide" | "flip7";
 
@@ -20,7 +21,7 @@ export interface GameDefinition {
   /** Primary palette color in light mode. */
   lightColor: string;
   /** Short marketing tagline shown in the switcher. */
-  tagline: string;
+  tagline: Text;
 }
 
 export const GAMES: Record<ActiveGame, GameDefinition> = {

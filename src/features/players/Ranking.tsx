@@ -16,6 +16,7 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import logo from "../../yasa7.png";
 import logolight from "../../yasa7_light.png";
 import { SnackbarKey, closeSnackbar, enqueueSnackbar } from "notistack";
+import { t } from "../../app/language";
 
 export type PlayerStats = {
   stats: Stat[];
@@ -121,10 +122,10 @@ export function PlayerRanking() {
             closeSnackbar(snackbarId);
           }}
         >
-          close
+          {t("close")}
         </Button>
       );
-      enqueueSnackbar("Tap statistics to show weight and score.", {
+      enqueueSnackbar(t("Tap statistics to show weight and score."), {
         variant: "info",
         action,
       });
@@ -305,7 +306,7 @@ export function PlayerRanking() {
           <WeightedValuesDialog />
 
           <Chip
-            label="Stats"
+            label={t("Stats")}
             icon={showStats ? <CheckIcon /> : <></>}
             variant={showStats ? "filled" : "outlined"}
             color="primary"
@@ -315,7 +316,7 @@ export function PlayerRanking() {
 
           {showStats && (
             <Chip
-              label={showLastRoundInfo ? "Round" : "Game"}
+              label={showLastRoundInfo ? t("Round") : t("Game")}
               variant="filled"
               color="primary"
               sx={{ ml: 1, mr: 1 }}

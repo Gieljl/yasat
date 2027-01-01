@@ -13,6 +13,7 @@ import { RootState } from "../../app/store";
 import InfoIcon from "@mui/icons-material/Info";
 import { Button, IconButton, Stack, Typography } from "@mui/material";
 import { SnackbarKey, closeSnackbar, enqueueSnackbar } from "notistack";
+import { t } from "../../app/language";
 
 export function StatsTable() {
   const players = useAppSelector(selectPlayers);
@@ -63,11 +64,11 @@ export function StatsTable() {
           closeSnackbar(snackbarId);
         }}
       >
-        close
+        {t("close")}
       </Button>
     );
     enqueueSnackbar(
-      "Multiple owns in one round",
+      t("Multiple owns in one round"),
       {
         variant: "info",
         action,
@@ -83,10 +84,10 @@ export function StatsTable() {
           closeSnackbar(snackbarId);
         }}
       >
-        close
+        {t("close")}
       </Button>
     );
-    enqueueSnackbar("Nullify 100 when your score is 69", {
+    enqueueSnackbar(t("Nullify 100 when your score is 69"), {
       variant: "info",
       action,
     });
@@ -123,7 +124,7 @@ export function StatsTable() {
             ))}
           </TableRow>
           <TableRow>
-            <TableCell>Current Streak</TableCell>
+            <TableCell>{t("Current Streak")}</TableCell>
             {currentScores.map((player) => (
               <TableCell align="center" key={player.id}>
                 {player.yasatStreak}
@@ -131,7 +132,7 @@ export function StatsTable() {
             ))}
           </TableRow>
           <TableRow>
-            <TableCell>Longest Streak</TableCell>
+            <TableCell>{t("Longest Streak")}</TableCell>
             {players.map((player) => (
               <TableCell align="center" key={player.id}>
                 {getHighestYasatStreak(player.id)}
@@ -139,7 +140,7 @@ export function StatsTable() {
             ))}
           </TableRow>
           <TableRow>
-            <TableCell>Deaths</TableCell>
+            <TableCell>{t("Deaths")}</TableCell>
             {players.map((player) => (
               <TableCell align="center" key={player.id}>
                 {getCount(player.id, "Death")}

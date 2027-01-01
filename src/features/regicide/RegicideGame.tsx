@@ -26,7 +26,7 @@ import { RegicideLogo } from "./RegicideLogo";
 import HeartBrokenIcon from "@mui/icons-material/HeartBroken";
 import { TransitionProps } from "@mui/material/transitions";
 import { PlayingCard } from "../play/PlayingCard";
-import type { Card, Suit } from "../play/engine/cards";
+import { suitSymbol, type Card, type Suit } from "../play/engine/cards";
 import {
   RegicideState,
   applyJesterFlip,
@@ -40,8 +40,8 @@ import {
   playAttackValue,
   playSuits,
   resolveDamage,
-  suitSymbol,
 } from "./regicideEngine";
+import { t, type Text } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & { children: React.ReactElement },
@@ -61,11 +61,11 @@ interface SuitReminderProps {
   enemyImmune: Suit;
 }
 
-const SUIT_BLURB: Record<Suit, { title: string; text: string }> = {
-  hearts: { title: "Hearts — Heal", text: "Return N discarded cards to bottom of Tavern." },
-  diamonds: { title: "Diamonds — Draw", text: "Draw N cards (up to hand limit of 8)." },
-  clubs: { title: "Clubs — Double", text: "Damage dealt counts double." },
-  spades: { title: "Spades — Shield", text: "Reduce enemy attack by N (sticky)." },
+const SUIT_BLURB: Record<Suit, { power: Text; text: Text }> = {
+  hearts: { power: "Heal", text: "Return N discarded cards to bottom of Tavern." },
+  diamonds: { power: "Draw", text: "Draw N cards (up to hand limit of 8)." },
+  clubs: { power: "Double", text: "Damage dealt counts double." },
+  spades: { power: "Shield", text: "Reduce enemy attack by N (sticky)." },
 };
 
 function SuitReminder({ enemyImmune }: SuitReminderProps) {
@@ -75,10 +75,10 @@ function SuitReminder({ enemyImmune }: SuitReminderProps) {
         const immune = suit === enemyImmune;
         const blurb = SUIT_BLURB[suit];
         return (
-          <Tooltip key={suit} title={`${blurb.title} — ${blurb.text}${immune ? " (immune)" : ""}`}>
+          <Tooltip key={suit} title={`${suitSymbol(suit)} ${t(blurb.power)}: ${t(blurb.text)}${immune ? ` ${t("(immune)")}` : ""}`}>
             <Chip
               size="small"
-              label={`${suitSymbol(suit)} ${blurb.title.split(" — ")[1]}`}
+              label={`${suitSymbol(suit)} ${t(blurb.power)}`}
               sx={{
                 bgcolor: immune ? "rgba(120,120,120,0.25)" : "rgba(255,255,255,0.06)",
                 color: immune ? "text.disabled" : SUIT_HEX[suit] === "#c62828" ? "#ff8a8a" : "text.primary",
@@ -117,30 +117,30 @@ function EnemyDisplay({ state }: { state: RegicideState }) {
       </Box>
       <Stack spacing={0.5} sx={{ flexGrow: 1, minWidth: 0 }}>
         <Typography variant="h6" sx={{ color: "primary.main", fontWeight: 700 }}>
-          {enemy.rank}{suitSymbol(enemy.suit)} — {enemy.rank === "J" ? "Jack" : enemy.rank === "Q" ? "Queen" : "King"}
+          {enemy.rank}{suitSymbol(enemy.suit)} — {t(enemy.rank === "J" ? "Jack" : enemy.rank === "Q" ? "Queen" : "King")}
         </Typography>
         <Stack direction="row" spacing={1.5} flexWrap="wrap" sx={{ rowGap: 0.5 }}>
           <Chip
             size="small"
             icon={<FavoriteIcon />}
-            label={`HP ${enemy.currentHealth}/${enemy.maxHealth}`}
+            label={t("HP {now}/{max}", { now: enemy.currentHealth, max: enemy.maxHealth })}
             sx={{ bgcolor: "rgba(198,40,40,0.18)", color: "#ffb3b3", fontWeight: 700 }}
           />
           <Chip
             size="small"
             icon={<LocalFireDepartmentIcon />}
-            label={`Attack ${enemy.baseAttack}`}
+            label={t("Attack {points}", { points: enemy.baseAttack })}
             sx={{ bgcolor: "rgba(255,140,0,0.18)", color: "#ffd599", fontWeight: 700 }}
           />
           <Chip
             size="small"
             icon={<ShieldIcon />}
-            label={`Shield ${state.shield}`}
+            label={t("Shield {points}", { points: state.shield })}
             sx={{ bgcolor: "rgba(120,170,255,0.18)", color: "#cfe0ff", fontWeight: 700 }}
           />
           <Chip
             size="small"
-            label={`Incoming ${reqDamage}`}
+            label={t("Incoming {points}", { points: reqDamage })}
             sx={{
               bgcolor: reqDamage === 0 ? "rgba(80,200,120,0.18)" : "rgba(255,80,80,0.22)",
               color: reqDamage === 0 ? "#a8e6c0" : "#ffb3b3",
@@ -149,7 +149,7 @@ function EnemyDisplay({ state }: { state: RegicideState }) {
           />
           <Chip
             size="small"
-            label={`Immune ${suitSymbol(enemy.suit)}`}
+            label={t("Immune {suit}", { suit: suitSymbol(enemy.suit) })}
             sx={{ bgcolor: "rgba(255,255,255,0.08)", fontWeight: 600 }}
           />
         </Stack>
@@ -270,9 +270,9 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
             Regicide — solo
           </Typography>
           <Button color="inherit" startIcon={<HelpOutlineIcon />} onClick={() => setShowHelp(true)} sx={{ mr: 1 }}>
-            Rules
+            {t("Rules")}
           </Button>
-          <IconButton edge="end" color="inherit" onClick={onExit} aria-label="close">
+          <IconButton edge="end" color="inherit" onClick={onExit} aria-label={t("close")}>
             <CloseIcon />
           </IconButton>
         </Toolbar>
@@ -285,22 +285,22 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
             <Chip
               size="small"
               icon={<StyleIcon />}
-              label={`Tavern ${state.tavern.length}`}
+              label={t("Tavern {count}", { count: state.tavern.length })}
               sx={{ fontWeight: 600 }}
             />
             <Chip
               size="small"
-              label={`Discard ${state.discard.length}`}
+              label={t("Discard {count}", { count: state.discard.length })}
               sx={{ fontWeight: 600 }}
             />
             <Chip
               size="small"
-              label={`Castle ${state.castle.length} left`}
+              label={t("Castle {count} left", { count: state.castle.length })}
               sx={{ fontWeight: 600 }}
             />
             <Chip
               size="small"
-              label={`Jesters ${state.jesterFlipsRemaining}`}
+              label={t("Jesters {count}", { count: state.jesterFlipsRemaining })}
               sx={{ fontWeight: 600 }}
             />
           </Stack>
@@ -313,7 +313,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
           {state.field.length > 0 && (
             <Box>
               <Typography variant="caption" color="text.secondary">
-                Played this fight
+                {t("Played this fight")}
               </Typography>
               <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 1 }}>
                 {state.field.map((c) => (
@@ -337,7 +337,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
               <Stack direction="row" spacing={1} alignItems="center">
                 <EmojiEventsIcon color="primary" />
                 <Typography variant="body1" sx={{ color: "primary.main", fontWeight: 700 }}>
-                  Victory! All Kings defeated.
+                  {t("Victory! All Kings defeated.")}
                 </Typography>
               </Stack>
             )}
@@ -345,18 +345,22 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
               <Stack direction="row" spacing={1} alignItems="center">
                 <HeartBrokenIcon sx={{ color: "#ffb3b3" }} />
                 <Typography variant="body1" sx={{ color: "#ffb3b3", fontWeight: 700 }}>
-                  {state.message || "Defeated."}
+                  {state.message || t("Defeated.")}
                 </Typography>
               </Stack>
             )}
             {isPlayPhase && (
               <Typography variant="body2" color="text.secondary">
-                <strong>Step 1.</strong> Tap cards to select, then Play. Combos = same rank, total ≤ 10. Aces (Animals) pair with one card.
+                <strong>{t("Step 1.")}</strong> {t("Tap cards to select, then Play. Combos = same rank, total ≤ 10. Aces (Animals) pair with one card.")}
               </Typography>
             )}
             {isDamagePhase && (
               <Typography variant="body2" sx={{ color: "#ffb3b3" }}>
-                <strong>Step 4.</strong> Discard cards totalling ≥ {reqDamage} to survive ({state.enemy.rank}{suitSymbol(state.enemy.suit)} attacks). Hand total: {handTotalValue(state)}.
+                <strong>{t("Step 4.")}</strong> {t("Discard cards totalling ≥ {points} to survive ({enemy} attacks). Hand total: {hand}.", {
+                  points: reqDamage,
+                  enemy: `${state.enemy.rank}${suitSymbol(state.enemy.suit)}`,
+                  hand: handTotalValue(state),
+                })}
               </Typography>
             )}
             {state.message && !gameOver && (
@@ -371,11 +375,11 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
             )}
             {isPlayPhase && playPreview && !("error" in playPreview) && (
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                Selected attack: <strong>{playPreview.attack}</strong>
+                {t("Selected attack:")} <strong>{playPreview.attack}</strong>
                 {playPreview.suits.includes("clubs") && state.enemy.suit !== "clubs" && (
-                  <> (clubs → {playPreview.attack * 2} damage)</>
+                  <> {t("(clubs → {points} damage)", { points: playPreview.attack * 2 })}</>
                 )}
-                {" · suits: "}
+                {` · ${t("suits:")} `}
                 {playPreview.suits.map((s) => suitSymbol(s)).join(" ")}
               </Typography>
             )}
@@ -386,7 +390,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
             )}
             {isDamagePhase && (
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                Selected total: <strong>{sumSelected}</strong> / {reqDamage} required.
+                {t("Selected total:")} <strong>{sumSelected}</strong> {t("/ {points} required.", { points: reqDamage })}
               </Typography>
             )}
           </Box>
@@ -394,7 +398,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
           {/* Hand */}
           <Box>
             <Typography variant="caption" color="text.secondary">
-              Your hand ({state.hand.length}/8)
+              {t("Your hand ({count}/8)", { count: state.hand.length })}
             </Typography>
             <Stack
               direction="row"
@@ -416,7 +420,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
               ))}
               {state.hand.length === 0 && (
                 <Typography variant="caption" color="text.secondary">
-                  Hand is empty.
+                  {t("Hand is empty.")}
                 </Typography>
               )}
             </Stack>
@@ -432,17 +436,17 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
                   disabled={selectedCards.length === 0 || (playPreview != null && "error" in playPreview)}
                   onClick={doPlay}
                 >
-                  Play
+                  {t("Play")}
                 </Button>
                 <Button variant="outlined" color="primary" onClick={doYield}>
-                  Yield
+                  {t("Yield")}
                 </Button>
                 <Button
                   variant="outlined"
                   disabled={state.jesterFlipsRemaining <= 0}
                   onClick={doJester}
                 >
-                  Use Jester ({state.jesterFlipsRemaining})
+                  {t("Use Jester ({count})", { count: state.jesterFlipsRemaining })}
                 </Button>
               </>
             )}
@@ -453,12 +457,12 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
                 disabled={sumSelected < reqDamage}
                 onClick={doSuffer}
               >
-                Suffer {reqDamage} damage
+                {t("Suffer {points} damage", { points: reqDamage })}
               </Button>
             )}
             {selectedCards.length > 0 && !gameOver && (
               <Button variant="text" onClick={clearSelection}>
-                Clear selection
+                {t("Clear selection")}
               </Button>
             )}
             {gameOver && (
@@ -468,7 +472,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
                 startIcon={<RefreshIcon />}
                 onClick={resetGame}
               >
-                New game
+                {t("New game")}
               </Button>
             )}
           </Stack>
@@ -486,9 +490,9 @@ function RegicideHelp({ open, onClose }: { open: boolean; onClose: () => void })
       <AppBar sx={{ position: "relative", background: "#4a1a1f" }}>
         <Toolbar>
           <Typography variant="h6" sx={{ flex: 1, color: "primary.main" }}>
-            Regicide — quick rules
+            {t("Regicide — quick rules")}
           </Typography>
-          <IconButton edge="end" color="inherit" onClick={onClose} aria-label="close">
+          <IconButton edge="end" color="inherit" onClick={onClose} aria-label={t("close")}>
             <CloseIcon />
           </IconButton>
         </Toolbar>
@@ -496,27 +500,27 @@ function RegicideHelp({ open, onClose }: { open: boolean; onClose: () => void })
       <DialogContent>
         <Stack spacing={1.5} sx={{ mt: 1 }}>
           <Typography variant="body2">
-            Defeat the 12 royals (J → Q → K of each suit) in turn. On your turn:
+            {t("Defeat the 12 royals (J → Q → K of each suit) in turn. On your turn:")}
           </Typography>
           <Typography variant="body2">
-            <strong>Step 1.</strong> Play one card, an Ace (Animal) paired with one other card, or a combo of 2-4 cards of the same rank totalling ≤ 10. Or yield, or burn a Jester to discard hand + refill to 8.
+            <strong>{t("Step 1.")}</strong> {t("Play one card, an Ace (Animal) paired with one other card, or a combo of 2-4 cards of the same rank totalling ≤ 10. Or yield, or burn a Jester to discard hand + refill to 8.")}
           </Typography>
           <Typography variant="body2">
-            <strong>Step 2.</strong> Suit powers (skipped if matching enemy suit):
-            <br />♥ Heal — return N discarded cards to bottom of Tavern.
-            <br />♦ Draw — draw up to N cards (hand cap 8).
-            <br />♣ Double — damage dealt counts double.
-            <br />♠ Shield — reduce enemy attack by N (sticky vs this enemy).
+            <strong>{t("Step 2.")}</strong> {t("Suit powers (skipped if matching enemy suit):")}
+            <br />{t("♥ Heal — return N discarded cards to bottom of Tavern.")}
+            <br />{t("♦ Draw — draw up to N cards (hand cap 8).")}
+            <br />{t("♣ Double — damage dealt counts double.")}
+            <br />{t("♠ Shield — reduce enemy attack by N (sticky vs this enemy).")}
           </Typography>
           <Typography variant="body2">
-            <strong>Step 3.</strong> Deal damage to the enemy. Card values:
-            <br />A = 1, 2-10 = face, J = 10, Q = 15, K = 20.
+            <strong>{t("Step 3.")}</strong> {t("Deal damage to the enemy. Card values:")}
+            <br />{t("A = 1, 2-10 = face, J = 10, Q = 15, K = 20.")}
           </Typography>
           <Typography variant="body2">
-            <strong>Step 4.</strong> Enemy strikes. Discard cards totalling ≥ remaining attack. If you can't, you lose.
+            <strong>{t("Step 4.")}</strong> {t("Enemy strikes. Discard cards totalling ≥ remaining attack. If you can't, you lose.")}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Solo mode: 2 Jester credits available (not in the deck). Each lets you discard hand and refill to 8. Win with 2 used = Bronze, 1 = Silver, 0 = Gold.
+            {t("Solo mode: 2 Jester credits available (not in the deck). Each lets you discard hand and refill to 8. Win with 2 used = Bronze, 1 = Silver, 0 = Gold.")}
           </Typography>
         </Stack>
       </DialogContent>

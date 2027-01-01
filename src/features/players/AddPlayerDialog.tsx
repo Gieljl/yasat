@@ -25,6 +25,7 @@ import { hsvaToHex } from "@uiw/color-convert";
 import { PlayerList } from "./Players";
 import { selectPlayers } from "./playersSlice";
 import { enqueueSnackbar } from "notistack";
+import { t } from "../../app/language";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -66,11 +67,11 @@ export function AddPlayerDialog() {
   const handleAdd = () => () => {
     const trimmedName = playerName.trim();
     if (players.some((player) => player.name === trimmedName)) {
-      enqueueSnackbar("Name has to be unique. Please enter a different name.", { variant: "error" });
+      enqueueSnackbar(t("Name has to be unique. Please enter a different name."), { variant: "error" });
       return;
     }
     if (players.some((player) => player.color === hex)) {
-      enqueueSnackbar("Color has to be unique! Use another color.", { variant: "error" });
+      enqueueSnackbar(t("Color has to be unique! Use another color."), { variant: "error" });
       return;
     }
     dispatch(addPlayer(trimmedName, hex));
@@ -87,7 +88,7 @@ export function AddPlayerDialog() {
           width: "150px",
         }}
       >
-        Add player
+        {t("Add player")}
       </Button>
 
       <Dialog
@@ -104,12 +105,12 @@ export function AddPlayerDialog() {
               edge="start"
               color="primary"
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("close")}
             >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              Player editor
+              {t("Player editor")}
             </Typography>
           </Toolbar>
         </AppBar>
@@ -122,7 +123,7 @@ export function AddPlayerDialog() {
                   color="text.secondary"
                   gutterBottom
                 >
-                  Preview
+                  {t("Preview")}
                 </Typography>
                 <Avatar
                   {...stringAvatar(playerName)}
@@ -144,7 +145,7 @@ export function AddPlayerDialog() {
                       color="text.secondary"
                       gutterBottom
                     >
-                      Others
+                      {t("Others")}
                     </Typography>
                     <PlayerList />
                   </>
@@ -156,8 +157,8 @@ export function AddPlayerDialog() {
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               required
-              placeholder="Enter player name"
-              label="Name"
+              placeholder={t("Enter player name")}
+              label={t("Name")}
               type="text"
               variant="outlined"
               inputProps={{ inputMode: "text" }}
@@ -170,7 +171,7 @@ export function AddPlayerDialog() {
                 color="text.secondary"
                 gutterBottom
               >
-                Select a Color
+                {t("Select a Color")}
               </Typography>
               <Stack direction={"row"}>
                 <Stack width={150}>
@@ -210,7 +211,7 @@ export function AddPlayerDialog() {
             onClick={handleAdd()}
             variant="contained"
           >
-            Add
+            {t("Add")}
           </Button>
         </DialogActions>
       </Dialog>

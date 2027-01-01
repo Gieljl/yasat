@@ -49,6 +49,7 @@ import { EVENT_TO_STAT_NAME } from './eventLabels';
 import { usePlayGameEnd } from './usePlayGameEnd';
 import logo from '../../yasa7.png';
 import logolight from '../../yasa7_light.png';
+import { t } from '../../app/language';
 
 /** Shared color palette for bot avatars (stable by index). */
 const BOT_COLORS = ['#e57373', '#64b5f6', '#81c784', '#ffb74d', '#ba68c8', '#4db6ac'];
@@ -278,10 +279,10 @@ export function PlayPlayerRanking() {
     if (!showStats) {
       const action = (snackbarId: SnackbarKey | undefined) => (
         <Button color="inherit" onClick={() => closeSnackbar(snackbarId)}>
-          close
+          {t('close')}
         </Button>
       );
-      enqueueSnackbar('Tap statistics to show weight and score.', {
+      enqueueSnackbar(t('Tap statistics to show weight and score.'), {
         variant: 'info',
         action,
       });
@@ -312,7 +313,7 @@ export function PlayPlayerRanking() {
             alt="logo"
           />
 
-          <Tooltip title={gameOver ? 'Return to home' : 'Back to table'}>
+          <Tooltip title={gameOver ? t('Return to home') : t('Back to table')}>
             <Button
               size="small"
               variant="contained"
@@ -321,15 +322,15 @@ export function PlayPlayerRanking() {
               onClick={() =>
                 gameOver ? handleReturnHome() : dispatch(setGameView('play'))
               }
-              aria-label={gameOver ? 'Return to home' : 'Back to table'}
+              aria-label={gameOver ? t('Return to home') : t('Back to table')}
               sx={{ ml: 1 }}
             >
-              {gameOver ? 'Home' : 'Table'}
+              {gameOver ? t('Home') : t('Table')}
             </Button>
           </Tooltip>
 
           <Chip
-            label="Stats"
+            label={t('Stats')}
             icon={showStats ? <CheckIcon /> : <></>}
             variant={showStats ? 'filled' : 'outlined'}
             color="primary"
@@ -340,7 +341,7 @@ export function PlayPlayerRanking() {
 
           {showStats && (
             <Chip
-              label={showLastRoundInfo ? 'Round' : 'Game'}
+              label={showLastRoundInfo ? t('Round') : t('Game')}
               variant="filled"
               color="primary"
               sx={{ ml: 1, mr: 1 }}
@@ -376,8 +377,8 @@ export function PlayPlayerRanking() {
           <Chip
             label={
               round?.phase === 'in-progress'
-                ? 'Play a round to see stats'
-                : 'No rounds yet'
+                ? t('Play a round to see stats')
+                : t('No rounds yet')
             }
             variant="outlined"
             sx={{ alignSelf: 'center' }}
