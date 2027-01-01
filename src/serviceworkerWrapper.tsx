@@ -1,43 +1,89 @@
 import React, { FC, useEffect } from 'react';
-import { Snackbar, Button } from '@mui/material';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+} from '@mui/material';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
+import { useFlip7 } from './features/flip7/Flip7Context';
+import { useRegicide } from './features/regicide/RegicideContext';
 
+/** After "Later", the same version is not offered again for this long. */
+export const SNOOZE_TIME = 60 * 60 * 1000;
+
+/** Shows a pop-up as soon as a new version of the app is ready. */
 const ServiceWorkerWrapper: FC = () => {
-  const [showReload, setShowReload] = React.useState(false);
-  const [waitingWorker, setWaitingWorker] = React.useState<ServiceWorker | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const [updating, setUpdating] = React.useState(false);
+  const registrationRef = React.useRef<ServiceWorkerRegistration | null>(null);
+  const snoozed = React.useRef<{ worker: ServiceWorker | null; until: number } | null>(null);
+  const regicide = useRegicide();
+  const flip7 = useFlip7();
+  // These games live in memory only, so a reload ends them.
+  const unsavedGame = regicide.open ? 'Regicide' : flip7.open ? 'Flip 7' : null;
 
-  const onSWUpdate = (registration: ServiceWorkerRegistration) => {
-    setShowReload(true);
-    setWaitingWorker(registration.waiting);
+  useEffect(
+    () =>
+      serviceWorkerRegistration.register({
+        onUpdate: (registration) => {
+          registrationRef.current = registration;
+          const snooze = snoozed.current;
+          if (snooze && snooze.worker === registration.waiting && Date.now() < snooze.until) {
+            return;
+          }
+          setOpen(true);
+        },
+      }),
+    []
+  );
+
+  const later = () => {
+    snoozed.current = {
+      worker: registrationRef.current?.waiting ?? null,
+      until: Date.now() + SNOOZE_TIME,
+    };
+    setOpen(false);
   };
 
-  useEffect(() => {
-    serviceWorkerRegistration.register({ onUpdate: onSWUpdate });
-  }, []);
-
-  const reloadPage = () => {
-    waitingWorker?.postMessage({ type: 'SKIP_WAITING' });
-    setShowReload(false);
-    window.location.reload();
+  const update = () => {
+    if (!registrationRef.current) return;
+    setUpdating(true);
+    serviceWorkerRegistration.applyUpdate(registrationRef.current);
   };
 
   return (
-    <Snackbar
-      open={showReload}
-      message="A new version is available!"
-      onClick={reloadPage}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      action={
-        <Button
-          color="inherit"
-          size="small"
-          onClick={reloadPage}
-        >
-          Reload
+    <Dialog
+      open={open}
+      // A stray tap next to the pop-up should not dismiss it.
+      onClose={(_event, reason) => {
+        if (reason !== 'backdropClick' && !updating) later();
+      }}
+      aria-labelledby="update-dialog-title"
+      aria-describedby="update-dialog-description"
+      // Above the other dialogs and the score entry buttons (2000).
+      sx={{ zIndex: 2100 }}
+    >
+      <DialogTitle id="update-dialog-title">New version available</DialogTitle>
+      <DialogContent>
+        <DialogContentText id="update-dialog-description">
+          {unsavedGame
+            ? `Updating restarts the app and ends your current ${unsavedGame} game. Choose Later to finish it first.`
+            : 'Update now to get the latest version. Your Yasat game is saved.'}
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button color="inherit" onClick={later} disabled={updating}>
+          Later
         </Button>
-      }
-    />
+        <Button variant="contained" onClick={update} disabled={updating} autoFocus>
+          {updating ? 'Updating…' : 'Update now'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
-}
+};
 
 export default ServiceWorkerWrapper;

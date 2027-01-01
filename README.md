@@ -54,7 +54,7 @@ PostHog is enabled only when `REACT_APP_POSTHOG_KEY` is set at build time. In CI
 | UI | React 18, TypeScript, Material UI v5 |
 | State | Redux Toolkit, redux-persist, redux-undo |
 | Notifications | notistack |
-| PWA | Workbox service worker (built by `vite.config.mts`) with update prompt |
+| PWA | Workbox service worker (built by `vite.config.mts`); checks for a new version on start, on return to the app and every 5 minutes, then shows an update pop-up |
 
 ### Project Structure
 

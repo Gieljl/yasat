@@ -19,39 +19,48 @@ const isLocalhost = Boolean(
 );
 
 type Config = {
-  onSuccess?: (registration: ServiceWorkerRegistration) => void;
+  /** A new version is ready. May be called again for the same version. */
   onUpdate?: (registration: ServiceWorkerRegistration) => void;
 };
 
-export function register(config?: Config) {
+/** How often an open, visible app asks the server for a new version. */
+export const UPDATE_CHECK_INTERVAL = 5 * 60 * 1000;
+
+/** Reload anyway if the new service worker has not taken over by then. */
+export const ACTIVATE_TIMEOUT = 4000;
+
+/** Registers the service worker; returns a function that stops the update checks. */
+export function register(config: Config = {}): () => void {
+  let stopped = false;
+  let stopWatching: (() => void) | undefined;
+
   if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-    // The URL constructor is available in all browsers that support SW.
     const publicUrl = new URL(process.env.PUBLIC_URL, window.location.href);
     if (publicUrl.origin !== window.location.origin) {
       // Our service worker won't work if PUBLIC_URL is on a different origin
       // from what our page is served on. This might happen if a CDN is used to
       // serve assets; see https://github.com/facebook/create-react-app/issues/2374
-      return;
+      return () => {};
     }
 
-    const start = () => {
-      const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
-
-      if (isLocalhost) {
-        // This is running on localhost. Let's check if a service worker still exists or not.
-        checkValidServiceWorker(swUrl, config);
-
-        // Add some additional logging to localhost, pointing developers to the
-        // service worker/PWA documentation.
-        navigator.serviceWorker.ready.then(() => {
-          console.log(
-            'This web app is being served cache-first by a service ' +
-              'worker. To learn more, visit https://cra.link/PWA'
-          );
+    const registerValidSW = (swUrl: string) =>
+      navigator.serviceWorker
+        .register(swUrl)
+        .then((registration) => {
+          if (!stopped) stopWatching = watchForUpdates(registration, config);
+        })
+        .catch((error) => {
+          console.error('Error during service worker registration:', error);
         });
+
+    const start = () => {
+      if (stopped) return;
+      const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
+      if (isLocalhost) {
+        // Check that the service worker on localhost is really this app's.
+        checkValidServiceWorker(swUrl, registerValidSW);
       } else {
-        // Is not localhost. Just register service worker
-        registerValidSW(swUrl, config);
+        registerValidSW(swUrl);
       }
     };
 
@@ -61,56 +70,99 @@ export function register(config?: Config) {
     if (document.readyState === 'complete') {
       start();
     } else {
-      window.addEventListener('load', start);
+      window.addEventListener('load', start, { once: true });
     }
   }
+
+  return () => {
+    stopped = true;
+    stopWatching?.();
+  };
 }
 
-function registerValidSW(swUrl: string, config?: Config) {
-  navigator.serviceWorker
-    .register(swUrl)
-    .then((registration) => {
-      registration.onupdatefound = () => {
-        const installingWorker = registration.installing;
-        if (installingWorker == null) {
-          return;
-        }
-        installingWorker.onstatechange = () => {
-          if (installingWorker.state === 'installed') {
-            if (navigator.serviceWorker.controller) {
-              // At this point, the updated precached content has been fetched,
-              // but the previous service worker will still serve the older
-              // content until all client tabs are closed.
-              console.log(
-                'New content is available and will be used when all ' +
-                  'tabs for this page are closed. See https://cra.link/PWA.'
-              );
+/**
+ * Reports every new version, however it arrives: already waiting since an
+ * earlier visit, still installing, found by a later check, or activated from
+ * another tab. Browsers only look for a new service worker on navigation, and
+ * an installed app that is resumed from the background does not navigate, so
+ * this also checks whenever the app comes back into view and on a timer.
+ */
+export function watchForUpdates(
+  registration: ServiceWorkerRegistration,
+  { onUpdate }: Config
+): () => void {
+  const reportWaiting = () => {
+    // Without an active worker this is the first install, not an update.
+    if (registration.waiting && registration.active) onUpdate?.(registration);
+  };
 
-              // Execute callback
-              if (config && config.onUpdate) {
-                config.onUpdate(registration);
-              }
-            } else {
-              // At this point, everything has been precached.
-              // It's the perfect time to display a
-              // "Content is cached for offline use." message.
-              console.log('Content is cached for offline use.');
-
-              // Execute callback
-              if (config && config.onSuccess) {
-                config.onSuccess(registration);
-              }
-            }
-          }
-        };
-      };
-    })
-    .catch((error) => {
-      console.error('Error during service worker registration:', error);
+  const followInstalling = () => {
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed') reportWaiting();
     });
+  };
+
+  const check = () => {
+    if (document.visibilityState !== 'visible') return;
+    reportWaiting();
+    // Fails when offline; the next check tries again.
+    registration.update().catch(() => {});
+  };
+
+  // Another tab activated the new version: this page still runs the old one.
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  const onControllerChange = () => {
+    if (hadController) onUpdate?.(registration);
+    hadController = true;
+  };
+
+  registration.addEventListener('updatefound', followInstalling);
+  navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+  const timer = window.setInterval(check, UPDATE_CHECK_INTERVAL);
+
+  followInstalling();
+  check();
+
+  return () => {
+    registration.removeEventListener('updatefound', followInstalling);
+    navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    document.removeEventListener('visibilitychange', check);
+    window.removeEventListener('pageshow', check);
+    window.removeEventListener('online', check);
+    window.clearInterval(timer);
+  };
 }
 
-function checkValidServiceWorker(swUrl: string, config?: Config) {
+/**
+ * Switches to the new version. The reload waits until the new service worker
+ * is in control: reloading earlier would load the old version again.
+ */
+export function applyUpdate(
+  registration: ServiceWorkerRegistration,
+  reload: () => void = () => window.location.reload()
+) {
+  const waiting = registration.waiting;
+  if (!waiting) {
+    // Already activated, from another tab.
+    reload();
+    return;
+  }
+  let reloaded = false;
+  const reloadOnce = () => {
+    if (reloaded) return;
+    reloaded = true;
+    reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+  window.setTimeout(reloadOnce, ACTIVATE_TIMEOUT);
+  waiting.postMessage({ type: 'SKIP_WAITING' });
+}
+
+function checkValidServiceWorker(swUrl: string, onValid: (swUrl: string) => void) {
   // Check if the service worker can be found. If it can't reload the page.
   fetch(swUrl, {
     headers: { 'Service-Worker': 'script' },
@@ -130,7 +182,7 @@ function checkValidServiceWorker(swUrl: string, config?: Config) {
         });
       } else {
         // Service worker found. Proceed as normal.
-        registerValidSW(swUrl, config);
+        onValid(swUrl);
       }
     })
     .catch(() => {
