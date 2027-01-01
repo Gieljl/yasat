@@ -11,8 +11,8 @@ import { Desktop } from "./Desktop";
 import { inPhone, isTestMode, onModeChange } from "./testMode";
 
 const root = createRoot(document.getElementById("root")!);
-// A mouse, and room for more than a phone. A phone on its side has no mouse.
-const desktop = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 500px)");
+// Room for more than a phone, and not worked by touch: a phone on its side is wide too.
+const desktop = window.matchMedia("(min-width: 500px) and (not (pointer: coarse))");
 if (inPhone) document.documentElement.classList.add("in-phone");
 
 const draw = () =>
