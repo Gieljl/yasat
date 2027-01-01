@@ -15,6 +15,7 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import CloseIcon from "@mui/icons-material/Close";
 import ScoreboardIcon from "@mui/icons-material/Scoreboard";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { TransitionProps } from "@mui/material/transitions";
 import { useAppDispatch } from "../../app/hooks";
@@ -24,7 +25,11 @@ import logolight from "../../yasa7_light.png";
 import "../../App.css";
 import RulesPopUp from "./RulesText";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
-import { GAMES, useGameSelection } from "../gameSelection/gameSelectionContext";
+import {
+  GAMES,
+  NEW_YASAT_URL,
+  useGameSelection,
+} from "../gameSelection/gameSelectionContext";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & { children: React.ReactElement },
@@ -107,7 +112,15 @@ export const HomePage: React.FC = () => {
         </Button>
       </Stack>
 
-      <Box sx={{ display: "flex", justifyContent: "center", width: "100%", pt: 2 }}>
+      <Stack spacing={2} alignItems="center" sx={{ width: "100%", pt: 2 }}>
+        <Button
+          variant="outlined"
+          size="medium"
+          startIcon={<AutoAwesomeIcon />}
+          href={NEW_YASAT_URL}
+        >
+          Try the new Yasat
+        </Button>
         <Button
           aria-label="Switch game"
           variant="outlined"
@@ -122,7 +135,7 @@ export const HomePage: React.FC = () => {
         >
           Switch game ({activeGameDef.label})
         </Button>
-      </Box>
+      </Stack>
 
       <GameSwitcherDialog
         open={switcherOpen}

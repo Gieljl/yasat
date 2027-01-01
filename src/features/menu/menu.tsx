@@ -48,9 +48,11 @@ import logolight from "../../yasa7_light.png";
 import CloseIcon from "@mui/icons-material/Close";
 import RulesPopUp from "../game/RulesText";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {
   GAMES,
+  NEW_YASAT_URL,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
@@ -71,6 +73,9 @@ export default function Menu({
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const gameStatus = useSelector((state: RootState) => state.game.status);
+  const gameType = useSelector((state: RootState) => state.game.type);
+  // A game against the bots is not saved, so leaving the page would lose it.
+  const isPlayingBots = gameStatus === "started" && gameType === "play";
 
   const toggleDrawer =
     (anchor: Anchor, open: boolean) =>
@@ -211,6 +216,14 @@ export default function Menu({
           </ListItemIcon>
           <ListItemText primary={`Switch Game (${activeGameDef.label})`} />
         </ListItemButton>
+        {!isPlayingBots && (
+          <ListItemButton key="newYasat" component="a" href={NEW_YASAT_URL}>
+            <ListItemIcon>
+              <AutoAwesomeIcon />
+            </ListItemIcon>
+            <ListItemText primary="Try the new Yasat" />
+          </ListItemButton>
+        )}
         <ListItemButton key="rules">
           <ListItemIcon>
             <HelpOutlineIcon />
