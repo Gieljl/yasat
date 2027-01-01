@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import gameReducer from '../game/gameSlice';
 import statsReducer from '../stats/statsSlice';
+import settingsReducer from '../settings/settingsSlice';
 import playReducer, { initGame, markGameOver, restoreGame } from './playSlice';
 import { setLanguage } from '../../app/language';
 import { GameEndDialog } from './GameEndDialog';
@@ -22,7 +23,7 @@ beforeEach(() => setLanguage('en'));
 
 function setup() {
   const store = configureStore({
-    reducer: { game: gameReducer, stats: statsReducer, play: playReducer },
+    reducer: { game: gameReducer, stats: statsReducer, play: playReducer, settings: settingsReducer },
   });
   store.dispatch(
     initGame({

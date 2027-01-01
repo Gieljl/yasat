@@ -82,9 +82,7 @@ export function roundSound(result: PerPlayerRoundResult | undefined): PlaySound 
   return null;
 }
 
-/** The Sound switch comes with the settings; without it there is sound. */
-export const selectSoundOn = (state: RootState): boolean =>
-  (state as { settings?: { sound?: boolean } }).settings?.sound !== false;
+export const selectSoundOn = (state: RootState): boolean => state.settings.sound;
 
 /** Plays the sounds of the table while it is on screen. */
 export function usePlaySounds() {

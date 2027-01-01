@@ -7,13 +7,13 @@ import {
   DialogTitle,
   Stack,
   Typography,
-  useMediaQuery,
 } from '@mui/material';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ConfettiExplosion from 'react-confetti-explosion';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
+import { selectSettings } from '../settings/settingsSlice';
 import { endGame, selectPlayGameOver, selectPlayLastRoundResult, selectPlayNames } from './playSlice';
 import { shownName } from './playText';
 import { selectPlayStandings } from './standings';
@@ -28,7 +28,7 @@ export const GameEndDialog: React.FC = () => {
   const names = useAppSelector(selectPlayNames);
   const play = useAppSelector((s) => s.play);
   const weights = useAppSelector((s) => s.stats);
-  const lessMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
+  const { lessMotion } = useAppSelector(selectSettings);
 
   // The result of the last round comes first.
   if (!gameOver || lastRound) return null;
