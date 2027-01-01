@@ -96,7 +96,7 @@ export function score(hands, caller, before) {
     } else {
       r.events.push(`nullify-${r.total}`);
       call.events.push(`enable-${r.total}`);
-      if (before[i] === r.total - PENALTY) r.events.push(`contra-own-${r.total}`);
+      if (i === caller && owners) r.events.push(`contra-own-${r.total}`);
     }
     r.total = 0;
   });

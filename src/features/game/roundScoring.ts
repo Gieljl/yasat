@@ -92,19 +92,20 @@ export function scoreRoundPoints(
     call.events.push(KILL_TIERS[Math.min(kills, KILL_TIERS.length) - 1]);
   }
 
-  // Exactly 50 or 100 goes back to 0, enabled by the caller.
+  // Exactly 50 or 100 goes back to 0, enabled by the caller. An owned caller
+  // who lands there (from 15 or 65) gets a contra-own too, nobody else.
   results.forEach((r, i) => {
     if (r.total === 50) {
       r.events.push('nullify-50');
       call.events.push('enable-50');
-      if (before[i] === 15) r.events.push('contra-own-50');
+      if (i === caller && owners > 0) r.events.push('contra-own-50');
     } else if (r.total === 100 && before[i] === 69) {
       r.events.push('lullify');
       call.events.push('enable-69');
     } else if (r.total === 100) {
       r.events.push('nullify-100');
       call.events.push('enable-100');
-      if (before[i] === 65) r.events.push('contra-own-100');
+      if (i === caller && owners > 0) r.events.push('contra-own-100');
     } else {
       return;
     }

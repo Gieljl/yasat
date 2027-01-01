@@ -48,8 +48,8 @@ type Result struct {
 // and is a kill for the caller, also an owned one, also their own death;
 // several in one round are one double, multi, mega or monster kill. A total
 // that lands on exactly 50 or 100 goes back to 0 (nullify), from 69 to 100
-// also (lullify), each with an enable for the caller; from 15 to 50 or 65
-// to 100, the distance of the penalty, is a contra-own too.
+// also (lullify), each with an enable for the caller; an owned caller who
+// lands there with the penalty gets a contra-own too.
 func Score(hands []int, caller int, before []int) (results []Result, callerWon bool) {
 	results = make([]Result, len(hands))
 	for i, p := range hands {
@@ -93,7 +93,7 @@ func Score(hands []int, caller int, before []int) (results []Result, callerWon b
 		case r.Total == 50:
 			add(r, EvNullify50)
 			add(call, EvEnable50)
-			if before[i] == 15 {
+			if i == caller && owners > 0 {
 				add(r, EvContra50)
 			}
 		case r.Total == 100 && before[i] == 69:
@@ -102,7 +102,7 @@ func Score(hands []int, caller int, before []int) (results []Result, callerWon b
 		case r.Total == 100:
 			add(r, EvNullify100)
 			add(call, EvEnable100)
-			if before[i] == 65 {
+			if i == caller && owners > 0 {
 				add(r, EvContra100)
 			}
 		default:

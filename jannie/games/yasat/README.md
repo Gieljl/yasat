@@ -25,8 +25,8 @@ ported to Go so that they run on Jannie's table.
 - A total over 100 goes back to 0 (*death*) and is a *kill* for the caller,
   also an owned one, also their own death; several at once are one double,
   multi, mega or monster kill. Exactly 50 or 100 goes back to 0 (*nullify*),
-  69 to 100 too (*lullify*), each with an *enable* for the caller. From 15
-  to 50 or 65 to 100 is a *contra-own* too.
+  69 to 100 too (*lullify*), each with an *enable* for the caller. An owned
+  caller who lands there (from 15 or 65) gets a *contra-own* too.
 - These are the rules of the Yasat app's score tracker, which is leading
   (`src/features/game/roundScoring.ts`); its scenarios are tested here.
 - The weighted score is the sum of the events' weights (the Yasat app's
