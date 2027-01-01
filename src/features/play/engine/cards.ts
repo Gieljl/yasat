@@ -88,6 +88,13 @@ export function cardValue(card: Card, aceAs: 1 | 11 = 1): number {
   return Number(card.rank);
 }
 
+/** From ace to king, so cards of a rank are side by side. Returns a new array. */
+export function sortHand(cards: readonly Card[]): Card[] {
+  return [...cards].sort(
+    (a, b) => rankOrdinal(a.rank) - rankOrdinal(b.rank) || SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit),
+  );
+}
+
 /** Sum hand points with all aces counted as 1. */
 export function handPoints(cards: readonly Card[]): number {
   return cards.reduce((sum, c) => sum + cardValue(c, 1), 0);

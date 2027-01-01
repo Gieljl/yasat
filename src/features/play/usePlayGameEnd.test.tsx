@@ -12,14 +12,9 @@ vi.mock('./weightedScore', () => ({
   computePlayWeightedScores: vi.fn(),
 }));
 
-vi.mock('notistack', () => ({
-  enqueueSnackbar: vi.fn(),
-}));
-
 import { usePlayGameEnd } from './usePlayGameEnd';
 import { computePlayWeightedScores } from './weightedScore';
 import { markGameOver } from './playSlice';
-import { enqueueSnackbar } from 'notistack';
 
 const dispatchMock = vi.fn();
 
@@ -52,16 +47,12 @@ describe('usePlayGameEnd', () => {
     (computePlayWeightedScores as Mock).mockReturnValue({ a: 12, b: 5 });
   });
 
-  it('marks the game over and announces the winner once the length is met', async () => {
+  it('marks the game over once the length is met', async () => {
     mockState(10);
     render(<HookHarness />);
 
     await waitFor(() => {
       expect(dispatchMock).toHaveBeenCalledWith(markGameOver());
-      expect(enqueueSnackbar).toHaveBeenCalledWith(
-        expect.stringContaining('Winner: You'),
-        expect.anything(),
-      );
     });
   });
 

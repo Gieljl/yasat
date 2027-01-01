@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, useTheme } from '@mui/material';
 import StyleIcon from '@mui/icons-material/Style';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import ReplayIcon from '@mui/icons-material/Replay';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { t } from '../../app/language';
 import { goHome, setGameView } from '../game/gameSlice';
@@ -13,6 +14,7 @@ import {
   selectPlayNames,
   selectPlayState,
 } from './playSlice';
+import { playAgain } from './playAgain';
 import { shownName } from './playText';
 import { usePlayGameEnd } from './usePlayGameEnd';
 import { toRounds } from './weightedScore';
@@ -49,6 +51,18 @@ export function PlayPlayerRanking() {
       rounds={rounds}
       length={length}
       emptyText={t('Play a round to see stats')}
+      top={
+        gameOver && (
+          <Button
+            variant="contained"
+            startIcon={<ReplayIcon />}
+            onClick={() => dispatch(playAgain())}
+            sx={{ alignSelf: 'center' }}
+          >
+            {t('Play again')}
+          </Button>
+        )
+      }
       actions={
         <Button
           size="small"

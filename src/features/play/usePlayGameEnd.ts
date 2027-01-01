@@ -2,9 +2,8 @@
  * Watches a Play game's progress and triggers the game-end transition once
  * the configured `length` threshold is met:
  *  - marks the game as over (`play.gameOver = true`)
- *  - leaves the final round dialog visible so players can review it
- *    before moving to stats
- *  - shows a snackbar announcing the winner + final weighted score
+ *  - leaves the final round dialog visible so players can review it;
+ *    GameEndDialog comes after it
  *  - does NOT clear state, so users can keep browsing stats until they
  *    explicitly return to home
  *
@@ -20,21 +19,14 @@ import {
   markGameOver,
   selectPlayGameOver,
   selectPlayLength,
-  selectPlayNames,
-  selectPlayTotals,
 } from './playSlice';
-import { shownName } from './playText';
 import { computePlayWeightedScores } from './weightedScore';
 import type { RootState } from '../../app/store';
-import { enqueueSnackbar } from 'notistack';
-import { t } from '../../app/language';
 
 export function usePlayGameEnd(): void {
   const dispatch = useAppDispatch();
   const gameOver = useAppSelector(selectPlayGameOver);
   const length = useAppSelector(selectPlayLength);
-  const totals = useAppSelector(selectPlayTotals);
-  const names = useAppSelector(selectPlayNames);
   const seating = useAppSelector((s: RootState) => s.play.seating);
   const history = useAppSelector((s: RootState) => s.play.roundHistory);
   const weights = useAppSelector(selectStatsWeight);
@@ -63,37 +55,14 @@ export function usePlayGameEnd(): void {
     // mid-turn. For 'firstTo10' / 'bo10' both rely on completed rounds.
     if (!reached) return;
 
-    // Determine winner: highest weighted score, ties broken by lowest cumulative.
-    let winnerId = seating[0];
-    for (const id of seating) {
-      const wScore = weighted[id] ?? 0;
-      const wBest = weighted[winnerId] ?? 0;
-      if (wScore > wBest) {
-        winnerId = id;
-      } else if (wScore === wBest) {
-        const tCur = totals[id] ?? 0;
-        const tBest = totals[winnerId] ?? 0;
-        if (tCur < tBest) winnerId = id;
-      }
-    }
-
     triggeredRef.current = true;
     dispatch(markGameOver());
-
-    const winnerName = shownName(names[winnerId] ?? winnerId);
-    const winnerScore = weighted[winnerId] ?? 0;
-    enqueueSnackbar(
-      t('Game over! Winner: {name} — final score {score}.', { name: winnerName, score: winnerScore }),
-      { variant: 'success', autoHideDuration: 6000 },
-    );
   }, [
     gameOver,
     length,
     history,
     seating,
     weights,
-    totals,
-    names,
     dispatch,
   ]);
 }

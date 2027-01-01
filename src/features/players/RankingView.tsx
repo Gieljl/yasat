@@ -22,12 +22,14 @@ interface Props {
   length: GameLength;
   /** Buttons in the bar at the top. */
   actions: React.ReactNode;
+  /** Above the cards. */
+  top?: React.ReactNode;
   /** Below the cards, while nothing has been played. */
   emptyText?: string;
 }
 
 /** The ranking by weighted score, of the score tracker and of a game against the bots. */
-export function RankingView({ players, rounds, length, actions, emptyText }: Props) {
+export function RankingView({ players, rounds, length, actions, top, emptyText }: Props) {
   const theme = useTheme();
   const weights = useAppSelector(selectStatsWeight);
   const [showStats, setShowStats] = React.useState(false);
@@ -104,6 +106,7 @@ export function RankingView({ players, rounds, length, actions, emptyText }: Pro
       </Stack>
 
       <Stack spacing={3} sx={{ mt: "70px", width: "85%" }}>
+        {top}
         {rows.map((row) => (
           <PlayerScoreCard
             key={row.playerId}

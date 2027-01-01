@@ -1,8 +1,7 @@
 /**
  * The scoring of one round: the rules of the score tracker, which is leading.
- * The score tracker and the game against the bots both use this function. The
- * /new site has its own copies (jannie/games/yasat: scoring.go and rules.js);
- * roundScoring.scenarios.json is tested against all of them.
+ * The score tracker and the game against the bots both use this function;
+ * roundScoring.scenarios.json is tested against both.
  */
 export type RoundStatEvent =
   | 'yasat'

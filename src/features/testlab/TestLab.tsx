@@ -34,7 +34,6 @@ import {
   SCENARIOS,
   instructions,
   openAgainstBots,
-  openInNewSite,
   openInTracker,
   playerName,
   scenarioError,
@@ -367,13 +366,6 @@ export function TestLab() {
             }}
           >
             {t("Play vs. AI")}
-          </Button>
-          <Button
-            variant="outlined"
-            disabled={!!error}
-            onClick={() => openInNewSite(scenario)}
-          >
-            {t("Score sheet of /new")}
           </Button>
         </Stack>
       </Dialog>

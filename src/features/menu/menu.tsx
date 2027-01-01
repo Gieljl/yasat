@@ -13,7 +13,6 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ScienceIcon from "@mui/icons-material/Science";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { closeSnackbar } from "notistack";
@@ -31,7 +30,6 @@ import { changeSettings, savePlayers } from "../settings/settingsSlice";
 import { SettingsDialog } from "../settings/SettingsDialog";
 import {
   GAMES,
-  NEW_YASAT_URL,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
@@ -107,7 +105,6 @@ export default function Menu() {
           {item(<SwapHorizIcon />, t("Switch game ({game})", { game: label }), () =>
             setDialog("switcher")
           )}
-          {item(<AutoAwesomeIcon />, t("Try the new Yasat"), NEW_YASAT_URL)}
           {item(
             <ScienceIcon />,
             isTestMode ? t("Leave test mode") : t("Test scenarios"),

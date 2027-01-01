@@ -34,7 +34,6 @@ const nl = {
   Refresh: 'Vernieuwen',
   'Switch game': 'Wissel van spel',
   'Switch game ({game})': 'Wissel van spel ({game})',
-  'Try the new Yasat': 'Probeer de nieuwe Yasat',
   'Leave test mode': 'Proefversie verlaten',
   'Test scenarios': "Scenario's testen",
   'About {game}': 'Over {game}',
@@ -183,6 +182,14 @@ const nl = {
   straight: 'straat',
   'Discard & Draw': 'Weggooien en pakken',
   'Declare Yasat': 'Roep Yasat',
+  'Declare Yasat, or pick what to discard.': 'Roep Yasat, of kies wat je weggooit.',
+  'Pick what to discard: one card, equal cards or a straight.':
+    'Kies wat je weggooit: één kaart, gelijke kaarten of een straat.',
+  'Two cards must be a pair. A straight has at least three.':
+    'Twee kaarten moeten een paar zijn. Een straat heeft er minstens drie.',
+  'A straight must be all red or all black.': 'Een straat moet helemaal rood of helemaal zwart zijn.',
+  'These cards are not equal and not in a row.': 'Deze kaarten zijn niet gelijk en volgen niet op elkaar.',
+  'Now take a card: from the deck or the discard pile.': 'Pak nu een kaart: van de stapel of van de aflegstapel.',
   Log: 'Verloop',
   '{name} discarded {cards}': '{name} gooide {cards} weg',
   '{name} drew from deck': '{name} pakte van de stapel',
@@ -200,7 +207,11 @@ const nl = {
   'That card is not available to draw from the discard pile.': 'Die kaart kun je niet van de aflegstapel pakken.',
   Table: 'Tafel',
   'Play a round to see stats': 'Speel een ronde om stats te zien',
-  'Game over! Winner: {name} — final score {score}.': 'Afgelopen! Winnaar: {name}, met een eindscore van {score}.',
+  'You win the game!': 'Jij wint het spel!',
+  '{name} wins the game': '{name} wint het spel',
+  'The highest weighted score wins; if equal, the lowest total.':
+    'De hoogste gewogen score wint; bij gelijkspel het laagste totaal.',
+  'Play again': 'Nog een keer',
   'Caller: {name}': 'Yasat-roeper: {name}',
   '(caller)': '(Yasat-roeper)',
   'End Game': 'Stop spel',
@@ -251,7 +262,6 @@ const nl = {
   'total {before} → {after} · weighted {weighted} · streak {streak}':
     'stand {before} → {after} · gewogen {weighted} · streak {streak}',
   'Play it in': 'Naspelen in',
-  'Score sheet of /new': 'Scoreblad van /new',
   'Tap +, {instructions}': 'Tik op +, {instructions}',
   'You are {name}. Choose Declare Yasat.': 'Jij bent {name}. Kies Roep Yasat.',
   'enter {hands}. {name} called Yasat.': 'vul in {hands}. {name} riep Yasat.',

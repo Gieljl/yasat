@@ -10,9 +10,6 @@ export type ActiveGame = "yasat" | "regicide" | "flip7";
  */
 export const MORDAUNTED_URL = "/mordaunted/";
 
-/** The new Yasat site (jannie/), served at /new/ on the same domain. */
-export const NEW_YASAT_URL = "/new/";
-
 export interface GameDefinition {
   id: ActiveGame;
   label: string;
