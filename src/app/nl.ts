@@ -179,6 +179,14 @@ const nl = {
   straight: 'straat',
   'Discard & Draw': 'Weggooien en pakken',
   'Declare Yasat': 'Roep Yasat',
+  'Declare Yasat, or pick what to discard.': 'Roep Yasat, of kies wat je weggooit.',
+  'Pick what to discard: one card, equal cards or a straight.':
+    'Kies wat je weggooit: één kaart, gelijke kaarten of een straat.',
+  'Two cards must be a pair. A straight has at least three.':
+    'Twee kaarten moeten een paar zijn. Een straat heeft er minstens drie.',
+  'A straight must be all red or all black.': 'Een straat moet helemaal rood of helemaal zwart zijn.',
+  'These cards are not equal and not in a row.': 'Deze kaarten zijn niet gelijk en volgen niet op elkaar.',
+  'Now take a card: from the deck or the discard pile.': 'Pak nu een kaart: van de stapel of van de aflegstapel.',
   Log: 'Verloop',
   '{name} discarded {cards}': '{name} gooide {cards} weg',
   '{name} drew from deck': '{name} pakte van de stapel',
@@ -199,7 +207,11 @@ const nl = {
   Table: 'Tafel',
   'Play a round to see stats': 'Speel een ronde om stats te zien',
   'No rounds yet': 'Nog geen rondes',
-  'Game over! Winner: {name} — final score {score}.': 'Afgelopen! Winnaar: {name}, met een eindscore van {score}.',
+  'You win the game!': 'Jij wint het spel!',
+  '{name} wins the game': '{name} wint het spel',
+  'The highest weighted score wins; if equal, the lowest total.':
+    'De hoogste gewogen score wint; bij gelijkspel het laagste totaal.',
+  'Play again': 'Nog een keer',
   'Caller: {name}': 'Yasat-roeper: {name}',
   '(caller)': '(Yasat-roeper)',
   'End Game': 'Stop spel',
