@@ -1,41 +1,27 @@
 import React from "react";
 import {
-  AppBar,
   Box,
   Button,
-  Dialog,
-  IconButton,
-  Slide,
   Stack,
-  Toolbar,
   Typography,
   useTheme,
 } from "@mui/material";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
-import CloseIcon from "@mui/icons-material/Close";
 import ScoreboardIcon from "@mui/icons-material/Scoreboard";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
-import { TransitionProps } from "@mui/material/transitions";
 import { useAppDispatch } from "../../app/hooks";
 import { setGameType, startNewGame } from "./gameSlice";
 import logo from "../../yasa7.png";
 import logolight from "../../yasa7_light.png";
 import "../../App.css";
-import RulesPopUp from "./RulesText";
+import { RulesDialog } from "./RulesDialog";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
 import {
   GAMES,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { t } from "../../app/language";
-
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & { children: React.ReactElement },
-  ref: React.Ref<unknown>
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
 
 export const HomePage: React.FC = () => {
   const theme = useTheme();
@@ -44,10 +30,6 @@ export const HomePage: React.FC = () => {
   const [switcherOpen, setSwitcherOpen] = React.useState(false);
   const { activeGame } = useGameSelection();
   const activeGameDef = GAMES[activeGame];
-  const accent =
-    theme.palette.mode === "light"
-      ? activeGameDef.lightColor
-      : activeGameDef.darkColor;
 
   const choose = (mode: "unranked" | "play") => {
     dispatch(setGameType(mode));
@@ -118,11 +100,6 @@ export const HomePage: React.FC = () => {
           size="medium"
           startIcon={<SwapHorizIcon />}
           onClick={() => setSwitcherOpen(true)}
-          sx={{
-            borderColor: accent,
-            color: accent,
-            "&:hover": { borderColor: accent, opacity: 0.85 },
-          }}
         >
           {t("Switch game ({game})", { game: activeGameDef.label })}
         </Button>
@@ -133,33 +110,7 @@ export const HomePage: React.FC = () => {
         onClose={() => setSwitcherOpen(false)}
       />
 
-      <Dialog
-        fullScreen
-        open={rulesOpen}
-        onClose={() => setRulesOpen(false)}
-        TransitionComponent={Transition}
-      >
-        <AppBar
-          sx={{ background: "#424242", color: "primary.main", position: "relative" }}
-        >
-          <Toolbar>
-            <IconButton
-              edge="start"
-              color="primary"
-              onClick={() => setRulesOpen(false)}
-              aria-label={t("close")}
-            >
-              <CloseIcon />
-            </IconButton>
-            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              {t("{game} rules explained", { game: activeGameDef.label })}
-            </Typography>
-          </Toolbar>
-        </AppBar>
-        <Box sx={{ flexGrow: 1, overflowY: "auto", p: 3 }}>
-          <RulesPopUp />
-        </Box>
-      </Dialog>
+      <RulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </Stack>
   );
 };

@@ -70,10 +70,9 @@ export const GameCreator = () => {
         spacing={5}
         mt={4}
         sx={{
-          height: "100vh",
-          width: "150px",
-          bgcolor: "background.default",
-          color: "text.primary",
+          width: "200px",
+          // Clear of the bar at the bottom.
+          pb: 12,
         }}
       >
         <Typography variant="h6" color="primary">
@@ -114,11 +113,11 @@ export const GameCreator = () => {
             variant="outlined"
             sx={{
               height: "50px",
-              width: "150px",
+              width: "200px",
             }}
           >
-            <MenuItem value={"classic"}>{t("Classic")}</MenuItem>
-            <MenuItem value={"new"}>{t("New")}</MenuItem>
+            <MenuItem value={"classic"}>{t("Points per round")}</MenuItem>
+            <MenuItem value={"new"}>{t("Weighted score")}</MenuItem>
           </Select>
         </FormControl>
         <Typography
@@ -140,7 +139,7 @@ export const GameCreator = () => {
             label={t("Game Length")}
             onChange={(e) => setLength(e.target.value as GameLength)}
             variant="outlined"
-            sx={{ height: "50px", width: "150px" }}
+            sx={{ height: "50px", width: "200px" }}
           >
             {GAME_LENGTH_OPTIONS.map((opt) => (
               <MenuItem key={opt.value} value={opt.value}>
@@ -171,7 +170,7 @@ export const GameCreator = () => {
           }}
           sx={{
             height: "50px",
-            width: "150px",
+            width: "200px",
           }}
         >
           {t("Start game")}
@@ -183,7 +182,7 @@ export const GameCreator = () => {
           onClick={() => dispatch(goHome())}
           sx={{
             height: "50px",
-            width: "150px",
+            width: "200px",
           }}
         >
           {t("Home")}

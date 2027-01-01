@@ -1,418 +1,173 @@
 import * as React from "react";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Typography from "@mui/material/Typography";
-import { player } from "./playersSlice";
 import {
-  Chip,
-  Stack,
-  Badge,
-  Divider,
   Avatar,
+  Badge,
+  Card,
+  CardContent,
+  Chip,
+  Divider,
+  Stack,
   Tooltip,
+  Typography,
   Zoom,
 } from "@mui/material";
-import { PlayerStats, Stat } from "./Ranking";
-import { GiDeathSkull } from "react-icons/gi";
-import { GiPistolGun } from "react-icons/gi";
-import { GiFist } from "react-icons/gi";
-import { FaSadCry } from "react-icons/fa";
-import { FaFire } from "react-icons/fa";
+import { GiDeathSkull, GiFist, GiPistolGun } from "react-icons/gi";
+import { FaFire, FaSadCry } from "react-icons/fa";
 import { useAppSelector } from "../../app/hooks";
-import { selectStatsWeight } from "../stats/statsSlice";
-import { RootState } from "../../app/store";
 import { t } from "../../app/language";
+import { LONGEST_STREAK, type RankingRow, type StatCount } from "../game/gameResults";
+import { selectStatsWeight } from "../stats/statsSlice";
+import type { player } from "./playersSlice";
+import { pointsColor } from "./pointsColor";
 
-export type PlayerScoreCardProps = {
-  player: player;
-  statistics: PlayerStats;
-  weightedScore: number;
-  score: number;
-  streakLength?: number;
-  hasLongestStreak: boolean;
-  showStats: boolean;
-  roundStats: PlayerStats;
-  roundWeigtedScore: number;
-  roundScoreChange: number;
-  showLastRoundInfo: boolean;
-  /**
-   * Optional override for previous-round streak lookup. If provided, the card
-   * uses this value instead of reading `state.scores.past` — useful for
-   * contexts that don't write to scoreSlice (e.g. the Play-vs-Bots feature).
-   */
-  previousStreak?: number;
+/** Stats that show as a picture instead of their name. */
+const STAT_ICONS: Record<string, React.ReactElement> = {
+  Death: <GiDeathSkull size="17px" />,
+  Kill: <GiPistolGun size="20px" />,
+  Own: <GiFist size="18px" />,
+  Owned: <FaSadCry size="16px" />,
 };
 
-export const PlayerScoreCard = ({
-  player,
-  statistics,
-  weightedScore,
-  score,
-  streakLength,
-  hasLongestStreak,
-  showStats,
-  roundStats,
-  roundWeigtedScore,
-  roundScoreChange,
-  showLastRoundInfo,
-  previousStreak,
-}: PlayerScoreCardProps) => {
-  function stringAvatar(name: string) {
-    return {
-      children: `${name.slice(0, 2)}`,
-    };
-  }
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-  const renderStat = (stat: Stat) => {
-    switch (stat.name) {
-      case "Yasat":
-        return (
-          <Chip
-            avatar={<Avatar src="../logo192.png" />}
-            variant="filled"
-            size="small"
-            key={stat.name}
-          />
-        );
-      case "Death":
-        return (
-          <Chip
-            icon={<GiDeathSkull size={"17px"} />}
-            variant="filled"
-            size="small"
-            key={stat.name}
-          />
-        );
+interface Props {
+  player: player;
+  row: RankingRow;
+  showStats: boolean;
+  /** Show the stats of the last round instead of the whole game. */
+  showLastRound: boolean;
+}
 
-      case "Kill":
-        return (
-          <Chip
-            icon={<GiPistolGun size={"20px"} />}
-            variant="filled"
-            size="small"
-            key={stat.name}
-          />
-        );
-      case "Own":
-        return (
-          <Chip
-            icon={<GiFist size={"18px"} />}
-            variant="filled"
-            size="small"
-            key={stat.name}
-          />
-        );
-      case "Owned":
-        return (
-          <Chip
-            icon={<FaSadCry size={"16px"} />}
-            variant="filled"
-            size="small"
-            key={stat.name}
-          />
-        );
+export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props) {
+  const weights = useAppSelector(selectStatsWeight);
+  const weightOf = (name: string) => weights.find((w) => w.statName === name)?.weight ?? 0;
+  const { lastRound, streak } = row;
+  const stats = showLastRound ? lastRound.stats : row.stats;
+  const streakChange =
+    streak > lastRound.previousStreak
+      ? "+1"
+      : streak === 0 && lastRound.previousStreak > 0
+        ? t("Ended")
+        : null;
 
-      case "Longest Streak":
-        const tooltiptext = hasLongestStreak
-          ? t("Longest Streak! This adds {weight} to your score.", {
-              weight:
-                statsWeigts.find(
-                  (weightedStat) => weightedStat.statName === stat.name
-                )?.weight ?? 0,
-            })
-          : t("{count} is not the longest streak", { count: stat.count });
-        return (
-          <Tooltip
-            title={tooltiptext}
-            arrow
-            enterTouchDelay={50}
-            TransitionComponent={Zoom}
-            leaveDelay={5000}
-          >
+  const value = (label: string, chip: React.ReactNode) => (
+    <Stack alignItems="center" spacing={1}>
+      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+        {label}
+      </Typography>
+      {chip}
+    </Stack>
+  );
+
+  const tooltip = (title: string, child: React.ReactElement) => (
+    <Tooltip
+      title={title}
+      arrow
+      enterTouchDelay={50}
+      leaveTouchDelay={5000}
+      TransitionComponent={Zoom}
+    >
+      {child}
+    </Tooltip>
+  );
+
+  const statChip = ({ name, count }: StatCount) => {
+    const weight = weightOf(name);
+    if (name === LONGEST_STREAK) {
+      return (
+        <React.Fragment key={name}>
+          {tooltip(
+            row.hasLongestStreak
+              ? t("Longest Streak! This adds {weight} to your score.", { weight })
+              : t("{count} is not the longest streak", { count }),
             <Chip
-              icon={<FaFire size={"14px"} />}
-              variant="filled"
-              {...(hasLongestStreak && { color: "success" })}
+              icon={<FaFire size="14px" />}
+              color={row.hasLongestStreak ? "success" : "default"}
               size="small"
-              label={stat.count}
+              label={count}
               sx={{ ml: 1 }}
             />
-          </Tooltip>
-        );
-
-      default:
-        return (
-          <Chip
-            variant="filled"
-            size="small"
-            label={stat.name}
-            key={stat.name}
-          />
-        );
+          )}
+        </React.Fragment>
+      );
     }
-  };
-
-  const getPointsColor = (score: number) => {
-    let badgecolor:
-      | "default"
-      | "primary"
-      | "secondary"
-      | "error"
-      | "success"
-      | "warning"
-      | "info" = "primary";
-    if (score === 15 || score === 65 || score === 69 || score === 0) {
-      badgecolor = "success";
-    } else if (score > 60) {
-      badgecolor = "secondary";
-    } else {
-      badgecolor = "default";
-    }
-    return badgecolor;
-  };
-
-  const statsWeigts = useAppSelector(selectStatsWeight);
-
-  const getStatBadgeColor = (statName: string) => {
-    const foundStat = statsWeigts.find((stat) => stat.statName === statName);
-    if (foundStat && foundStat.weight < 0) {
-      return "secondary";
-    } else if (foundStat && foundStat.weight > 0) {
-      return "success";
-    } else {
-      return "primary";
-    }
-  };
-
-  // const getRoundBreakdownPointsColor = () => {
-  //   let badgecolor:
-  //     | "default"
-  //     | "primary"
-  //     | "secondary"
-  //     | "error"
-  //     | "success"
-  //     | "warning"
-  //     | "info" = "primary";
-
-  //   if (roundStats.stats.some((stat) => stat.name === "Death")) {
-  //     badgecolor = "error";
-  //   } else if (
-  //     roundStats.stats.some(
-  //       (stat) =>
-  //         stat.name === "Nullify 50" ||
-  //         stat.name === "Nullify 100" ||
-  //         stat.name === "Lullify"
-  //     )
-  //   ) {
-  //     badgecolor = "success";
-  //   } else if (roundScoreChange > 0) {
-  //     badgecolor = "error";
-  //   } else if (roundScoreChange === 0) {
-  //     badgecolor = "success";
-  //   }
-
-  //   return badgecolor;
-  // };
-
-  const scoreHistory = useAppSelector((state: RootState) => state.scores.past);
-  const previousRound = scoreHistory[scoreHistory.length - 1];
-
-  const getRoundBreakdownStreakinfo = () => {
-    const prevStreak =
-      previousStreak !== undefined
-        ? previousStreak
-        : previousRound?.playerscores.find((score) => score.id === player.id)
-            ?.yasatStreak ?? 0;
-    const currentStreak = streakLength ?? 0;
-
-    // check if streak is ended this round
-    if (prevStreak > 0 && currentStreak === 0) {
-      return t("Ended");
-    }
-    if (currentStreak > prevStreak) {
-      return "+1";
-    }
+    const icon = STAT_ICONS[name];
+    return (
+      <React.Fragment key={name}>
+        {tooltip(
+          `${count} * ${name} (${weight}) = ${count * weight}`,
+          <Badge
+            badgeContent={count}
+            color={weight < 0 ? "secondary" : weight > 0 ? "success" : "primary"}
+            sx={{ m: 1 }}
+          >
+            {name === "Yasat" ? (
+              <Chip avatar={<Avatar src="../logo192.png" alt={name} />} size="small" />
+            ) : icon ? (
+              <Chip icon={icon} size="small" aria-label={name} />
+            ) : (
+              <Chip label={name} size="small" />
+            )}
+          </Badge>
+        )}
+      </React.Fragment>
+    );
   };
 
   return (
     <Card elevation={2} sx={{ width: "100%" }}>
       <CardContent>
+        <Typography noWrap sx={{ fontWeight: 600, mb: 1 }}>
+          {player.name}
+        </Typography>
         <Stack
-          justifyContent={"left"}
-          alignItems={"end"}
-          alignContent={"end"}
-          spacing={2}
           direction="row"
-          divider={
-            <Divider orientation="vertical" variant="fullWidth" flexItem />
-          }
+          alignItems="end"
+          spacing={2}
+          divider={<Divider orientation="vertical" flexItem />}
         >
-          <Avatar
-            {...stringAvatar(player.name)}
-            sx={{ bgcolor: player.color, alignSelf: "center" }}
-            key={player.id}
-            variant="rounded"
-          />
-
-          <Stack alignItems={"center"} spacing={1} direction="column">
-            <Typography
-              sx={{ fontSize: 12 }}
-              color="text.secondary"
-              gutterBottom
-            >
-              {t("Points")}
-            </Typography>
-            <Chip
-              label={score}
-              variant="filled"
-              color={getPointsColor(score)}
-            />
-          </Stack>
-
-          <Stack alignItems={"center"} spacing={1} direction="column">
-            <Typography
-              sx={{ fontSize: 12 }}
-              color="text.secondary"
-              gutterBottom
-            >
-              {t("Score")}
-            </Typography>
-            <Chip label={weightedScore} variant="filled" color="primary" />
-          </Stack>
-          {streakLength && (
-            <Stack alignItems={"center"} spacing={1} direction="column">
-              <Typography
-                sx={{ fontSize: 12 }}
-                color="text.secondary"
-                gutterBottom
-              >
-                {t("Streak")}
-              </Typography>
-              {streakLength === 1 ? (
-                <Chip label={streakLength} variant="filled" />
-              ) : (
-                <Chip
-                  icon={<FaFire size={"17px"} />}
-                  label={streakLength}
-                  variant="filled"
-                />
-              )}
-            </Stack>
-          )}
-        </Stack>
-        {showLastRoundInfo && showStats && (
-          <>
-            <Divider variant="fullWidth" sx={{ mt: 2, mb: 1 }}>
-              <Typography sx={{ fontSize: 10 }} color="text.secondary">
-                {t("Round breakdown")}
-              </Typography>
-            </Divider>
-
-            <Chip
-              label={
-                roundScoreChange > 0 ? `+${roundScoreChange}` : roundScoreChange
-              }
-              variant="filled"
-              size="small"
-            />
-
-            <Chip
-              label={
-                roundWeigtedScore > 0
-                  ? `+${roundWeigtedScore}`
-                  : roundWeigtedScore
-              }
-              variant="filled"
-              size="small"
-              color="primary"
-              sx={{ ml: 1 }}
-            />
-
-            {getRoundBreakdownStreakinfo() !== undefined && (
-              <Chip
-                icon={<FaFire size={"14px"} />}
-                variant="filled"
-                size="small"
-                label={getRoundBreakdownStreakinfo()}
-                sx={{ ml: 1 }}
-              />
+          <Avatar sx={{ bgcolor: player.color, alignSelf: "center" }} variant="rounded">
+            {player.name.slice(0, 2)}
+          </Avatar>
+          {value(t("Points"), <Chip label={row.score} color={pointsColor(row.score)} />)}
+          {value(t("Score"), <Chip label={row.weightedScore} color="primary" />)}
+          {streak > 0 &&
+            value(
+              t("Streak"),
+              <Chip icon={streak > 1 ? <FaFire size="17px" /> : undefined} label={streak} />
             )}
+        </Stack>
 
-            {roundStats.stats.map((stat) => (
-              <React.Fragment key={stat.name}>
-                {stat.name !== "Longest Streak" ? (
-                  <Tooltip
-                    title={`${stat.count} * ${stat.name} (${
-                      statsWeigts.find(
-                        (weightedStat) => weightedStat.statName === stat.name
-                      )?.weight
-                    }) = ${
-                      (statsWeigts.find(
-                        (weightedStat) => weightedStat.statName === stat.name
-                      )?.weight ?? 0) * stat.count
-                    }`}
-                    arrow
-                    enterTouchDelay={50}
-                    TransitionComponent={Zoom}
-                    leaveDelay={5000}
-                  >
-                    <Badge
-                      badgeContent={stat.count}
-                      color={getStatBadgeColor(stat.name)}
-                      sx={{ margin: 1 }}
-                    >
-                      {renderStat(stat)}
-                    </Badge>
-                  </Tooltip>
-                ) : (
-                  renderStat(stat)
-                )}
-              </React.Fragment>
-            ))}
-          </>
-        )}
-
-        {!showLastRoundInfo && showStats && statistics.stats.length > 0 && (
+        {showStats && (showLastRound || stats.length > 0) && (
           <>
-            <Divider variant="fullWidth" sx={{ mt: 2, mb: 1 }}>
+            <Divider sx={{ mt: 2, mb: 1 }}>
               <Typography sx={{ fontSize: 10 }} color="text.secondary">
-                {t("Game stats")}
+                {showLastRound ? t("Round breakdown") : t("Game stats")}
               </Typography>
             </Divider>
-            {statistics.stats.map((stat) => (
-              <React.Fragment key={stat.name}>
-                {stat.name !== "Longest Streak" ? (
-                  <Tooltip
-                    title={`${stat.count} * ${stat.name} (${
-                      statsWeigts.find(
-                        (weightedStat) => weightedStat.statName === stat.name
-                      )?.weight
-                    }) = ${
-                      (statsWeigts.find(
-                        (weightedStat) => weightedStat.statName === stat.name
-                      )?.weight ?? 0) * stat.count
-                    }`}
-                    arrow
-                    enterTouchDelay={50}
-                    TransitionComponent={Zoom}
-                    leaveDelay={5000}
-                  >
-                    <Badge
-                      badgeContent={stat.count}
-                      color={getStatBadgeColor(stat.name)}
-                      sx={{ margin: 1 }}
-                    >
-                      {renderStat(stat)}
-                    </Badge>
-                  </Tooltip>
-                ) : (
-                  renderStat(stat)
+            {showLastRound && (
+              <>
+                <Chip label={signed(lastRound.score)} size="small" />
+                <Chip
+                  label={signed(lastRound.weightedScore)}
+                  size="small"
+                  color="primary"
+                  sx={{ ml: 1 }}
+                />
+                {streakChange && (
+                  <Chip
+                    icon={<FaFire size="14px" />}
+                    size="small"
+                    label={streakChange}
+                    sx={{ ml: 1 }}
+                  />
                 )}
-              </React.Fragment>
-            ))}
+              </>
+            )}
+            {stats.map(statChip)}
           </>
         )}
       </CardContent>
     </Card>
   );
-};
+}

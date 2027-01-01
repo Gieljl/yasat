@@ -15,7 +15,7 @@ export interface GameDefinition {
   label: string;
   /** Primary palette color in dark mode. */
   darkColor: string;
-  /** Primary palette color in light mode. */
+  /** Primary palette color in light mode: readable as text on white. */
   lightColor: string;
   /** Short marketing tagline shown in the switcher. */
   tagline: Text;
@@ -26,7 +26,7 @@ export const GAMES: Record<ActiveGame, GameDefinition> = {
     id: "yasat",
     label: "Yasat",
     darkColor: "#7df3e1",
-    lightColor: "#4BCDB9",
+    lightColor: "#00796B",
     tagline: "The original card-game score tracker.",
   },
   regicide: {

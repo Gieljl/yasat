@@ -111,7 +111,7 @@ const RulesPopUp: React.FC = () => {
       <strong>7. End of the Round and Points:</strong>
       <br />
       - Players accumulate points throughout the game. If a player gathers more
-      than 100 points, they are out of the game.
+      than 100 points, they die and start again from 0.
       <br />
       - When counting points, an Ace can be counted as 1 or 11 points. This can
       be strategically used to reach exactly 50 or 100 points.

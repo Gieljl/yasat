@@ -1,12 +1,5 @@
 import * as React from "react";
-import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
-import { TransitionProps } from "@mui/material/transitions";
 
 import {
   Avatar,
@@ -22,20 +15,12 @@ import { useState } from "react";
 import Circle from "@uiw/react-color-circle";
 import Wheel from "@uiw/react-color-wheel";
 import { hsvaToHex } from "@uiw/color-convert";
+import { FullScreenDialog } from "../../components/FullScreenDialog";
 import { PlayerList } from "./Players";
 import { PLAYER_COLORS } from "./playerColors";
 import { selectPlayers } from "./playersSlice";
 import { enqueueSnackbar } from "notistack";
 import { t } from "../../app/language";
-
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement;
-  },
-  ref: React.Ref<unknown>
-) {
-  return <Slide direction="down" ref={ref} {...props} />;
-});
 
 export function AddPlayerDialog() {
   const dispatch = useAppDispatch();
@@ -86,35 +71,13 @@ export function AddPlayerDialog() {
         variant="contained"
         sx={{
           height: "50px",
-          width: "150px",
+          width: "200px",
         }}
       >
         {t("Add player")}
       </Button>
 
-      <Dialog
-        fullScreen
-        open={open}
-        onClose={handleClose}
-        TransitionComponent={Transition}
-      >
-        <AppBar
-          sx={{ background: "#424242", color: "primary.main", position: "relative" }}
-        >
-          <Toolbar>
-            <IconButton
-              edge="start"
-              color="primary"
-              onClick={handleClose}
-              aria-label={t("close")}
-            >
-              <CloseIcon />
-            </IconButton>
-            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-              {t("Player editor")}
-            </Typography>
-          </Toolbar>
-        </AppBar>
+      <FullScreenDialog open={open} onClose={handleClose} title={t("Player editor")}>
         <DialogContent >
           <Stack direction={"column"} spacing={2} alignItems={"center"}   >
             <Stack direction={"row"} spacing={2}   >
@@ -198,14 +161,14 @@ export function AddPlayerDialog() {
         <DialogActions>
           <Button
             sx={{ margin: 1 }}
-            disabled={hex === "" || playerName.length === 0}
+            disabled={hex === "" || playerName.trim() === ""}
             onClick={handleAdd()}
             variant="contained"
           >
             {t("Add")}
           </Button>
         </DialogActions>
-      </Dialog>
+      </FullScreenDialog>
     </div>
   );
 }

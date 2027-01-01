@@ -151,11 +151,11 @@ export function TestLab() {
       )}
 
       <Dialog fullScreen open={open} onClose={() => setOpen(false)}>
-        <AppBar sx={{ position: "relative", background: "#424242", color: "primary.main" }}>
+        <AppBar sx={{ position: "relative", background: "#424242", color: "primary.light" }}>
           <Toolbar>
             <IconButton
               edge="start"
-              color="primary"
+              color="inherit"
               aria-label={t("Close")}
               onClick={() => setOpen(false)}
             >

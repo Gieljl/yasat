@@ -266,7 +266,7 @@ export function RegicideGame({ onExit }: { onExit: () => void }) {
       >
         <Toolbar>
           <RegicideLogo size={32} sx={{ marginRight: 8 }} />
-          <Typography variant="h6" sx={{ flex: 1, color: "primary.main", fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ flex: 1, color: "primary.light", fontWeight: 600 }}>
             Regicide — solo
           </Typography>
           <Button color="inherit" startIcon={<HelpOutlineIcon />} onClick={() => setShowHelp(true)} sx={{ mr: 1 }}>
