@@ -55,6 +55,17 @@ describe('playerSlice', () => {
     });
   });
 
+  describe('addPlayer after a reload', () => {
+    it('should give a new player an unused ID', () => {
+      const restored: player[] = [
+        { id: 1, name: 'Alice', color: '#FF0000' },
+        { id: 2, name: 'Bob', color: '#00FF00' },
+      ];
+      const state = playerSlice(restored, addPlayer('Charlie', '#0000FF'));
+      expect(state.map((p) => p.id)).toEqual([1, 2, 3]);
+    });
+  });
+
   describe('removePlayer', () => {
     it('should remove a player by ID', () => {
       let state = initialState;

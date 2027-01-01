@@ -14,6 +14,7 @@ import {
   DialogContentText,
   DialogTitle,
   FormControl,
+  FormHelperText,
   IconButton,
   InputLabel,
   ListItemButton,
@@ -31,6 +32,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import InfoIcon from "@mui/icons-material/Info";
 import { useAppDispatch } from "../../app/hooks";
 import { goHome } from "../game/gameSlice";
+import { endGame } from "../play/playSlice";
 import { resetPlayers } from "../players/playersSlice";
 import { resetScores } from "../game/scoreSlice";
 import { ActionCreators } from "redux-undo";
@@ -74,7 +76,7 @@ export default function Menu({
   const dispatch = useAppDispatch();
   const gameStatus = useSelector((state: RootState) => state.game.status);
   const gameType = useSelector((state: RootState) => state.game.type);
-  // A game against the bots is not saved, so leaving the page would lose it.
+  const gameView = useSelector((state: RootState) => state.game.view);
   const isPlayingBots = gameStatus === "started" && gameType === "play";
 
   const toggleDrawer =
@@ -98,6 +100,7 @@ export default function Menu({
   /** Clear all local game state and return to the home screen. */
   const clearAllLocalState = () => {
     dispatch(goHome());
+    dispatch(endGame());
     dispatch(resetPlayers());
     dispatch(resetScores());
     dispatch(resetStats());
@@ -216,14 +219,12 @@ export default function Menu({
           </ListItemIcon>
           <ListItemText primary={`Switch Game (${activeGameDef.label})`} />
         </ListItemButton>
-        {!isPlayingBots && (
-          <ListItemButton key="newYasat" component="a" href={NEW_YASAT_URL}>
-            <ListItemIcon>
-              <AutoAwesomeIcon />
-            </ListItemIcon>
-            <ListItemText primary="Try the new Yasat" />
-          </ListItemButton>
-        )}
+        <ListItemButton key="newYasat" component="a" href={NEW_YASAT_URL}>
+          <ListItemIcon>
+            <AutoAwesomeIcon />
+          </ListItemIcon>
+          <ListItemText primary="Try the new Yasat" />
+        </ListItemButton>
         <ListItemButton key="rules">
           <ListItemIcon>
             <HelpOutlineIcon />
@@ -247,16 +248,8 @@ export default function Menu({
   const { activeGame } = useGameSelection();
   const activeGameDef = GAMES[activeGame];
 
-  const [gameViewState, setGameViewState] = React.useState(
-    useSelector((state: RootState) => state.game.view)
-  );
-
-  React.useEffect(() => {
-    dispatch(setGameView(gameViewState as "classic" | "new"));
-  }, [gameViewState, dispatch]);
-
   const handleChange = (event: SelectChangeEvent) => {
-    setGameViewState(event.target.value as "classic" | "new");
+    dispatch(setGameView(event.target.value as "classic" | "new"));
   };
 
   const handleClickOpenRules = () => {
@@ -345,14 +338,14 @@ export default function Menu({
       <DialogTitle id="settings-dialog" sx={{ color: 'primary.main' }}>{"Game settings"}</DialogTitle>
       <DialogContent>
         <Stack direction="column" alignItems="left" spacing={5} mt={5}>
-          <FormControl required>
+          <FormControl required disabled={isPlayingBots}>
             <InputLabel id="demo-simple-select-required-label">
               Game View
             </InputLabel>
             <Select
               labelId="demo-simple-select-required-label"
               id="demo-simple-select-required"
-              value={gameViewState}
+              value={gameView === "classic" ? "classic" : "new"}
               label="Game View"
               onChange={handleChange}
               variant="outlined"
@@ -360,6 +353,11 @@ export default function Menu({
               <MenuItem value={"classic"}>Classic (Points and stats)</MenuItem>
               <MenuItem value={"new"}>New (Weighted stats score)</MenuItem>
             </Select>
+            {isPlayingBots && (
+              <FormHelperText>
+                Only for the score tracker, not for a game against bots.
+              </FormHelperText>
+            )}
           </FormControl>
         </Stack>
       </DialogContent>

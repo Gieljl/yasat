@@ -85,7 +85,7 @@ src/
 | `scores` | Per-player scores, wrapped in `redux-undo` for undo/redo | yes |
 | `players` | Player list with names and colors | yes |
 | `stats` | Weighted stat definitions | yes |
-| `play` | Live Play vs. AI game | no |
+| `play` | Live Play vs. AI game | yes |
 
 Bump `PERSIST_VERSION` in `store.ts` and add a migration whenever the persisted shape changes.
 

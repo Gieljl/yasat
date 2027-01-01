@@ -32,12 +32,12 @@ const reducers = combineReducers({
  * that older clients' storage cannot satisfy. The matching migration should
  * repair the state (or return `undefined` to force a fresh initial state).
  */
-const PERSIST_VERSION = 6;
+const PERSIST_VERSION = 7;
 
 type PersistedRootState = PersistedState &
   Record<string, any>;
 
-const migrations: Record<number, (state: any) => any> = {
+export const migrations: Record<number, (state: any) => any> = {
   // v1: introduced 'home' status and game.mode. Reset users back to the
   // new home screen so they see the new landing page instead of a blank
   // screen when their persisted state is missing `game.mode`.
@@ -132,6 +132,24 @@ const migrations: Record<number, (state: any) => any> = {
       },
     } as PersistedRootState;
   },
+  // v7: play games are persisted. One that was started before this has no
+  // saved cards, so go home. Also repairs players that share an id (handed
+  // out after a reload): scores cannot be told apart then, so they restart.
+  7: (state: PersistedRootState | undefined): PersistedRootState | undefined => {
+    if (!state) return state;
+    const g = (state.game as any) ?? {};
+    const players = (state.players as any[]) ?? [];
+    const sharedIds = new Set(players.map((p) => p.id)).size !== players.length;
+    const lostPlayGame = g.type === 'play' && g.status === 'started';
+    const { scores, ...rest } = state;
+    return {
+      ...rest,
+      ...(sharedIds
+        ? { players: players.map((p, i) => ({ ...p, id: i + 1 })) }
+        : { scores }),
+      game: sharedIds || lostPlayGame ? { ...g, status: 'home' } : g,
+    } as PersistedRootState;
+  },
 };
 
 const persistConfig = {
@@ -141,7 +159,6 @@ const persistConfig = {
   storage,
   version: PERSIST_VERSION,
   migrate: createMigrate(migrations, { debug: false }),
-  blacklist: ['play'], // play games are transient — don't persist
 };
 const persistedReducer = persistReducer(persistConfig, reducers);
 
