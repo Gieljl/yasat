@@ -3,6 +3,7 @@ import scoresReducer from '../features/game/scoreSlice';
 import playersReducer from '../features/players/playersSlice';
 import statsReducer from '../features/stats/statsSlice';
 import gameReducer from '../features/game/gameSlice';
+import settingsReducer from '../features/settings/settingsSlice';
 import playReducer from '../features/play/playSlice';
 import undoable, { ActionCreators } from 'redux-undo';
 import {
@@ -26,6 +27,7 @@ const reducers = combineReducers({
   game: gameReducer,
   stats: statsReducer,
   play: playReducer,
+  settings: settingsReducer,
 });
 
 /**

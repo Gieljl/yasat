@@ -40,6 +40,10 @@ The scoring rules are those of the score tracker, in `src/features/game/roundSco
 
 The app is in Dutch and English: it follows the device until someone picks a language under menu → Settings. Write a text in English as `t("...")` (`src/app/language.ts`) and add its Dutch to `src/app/nl.ts`; without it the type check fails. The rules are whole texts, in `RulesText.tsx` and `RulesTextNl.tsx`. Scenarios have both languages in their JSON. `/new/` is in Dutch only.
 
+### Settings
+
+Menu → Settings holds the language, theme, view, sound, animations and stat weights. `settingsSlice.ts` keeps them on the device, with the last choices for a new game and the players who played before; leaving a game does not reset them.
+
 ### Building for Production
 
 ```bash

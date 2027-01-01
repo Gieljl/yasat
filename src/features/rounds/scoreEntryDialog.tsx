@@ -37,6 +37,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
 import { selectPlayers } from "../players/playersSlice";
 import { useAppSelector, useAppDispatch } from "../../app/hooks";
+import { selectSettings } from "../settings/settingsSlice";
 import { PlayerAvatar } from "../players/PlayerAvatarScore";
 import { closeSnackbar, useSnackbar } from "notistack";
 import {
@@ -80,6 +81,10 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
   });
 
   const { enqueueSnackbar } = useSnackbar();
+  const settings = useAppSelector(selectSettings);
+  const playSound = (src: string) => {
+    if (settings.sound) void new Audio(src).play();
+  };
   const [open, setOpen] = React.useState(false);
   const [newScores, setNewScores] = useState<playerScore[]>([]);
   const [errorStates, setErrorStates] = useState<{ [key: string]: boolean }>(
@@ -193,8 +198,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
       // check if other players have a lower score than the selected player
       if (lowScorePlayers.some((player) => player.score < newScores[yasatPlayerIndex].score) ){
         setIsSmallExploding(false);
-        const killAudio = new Audio(kill);
-        killAudio.play();
+        playSound(kill);
       } else {
         setIsSmallExploding(true);
       }
@@ -267,7 +271,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
 
     for (const event of results.flatMap((result) => result.events)) {
       const sound = KILL_SOUNDS[event];
-      if (sound) new Audio(sound).play();
+      if (sound) playSound(sound);
     }
 
     // check if there is a score future in undo history
@@ -413,7 +417,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                   yasatPlayer === player.id ? (
                     <>
                       <Avatar sx={{ mr: 2 }} src="../../logo192.png" />
-                      {isSmallExploding && <ConfettiExplosion {...smallProps} />}
+                      {isSmallExploding && !settings.lessMotion && <ConfettiExplosion {...smallProps} />}
                     </>
                   ) : (
                     <></>
