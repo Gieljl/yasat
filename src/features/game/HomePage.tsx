@@ -19,7 +19,7 @@ import {
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { Logo } from "../../components/Logo";
-import { INK, MINT, useIsNewDesign } from "../../app/design";
+import { INK, barColor, useIsNewDesign } from "../../app/design";
 import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
 
@@ -91,8 +91,8 @@ export const HomePage: React.FC = () => {
             { bgcolor: "#fff", color: INK }
           )}
           {mode(t("Play vs. AI"), t("Live card game against bots."), () => choose("play"), {
-            bgcolor: INK,
-            color: MINT,
+            bgcolor: barColor,
+            color: "primary.light",
           })}
           <Stack direction="row" spacing={1.25} sx={{ "& > *": { flex: 1, minHeight: 50 } }}>
             <Button variant="outlined" onClick={() => setRulesOpen(true)}>

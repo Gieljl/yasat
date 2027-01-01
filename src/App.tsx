@@ -30,6 +30,7 @@ import { ActionCreators } from "redux-undo";
 import UndoIcon from "@mui/icons-material/Undo";
 import RedoIcon from "@mui/icons-material/Redo";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
+import { useCardLook } from "./features/players/cardLook";
 import { PERSIST_KEY, isTestMode } from "./app/testMode";
 import { selectScoreState } from "./features/game/scoreSlice";
 import { selectGameLength } from "./features/game/gameSlice";
@@ -40,7 +41,7 @@ import { selectStatsWeight } from "./features/stats/statsSlice";
 import { weightedScores } from "./features/game/gameResults";
 import { enqueueSnackbar } from "notistack";
 import { Logo } from "./components/Logo";
-import { barColor, newDesignTheme, tableCloth, useIsNewDesign } from "./app/design";
+import { SCHEMES, barColor, newDesignTheme, tableCloth, useIsNewDesign } from "./app/design";
 import ServiceWorkerWrapper from "./serviceworkerWrapper";
 import { ErrorBoundary } from "react-error-boundary";
 import { RegicideProvider, useRegicide } from "./features/regicide/RegicideContext";
@@ -289,6 +290,7 @@ export default function ToggleColorMode() {
     () => ({ activeGame, setActiveGame }),
     [activeGame, setActiveGame]
   );
+  const { scheme } = useCardLook();
   // Different colors for light and dark mode
   const theme = React.useMemo(() => {
     const def = GAMES[activeGame];
@@ -296,7 +298,7 @@ export default function ToggleColorMode() {
     const shown = activeGame === "regicide" ? "dark" : mode;
     const motion = settings.lessMotion && { transitions: { create: () => "none" } };
     if (settings.design === "new" && activeGame === "yasat") {
-      return newDesignTheme(shown, { ...motion });
+      return newDesignTheme(shown, { ...motion }, SCHEMES[scheme]);
     }
     return createTheme({
       palette: {
@@ -310,11 +312,11 @@ export default function ToggleColorMode() {
       },
       ...motion,
     });
-  }, [mode, activeGame, settings.lessMotion, settings.design]);
+  }, [mode, activeGame, settings.lessMotion, settings.design, scheme]);
 
   // Customized Material Design Snackbar
 
-  const snackbarColor = GAMES[activeGame].darkColor;
+  const snackbarColor = theme.palette.primary.light;
   const StyledMaterialDesignContent = styled(MaterialDesignContent)(() => ({
     "&.notistack-MuiContent-info": {
       backgroundColor: snackbarColor,

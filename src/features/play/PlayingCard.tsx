@@ -2,7 +2,8 @@ import React from 'react';
 import { Box } from '@mui/material';
 import { Card } from './engine/cards';
 import { t } from '../../app/language';
-import { CARD_RED, INK, MINT, SERIF, useIsNewDesign } from '../../app/design';
+import { useTheme } from '@mui/material/styles';
+import { CARD_RED, INK, SERIF } from '../../app/design';
 import { SuitIcon } from './SuitIcon';
 
 export interface PlayingCardProps {
@@ -42,7 +43,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   onClick,
   size = 'md',
 }) => {
-  const isNew = useIsNewDesign();
+  const theme = useTheme();
+  const isNew = theme.design === 'new';
   const s = cardSize(size, isNew);
   const red = card ? card.suit === 'hearts' || card.suit === 'diamonds' : false;
   const clickable = !!onClick && !disabled;
@@ -54,6 +56,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       : t('empty');
 
   if (isNew) {
+    const ringColor =
+      (theme.palette.mode === 'dark' && theme.scheme?.ring) || theme.palette.primary.main;
     const ring = selected ? 4 : pickable || (faceDown && clickable) ? 3 : 0;
     return (
       <Box
@@ -70,7 +74,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           bgcolor: '#fff',
           color: red ? CARD_RED : INK,
           border: `1px solid ${INK}`,
-          boxShadow: (theme) => (ring ? `0 0 0 ${ring}px ${theme.palette.primary.main}` : 'none'),
+          boxShadow: ring ? `0 0 0 ${ring}px ${ringColor}` : 'none',
           fontFamily: SERIF,
           fontWeight: 900,
           cursor: clickable ? 'pointer' : 'default',
@@ -80,8 +84,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           ...(faceDown && {
             p: size === 'sm' ? '2px' : '4px',
             backgroundClip: 'content-box',
-            backgroundColor: '#0f5c52',
-            backgroundImage: `repeating-linear-gradient(45deg, transparent 0 5px, ${MINT} 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, ${MINT} 5px 6px)`,
+            backgroundColor: theme.scheme?.back,
+            backgroundImage: `repeating-linear-gradient(45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px)`,
             outline: '3px solid #fff',
             outlineOffset: '-4px',
           }),

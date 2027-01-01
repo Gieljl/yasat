@@ -16,7 +16,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import { useSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
-import { MINT, useIsNewDesign } from '../../app/design';
+import { useIsNewDesign } from '../../app/design';
 import { Logo } from '../../components/Logo';
 import PlayingCard, { cardSize } from './PlayingCard';
 import { classifyDiscard, pickableFromDiscard } from './engine/combos';
@@ -580,7 +580,7 @@ const barButtons: SxProps<Theme> = {
   alignItems: 'center',
   zIndex: (theme) => theme.zIndex.appBar + 1,
   '& > *': { flex: 1, maxWidth: 240, height: 48, lineHeight: 1.15 },
-  '& .MuiButton-outlined, & .MuiButton-outlined:hover': { color: MINT, borderColor: 'currentColor' },
+  '& .MuiButton-outlined, & .MuiButton-outlined:hover': { color: 'primary.light', borderColor: 'currentColor' },
   '& .Mui-disabled, & .MuiButton-outlined.Mui-disabled': {
     color: 'rgba(255,255,255,.5)',
     borderColor: 'rgba(255,255,255,.3)',

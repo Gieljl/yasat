@@ -27,6 +27,7 @@ import { addScores, selectScoreState } from "../game/scoreSlice";
 import { PlayerAvatar } from "../players/PlayerAvatar";
 import { selectPlayers } from "../players/playersSlice";
 import { selectSettings } from "../settings/settingsSlice";
+import { AddRoundButton } from "./AddRoundButton";
 import { ScorePad } from "./ScorePad";
 import {
   entryError,
@@ -135,7 +136,8 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
 
   return (
     <>
-      {gameStatus === "started" && !disabled && (
+      {gameStatus === "started" && !disabled && isNew && <AddRoundButton onClick={start} />}
+      {gameStatus === "started" && !disabled && !isNew && (
         <Fab
           aria-label={t("Add round scores")}
           onClick={start}
@@ -149,8 +151,6 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
             bgcolor: "primary.light",
             color: "#212121",
             "&:hover": { bgcolor: "primary.light" },
-            // In the bar, and shaped like a card.
-            ...(isNew && { top: 4, width: 64, borderRadius: 1, boxShadow: "none" }),
           }}
         >
           <AddIcon />
@@ -163,7 +163,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
             duration={3000}
             particleCount={40}
             width={300}
-            colors={["#7df3e1", "#f50057", "#FFC700"]}
+            colors={[isNew ? "#4f8cff" : "#7df3e1", "#f50057", "#FFC700"]}
             onComplete={() => setCelebrating(false)}
           />
         </Box>

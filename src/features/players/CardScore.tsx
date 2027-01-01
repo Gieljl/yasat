@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import { INK } from "../../app/design";
+import { PokerChip } from "../../components/PokerChip";
 import type { CardDesign } from "./cardLook";
 
 interface Props {
@@ -10,49 +11,30 @@ interface Props {
   /** The color of the player, and of text on it. */
   paint: string;
   onPaint: string;
-  /** The color as text on white. */
+  /** The color as text on the card. */
   ink: string;
+  /** The notches of the chip. */
+  notch: string;
+  /** The color as text on white. */
+  letterInk: string;
   /** On the card of the winner everything is larger. */
   large: boolean;
 }
 
-const CENTER = { display: "grid", placeItems: "center", flexShrink: 0, boxSizing: "border-box" };
+const CENTER = { display: "grid", placeItems: "center", flexShrink: 0, boxSizing: "border-box" } as const;
 
 /** The weighted score at the left of a player's card. */
-export function CardScore({ design, score, letter, paint, onPaint, ink, large }: Props) {
+export function CardScore(props: Props) {
+  const { design, score, letter, paint, onPaint, ink, notch, letterInk, large } = props;
   const text = { fontWeight: 900, lineHeight: 1 };
   const long = String(score).length > 2;
 
   if (design === "chip") {
-    const size = large ? 86 : 64;
     return (
-      <Box
-        sx={{
-          ...CENTER,
-          width: size,
-          height: size,
-          ml: 1.5,
-          borderRadius: "50%",
-          border: `1px solid ${INK}`,
-          // The notches along the edge of a poker chip.
-          background: `repeating-conic-gradient(from -11deg, #fff 0 22deg, ${paint} 22deg 60deg)`,
-        }}
-      >
-        <Box
-          sx={{
-            ...CENTER,
-            ...text,
-            width: "76%",
-            height: "76%",
-            borderRadius: "50%",
-            border: `1px solid ${INK}`,
-            bgcolor: paint,
-            color: onPaint,
-            fontSize: (large ? 40 : 28) * (long ? 0.75 : 1),
-          }}
-        >
+      <Box sx={{ ...text, ml: 1.5, color: onPaint, fontSize: (large ? 40 : 28) * (long ? 0.75 : 1) }}>
+        <PokerChip size={large ? 86 : 64} color={paint} notch={notch}>
           {score}
-        </Box>
+        </PokerChip>
       </Box>
     );
   }
@@ -102,7 +84,7 @@ export function CardScore({ design, score, letter, paint, onPaint, ink, large }:
             borderRadius: large ? "9px" : "7px",
             border: `1px solid ${INK}`,
             bgcolor: "#fff",
-            color: ink,
+            color: letterInk,
             transform: "rotate(-7deg)",
             fontSize: large ? 38 : 27,
           }}
@@ -116,7 +98,7 @@ export function CardScore({ design, score, letter, paint, onPaint, ink, large }:
     );
   }
 
-  const inPaint = design === "box" || design === "slant" || design === "full";
+  const inPaint = design === "box" || design === "slant";
   return (
     <Box
       sx={{
@@ -126,7 +108,7 @@ export function CardScore({ design, score, letter, paint, onPaint, ink, large }:
         // The slanted side takes some room away.
         pr: design === "slant" ? 1.5 : 0,
         pl: design === "stripe" ? 1.5 : 0,
-        color: inPaint ? onPaint : INK,
+        color: inPaint ? onPaint : undefined,
         fontSize: large ? 60 : 42,
       }}
     >
@@ -136,7 +118,7 @@ export function CardScore({ design, score, letter, paint, onPaint, ink, large }:
 }
 
 /** The part of the card in the color of the player, behind the text. */
-export function CardPaint({ design, paint, large }: Omit<Props, "score" | "letter" | "onPaint" | "ink">) {
+export function CardPaint({ design, paint, large }: Omit<Props, "score" | "letter" | "onPaint" | "ink" | "notch" | "letterInk">) {
   const width = large ? 104 : 84;
   const shape =
     design === "box"

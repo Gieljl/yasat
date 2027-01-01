@@ -23,10 +23,9 @@ const DESIGNS: [CardDesign, Text][] = [
   ["stripe", "Stripe"],
   ["marker", "Highlighter"],
   ["edge", "Edge"],
-  ["full", "Whole card"],
 ];
 
-/** Trying out the cards of the ranking, which stay in view above it. */
+/** Trying out the colors of the app and the cards of the ranking, which stays in view above it. */
 export function CardLookPanel() {
   const look = useCardLook();
   const [open, setOpen] = React.useState(false);
@@ -40,7 +39,7 @@ export function CardLookPanel() {
         onClick={() => setOpen(true)}
         sx={{ position: "fixed", right: 12, bottom: 76, zIndex: 1100 }}
       >
-        {t("Card style")}
+        {t("Style")}
       </Button>
     );
   }
@@ -91,7 +90,7 @@ export function CardLookPanel() {
     <Paper
       elevation={8}
       role="region"
-      aria-label={t("Card style")}
+      aria-label={t("Style")}
       sx={{
         position: "fixed",
         left: 0,
@@ -113,15 +112,15 @@ export function CardLookPanel() {
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center" }}>
-        <Typography sx={{ flex: 1, fontWeight: 900 }}>{t("Card style")}</Typography>
+        <Typography sx={{ flex: 1, fontWeight: 900 }}>{t("Style")}</Typography>
         <IconButton aria-label={t("Close")} onClick={() => setOpen(false)}>
           <CloseIcon />
         </IconButton>
       </Box>
       <Box
         role="group"
-        aria-label={t("Card style")}
-        sx={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 0.75, pb: 0.5 }}
+        aria-label={t("Player's card")}
+        sx={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 0.75, pb: 0.5 }}
       >
         {DESIGNS.map(([design, name]) => {
           const on = look.design === design;
@@ -133,26 +132,41 @@ export function CardLookPanel() {
               disableElevation
               aria-pressed={on}
               onClick={() => tryCardLook({ ...look, design })}
-              sx={{ minWidth: 0, minHeight: 44, px: 0.5, fontSize: 13, lineHeight: 1.1 }}
+              sx={{ minWidth: 0, minHeight: 44, px: 0.25, fontSize: 12, lineHeight: 1.1 }}
             >
               {t(name)}
             </Button>
           );
         })}
       </Box>
-      {row("soft", "Color", [
-        [false, "Full"],
-        [true, "Soft"],
+      {row("fill", "Card", [
+        ["white", "White"],
+        ["soft", "Soft"],
+        ["fade", "Fade"],
+        ["full", "Full"],
+        ["dark", "Dark"],
       ])}
       {row(
         "coloredName",
         "Name",
         [
-          [false, "Black"],
+          [false, "Black or white"],
           [true, "Player's color"],
         ],
-        look.design === "full" && !look.soft
+        look.fill === "full"
       )}
+      {row("addButton", "Button", [
+        ["chip", "Chip"],
+        ["card", "Card"],
+        ["text", "With text"],
+      ])}
+      {row("scheme", "App", [
+        ["black", "Black"],
+        ["gold", "Gold"],
+        ["green", "Green"],
+        ["blue", "Blue"],
+        ["purple", "Purple"],
+      ])}
     </Paper>
   );
 }

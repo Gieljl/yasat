@@ -31,8 +31,8 @@ export function PlayerCard(props: Props) {
   const { player, row, first, last, open, onToggle, showLastRound } = props;
   const look = useCardLook();
   const { design } = look;
-  const { paint, onPaint, ink, background, text, name } = cardColors(look, player.color);
-  const full = design === "full";
+  const { background, text, name, plain, ...colors } = cardColors(look, player.color);
+  const { paint } = colors;
   const hasStats = showLastRound || row.stats.length > 0;
   return (
     <ThemeProvider theme={onCardTheme}>
@@ -41,7 +41,7 @@ export function PlayerCard(props: Props) {
           position: "relative",
           flexShrink: 0,
           color: text,
-          bgcolor: background,
+          background,
           fontFamily: SERIF,
           border: `1px solid ${INK}`,
           borderRadius: "16px",
@@ -73,7 +73,8 @@ export function PlayerCard(props: Props) {
           }}
         >
           <CardScore
-            {...{ design, paint, onPaint, ink }}
+            {...colors}
+            design={design}
             score={row.weightedScore}
             letter={(Array.from(player.name.trim())[0] ?? "").toUpperCase()}
             large={first}
@@ -112,7 +113,7 @@ export function PlayerCard(props: Props) {
               sx={{
                 fontSize: 25,
                 fontWeight: 700,
-                color: full ? undefined : POINTS_COLORS[pointsColor(row.score)],
+                color: plain ? undefined : POINTS_COLORS[pointsColor(row.score)],
               }}
             >
               {row.score}
@@ -124,11 +125,11 @@ export function PlayerCard(props: Props) {
           <Box
             sx={{
               position: "relative",
-              ml: full ? 1.5 : first ? "116px" : "96px",
+              ml: plain ? 1.5 : first ? "116px" : "96px",
               mr: 1.5,
               mb: 1.5,
               // The stats have colors of their own.
-              ...(full && { p: 0.5, borderRadius: "10px", bgcolor: "#fff", color: INK }),
+              ...(plain && { p: 0.5, borderRadius: "10px", bgcolor: "#fff", color: INK }),
             }}
           >
             <PlayerStats row={row} showLastRound={showLastRound} />

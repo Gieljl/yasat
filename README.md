@@ -38,7 +38,7 @@ The scoring rules are those of the score tracker, in `src/features/game/roundSco
 
 The panel also lists games under way to open with one tap (six rounds in, the last round of 10, a choice for aces, ...): `src/features/testlab/states.ts`.
 
-On the ranking, **Card style** tries out designs for the players' cards: where the player's color goes, and how strong it is. `DEFAULT_LOOK` in `src/features/players/cardLook.ts` is what the app itself uses.
+On the ranking, **Style** tries out the colors of the new design and its cards for the players. `DEFAULT_LOOK` in `src/features/players/cardLook.ts` is what the app itself uses.
 
 ### Test version as a Claude artifact
 
