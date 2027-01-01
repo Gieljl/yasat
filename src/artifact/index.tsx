@@ -7,20 +7,29 @@ import App from "../App";
 import Loading from "../Loading";
 import { persistor, store } from "../app/store";
 import "../index.css";
-import { isTestMode, onModeChange } from "./testMode";
+import { Desktop } from "./Desktop";
+import { inPhone, isTestMode, onModeChange } from "./testMode";
 
 const root = createRoot(document.getElementById("root")!);
+// A mouse, and room for more than a phone. A phone on its side has no mouse.
+const desktop = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 500px)");
+if (inPhone) document.documentElement.classList.add("in-phone");
 
 const draw = () =>
   root.render(
     <React.StrictMode>
-      <Provider store={store}>
-        <PersistGate loading={<Loading />} persistor={persistor}>
-          <App key={String(isTestMode)} />
-        </PersistGate>
-      </Provider>
+      {desktop.matches && !inPhone ? (
+        <Desktop />
+      ) : (
+        <Provider store={store}>
+          <PersistGate loading={<Loading />} persistor={persistor}>
+            <App key={String(isTestMode)} />
+          </PersistGate>
+        </Provider>
+      )}
     </React.StrictMode>
   );
 
 onModeChange(draw);
+desktop.addEventListener("change", draw);
 draw();

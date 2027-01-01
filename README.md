@@ -40,7 +40,7 @@ The panel also lists games under way to open with one tap (six rounds in, the la
 
 ### Test version as a Claude artifact
 
-`yarn build:artifact "PR 43"` writes the app as one HTML page to `build-artifact/index.html`, to publish as an artifact and try a change on a phone before it is merged. It opens in the test version; the label shows under menu → About. What an artifact cannot do is replaced by `src/artifact/`: no service worker (so no update pop-up), no PostHog, and `#test` / `#app` instead of `/test/` and `/`.
+`yarn build:artifact "PR 43"` writes the app to `build-artifact/index.html` and `phone.html`, to publish together as an artifact and try a change on a phone before it is merged. On a phone it is the app itself; on a computer it shows `phone.html` in an iPhone 13 mini and an iPhone 17, side by side (`src/artifact/Desktop.tsx`). It opens in the test version; the label shows under menu → About. What an artifact cannot do is replaced by `src/artifact/`: no service worker (so no update pop-up), no PostHog, and `#test` / `#app` instead of `/test/` and `/`.
 
 ### Languages
 

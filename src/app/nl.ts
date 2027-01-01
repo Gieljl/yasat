@@ -234,6 +234,7 @@ const nl = {
   empty: 'leeg',
 
   // Test version
+  Both: 'Allebei',
   'Games under way': 'Lopende spellen',
   'One round': 'Eén ronde',
   'Tap a situation to open the app there. Your real games are left alone.':

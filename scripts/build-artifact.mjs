@@ -1,6 +1,7 @@
 /**
- * Builds the app as one HTML page, to publish as a Claude artifact:
- *   yarn build:artifact "PR 43"   →  build-artifact/index.html
+ * Builds the app to publish as a Claude artifact:
+ *   yarn build:artifact "PR 43"   →  build-artifact/index.html and phone.html
+ * Both are the same page: index.html shows phone.html in two iPhones on a computer.
  * The label tells which change is in it (menu → About).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -64,16 +65,12 @@ if (replaced.size !== Object.keys(replacements).length) {
 }
 
 const script = scripts[0].code.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
-const out = path.join(root, "build-artifact", "index.html");
-mkdirSync(path.dirname(out), { recursive: true });
-writeFileSync(
-  out,
-  `<!DOCTYPE html>
+const page = `<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <title>Yasat proefversie</title>
-<meta name="claude:search" content="Speelbare proefversie van Yasat, een app voor het kaartspel Yasat. Open met één tik een spel dat al bezig is, zoals na zes rondes of in de laatste ronde, in de scoretracker of tegen de computer. Werkt op de telefoon, licht en donker, in het Nederlands en Engels. Bevat ook Regicide en Flip 7.">
+<meta name="claude:search" content="Speelbare proefversie van Yasat, een app voor het kaartspel Yasat. Open met één tik een spel dat al bezig is, zoals na zes rondes of in de laatste ronde, in de scoretracker of tegen de computer. Werkt op de telefoon; op een computer staat de app in een iPhone 13 mini en een iPhone 17 naast elkaar. Licht en donker, in het Nederlands en Engels. Bevat ook Regicide en Flip 7.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
@@ -84,6 +81,10 @@ writeFileSync(
 <script type="module">${script}</script>
 </body>
 </html>
-`,
-);
-console.log(out);
+`;
+const out = path.join(root, "build-artifact");
+mkdirSync(out, { recursive: true });
+for (const name of ["index.html", "phone.html"]) {
+  writeFileSync(path.join(out, name), page);
+  console.log(path.join(out, name));
+}
