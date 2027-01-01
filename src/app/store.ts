@@ -158,10 +158,10 @@ export const migrations: Record<number, (state: any) => any> = {
     if (!state?.play) return state;
     return { ...state, play: { ...state.play, log: [] } } as PersistedRootState;
   },
-  // v9: a choice between two designs.
+  // v9: a choice between two designs. Everyone starts with the new one.
   9: (state: PersistedRootState | undefined): PersistedRootState | undefined => {
     if (!state?.settings) return state;
-    return { ...state, settings: { design: 'classic', ...state.settings } } as PersistedRootState;
+    return { ...state, settings: { design: 'new', ...state.settings } } as PersistedRootState;
   },
 };
 

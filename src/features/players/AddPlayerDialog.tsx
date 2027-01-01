@@ -17,7 +17,7 @@ import { hsvaToHex } from "@uiw/color-convert";
 import { FullScreenDialog } from "../../components/FullScreenDialog";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { PlayerList } from "./Players";
-import { PLAYER_COLORS } from "./playerColors";
+import { PLAYER_COLORS, isColorTaken } from "./playerColors";
 import { selectPlayers } from "./playersSlice";
 import { enqueueSnackbar } from "notistack";
 import { t } from "../../app/language";
@@ -51,7 +51,7 @@ export function AddPlayerDialog() {
       enqueueSnackbar(t("Name has to be unique. Please enter a different name."), { variant: "error" });
       return;
     }
-    if (players.some((player) => player.color === hex)) {
+    if (isColorTaken(players, hex)) {
       enqueueSnackbar(t("Color has to be unique! Use another color."), { variant: "error" });
       return;
     }

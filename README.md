@@ -52,7 +52,7 @@ Menu → Settings holds the language, theme, view, sound, animations and stat we
 
 ### Designs
 
-The switch Classic / New on the home screen picks one of two designs of the Yasat game; `settings.design` keeps the choice and Classic is the default. `src/app/design.ts` holds the MUI theme of the new design, in which the app is made of playing cards, and `useIsNewDesign()` tells a component which one is on. Both exist in light and dark. Regicide and Flip 7 have no new design. Try a change to a shared screen in both.
+The switch Classic / New on the home screen picks one of two designs of the Yasat game; `settings.design` keeps the choice and New is the default. `src/app/design.ts` holds the MUI theme of the new design, in which the app is made of playing cards, and `useIsNewDesign()` tells a component which one is on. Both exist in light and dark. Regicide and Flip 7 have no new design. Try a change to a shared screen in both.
 
 ### Building for Production
 

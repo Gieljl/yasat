@@ -26,7 +26,7 @@ export const MAX_SAVED_PLAYERS = 20;
 
 const initialState: Settings = {
   theme: 'dark',
-  design: 'classic',
+  design: 'new',
   sound: true,
   lessMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   tracker: { view: 'new', length: 'classic' },

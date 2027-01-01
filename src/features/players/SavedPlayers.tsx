@@ -2,7 +2,7 @@ import { Avatar, Chip, Stack, Typography } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { t } from "../../app/language";
 import { forgetPlayer, selectSettings, type SavedPlayer } from "../settings/settingsSlice";
-import { PLAYER_COLORS } from "./playerColors";
+import { PLAYER_COLORS, isColorTaken } from "./playerColors";
 import { addPlayer, selectPlayers } from "./playersSlice";
 
 /** Everyone who played before and is not in this game yet: tap to add. */
@@ -14,9 +14,7 @@ export function SavedPlayers() {
   if (absent.length === 0) return null;
 
   const add = ({ name, color }: SavedPlayer) => {
-    // Colors are unique within a game. The picker gives them in lower case.
-    const taken = (c: string) =>
-      players.some((p) => p.color.toLowerCase() === c.toLowerCase());
+    const taken = (c: string) => isColorTaken(players, c);
     const free = taken(color) ? PLAYER_COLORS.find((c) => !taken(c)) : color;
     dispatch(addPlayer(name, free ?? color));
   };

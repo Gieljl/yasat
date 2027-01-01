@@ -19,6 +19,8 @@ declare module '@mui/material/styles' {
 const MINT = '#7df3e1';
 const INK = '#16161a';
 const DEEP_GREEN = '#0f2e2a';
+/** The table in light mode. */
+const PALE_GREEN = '#eef4f2';
 /** The red of hearts and diamonds. */
 const CARD_RED = '#c4162a';
 const SERIF = 'Besley, Georgia, "Times New Roman", serif';
@@ -31,7 +33,7 @@ export const barColor = (theme: Theme): string => (theme.design === 'new' ? INK 
 /** The checked table under the cards. Nothing in the classic design. */
 export const tableCloth = (theme: Theme) => {
   if (theme.design !== 'new') return {};
-  const check = theme.palette.mode === 'light' ? 'rgba(0,70,60,.07)' : 'rgba(125,243,225,.055)';
+  const check = theme.palette.mode === 'light' ? 'rgba(0,110,95,.045)' : 'rgba(125,243,225,.055)';
   const squares = `linear-gradient(45deg, ${check} 25%, transparent 25% 75%, ${check} 75%)`;
   return {
     fontFamily: SERIF,
@@ -51,10 +53,10 @@ export function newDesignTheme(mode: 'light' | 'dark', options: ThemeOptions = {
       primary: { main: light ? INK : MINT, light: MINT, contrastText: light ? MINT : INK },
       secondary: { main: light ? CARD_RED : '#dc3349', contrastText: '#fff' },
       background: light
-        ? { default: MINT, paper: '#fff' }
+        ? { default: PALE_GREEN, paper: '#fff' }
         : { default: DEEP_GREEN, paper: '#0a1f1c' },
       text: light
-        ? { primary: INK, secondary: '#344744' }
+        ? { primary: INK, secondary: '#4a5c58' }
         : { primary: '#effffc', secondary: '#a9cbc5' },
     },
     shape: { borderRadius: 10 },

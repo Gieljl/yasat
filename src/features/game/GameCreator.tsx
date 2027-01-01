@@ -15,6 +15,7 @@ import { useAppSelector, useAppDispatch } from "../../app/hooks";
 import { ActionCreators } from "redux-undo";
 import { setStartScores } from "../game/scoreSlice";
 import { selectPlayers } from "../players/playersSlice";
+import { PlayerHand } from "../players/PlayerHand";
 import { PlayerList } from "../players/Players";
 import { startGame, setGameView, goHome, setGameLength } from "./gameSlice";
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from "./gameLength";
@@ -83,7 +84,7 @@ export const GameCreator = () => {
         <Typography variant="h6" color="primary">
           {t("Score Tracker")}
         </Typography>
-        <PlayerList editable />
+        {isNew ? <PlayerHand /> : <PlayerList editable />}
         {players.length < 1 && (
           <Stack direction={"column"} alignItems={"center"} textAlign="center">
             <Typography
@@ -103,7 +104,7 @@ export const GameCreator = () => {
           </Stack>
         )}
 
-        <AddPlayerDialog />
+        {!isNew && <AddPlayerDialog />}
         <SavedPlayers />
         <FormControl required>
           <InputLabel id="demo-simple-select-required-label">
