@@ -13,7 +13,7 @@ export default function Loading() {
       <Backdrop
         sx={{
           bgcolor: "#121212",
-          color: "#7df3e1",
+          color: "#bdbdbd",
           zIndex: (theme) => theme.zIndex.drawer + 1,
         }}
         open={open}

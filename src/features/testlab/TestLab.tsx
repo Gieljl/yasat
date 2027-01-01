@@ -47,6 +47,8 @@ import {
   type Scenario,
 } from "./scenario";
 import { START_STATES, openState, stateText } from "./states";
+import { barColor, useIsNewDesign } from "../../app/design";
+import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
 
 const ExampleStats = React.lazy(() => import("../../stats/ExampleStats"));
@@ -56,9 +58,18 @@ const OWN = "eigen";
 /** The panel of test mode: open a game under way, or make a round and play it. */
 export function TestLab() {
   const dispatch = useAppDispatch();
+  const isNew = useIsNewDesign();
   const weights = useAppSelector(selectStatsWeight);
   const gameStatus = useAppSelector((state) => state.game.status);
   const gameType = useAppSelector((state) => state.game.type);
+  const gameView = useAppSelector((state) => state.game.view);
+  const playing = gameStatus === "started";
+  // Where this button covers nothing: the new design has more in its bar.
+  const place = !isNew
+    ? { bottom: gameType === "play" ? 6 : 96, right: 8 }
+    : playing && gameView === "play"
+      ? { top: 8, right: 56 }
+      : { bottom: playing && gameView === "classic" ? 72 : 8, right: 8 };
   const [open, setOpen] = React.useState(gameStatus !== "started");
   const [tab, setTab] = React.useState<"states" | "round">("states");
   const [id, setId] = React.useState(SCENARIOS[0].id);
@@ -127,13 +138,12 @@ export function TestLab() {
           sx={{
             position: "fixed",
             // Clear of the score button, or of the round's result against bots.
-            bottom: gameType === "play" ? 6 : 96,
-            right: 8,
+            ...place,
             maxWidth: "calc(100vw - 16px)",
             boxSizing: "border-box",
             // Also within reach while a dialog of the game is open.
             zIndex: (theme) => theme.zIndex.modal + 1,
-            p: 1,
+            p: isNew ? 0.5 : 1,
             display: "flex",
             alignItems: "center",
             gap: 1,
@@ -168,7 +178,7 @@ export function TestLab() {
       )}
 
       <Dialog fullScreen open={open} onClose={() => setOpen(false)}>
-        <AppBar sx={{ position: "relative", background: "#424242", color: "primary.light" }}>
+        <AppBar sx={{ position: "relative", background: barColor, color: "primary.light" }}>
           <Toolbar>
             <IconButton
               edge="start"
@@ -197,6 +207,7 @@ export function TestLab() {
             <Typography variant="body2" color="text.secondary" sx={{ px: 2, pt: 2 }}>
               {t("Tap a situation to open the app there. Your real games are left alone.")}
             </Typography>
+            <DesignSwitch />
             {(["tracker", "bots"] as const).map((kind) => (
               <List
                 key={kind}

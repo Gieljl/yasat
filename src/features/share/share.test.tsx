@@ -31,7 +31,7 @@ const connect = (code: string, key: string | null, you: number | null) =>
 
 beforeEach(() => {
   setLanguage('en');
-  store.dispatch(changeSettings({ sound: false, lessMotion: true }));
+  store.dispatch(changeSettings({ design: 'classic', sound: false, lessMotion: true }));
 });
 afterEach(() => {
   act(() => void store.dispatch(shareLeft()));

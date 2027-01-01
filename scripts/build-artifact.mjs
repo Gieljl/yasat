@@ -74,7 +74,7 @@ const page = `<!DOCTYPE html>
 <meta name="claude:search" content="Speelbare proefversie van Yasat, een app voor het kaartspel Yasat. Open met één tik een spel dat al bezig is, zoals na zes rondes of in de laatste ronde, in de scoretracker of tegen de computer. Werkt op de telefoon; op een computer staat de app in een iPhone 13 mini en een iPhone 17 naast elkaar. Licht en donker, in het Nederlands en Engels. Bevat ook Regicide en Flip 7.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@400;700;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
 <style>${styles.map((f) => f.source).join("\n")}</style>
 </head>
 <body>

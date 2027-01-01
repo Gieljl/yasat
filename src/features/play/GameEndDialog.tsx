@@ -12,6 +12,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ConfettiExplosion from 'react-confetti-explosion';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useIsNewDesign } from '../../app/design';
 import { goHome, setGameView } from '../game/gameSlice';
 import { selectSettings } from '../settings/settingsSlice';
 import { endGame, selectPlayGameOver, selectPlayLastRoundResult, selectPlayNames } from './playSlice';
@@ -28,6 +29,7 @@ export const GameEndDialog: React.FC = () => {
   const names = useAppSelector(selectPlayNames);
   const play = useAppSelector((s) => s.play);
   const weights = useAppSelector((s) => s.stats);
+  const isNew = useIsNewDesign();
   const { lessMotion } = useAppSelector(selectSettings);
 
   // The result of the last round comes first.
@@ -49,7 +51,7 @@ export const GameEndDialog: React.FC = () => {
             particleCount={60}
             width={400}
             zIndex={2000}
-            colors={['#7df3e1', '#f50057', '#FFC700']}
+            colors={[isNew ? '#4f8cff' : '#7df3e1', '#f50057', '#FFC700']}
             style={{ position: 'absolute', left: '50%', top: 60 }}
           />
         )}
