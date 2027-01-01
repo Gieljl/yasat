@@ -477,7 +477,7 @@ const nl = {
   Done: 'Klaar',
   'is in': 'is klaar',
   '{count} of {total} are in': '{count} van {total} klaar',
-  'Shared · {code}': 'Gedeeld · {code}',
+  Shared: 'Gedeeld',
   'Sharing has stopped. These are the last scores.': 'Het delen is gestopt. Dit zijn de laatste scores.',
   'You can enter scores': 'Je kunt scores invoeren',
   'You play as {name}': 'Jij speelt als {name}',

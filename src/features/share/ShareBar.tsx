@@ -9,10 +9,12 @@ import { t } from "../../app/language";
 import { selectPlayers } from "../players/playersSlice";
 import { ShareDialog } from "./ShareDialog";
 import { WhoPicker } from "./WhoPicker";
-import { spaced } from "./shareLink";
 import { isGuest, rightsOf, selectShare } from "./shareSlice";
 
-/** Above a shared game: that it is shared, and what this device may do. */
+/**
+ * Above a shared game: that it is shared, and what this device may do. A quiet
+ * line, that only stands out when something is wrong.
+ */
 export function ShareBar() {
   const share = useAppSelector(selectShare);
   const players = useAppSelector(selectPlayers);
@@ -36,7 +38,7 @@ export function ShareBar() {
   } else if (count > 0 && share.access === "own") {
     text = t("{count} of {total} are in", { count, total: players.length });
   } else if (!guest) {
-    text = t("Shared · {code}", { code: spaced(share.code) });
+    text = t("Shared");
   } else if (enterAll) {
     icon = <EditIcon />;
     text = t("You can enter scores");
@@ -49,17 +51,30 @@ export function ShareBar() {
   }
 
   const asks = enterOwn && share.you === null;
+  const alert = share.ended || !share.online;
   const tappable = !guest || enterOwn;
   return (
     <>
       <Chip
         icon={icon}
         label={text}
-        variant="outlined"
-        color={share.online ? "primary" : "default"}
+        size="small"
+        variant={alert ? "outlined" : "filled"}
         onClick={tappable ? () => setOpen(true) : undefined}
         role={tappable ? "button" : "status"}
-        sx={{ alignSelf: "center", mt: 1, mb: 0.5, flexShrink: 0, maxWidth: "calc(100% - 16px)" }}
+        sx={{
+          alignSelf: "center",
+          flexShrink: 0,
+          maxWidth: "calc(100% - 16px)",
+          ...(!alert && {
+            position: "relative",
+            bgcolor: "transparent",
+            color: "text.secondary",
+            fontWeight: 400,
+            // Small to see, large enough to tap.
+            "&::after": { content: '""', position: "absolute", inset: "-10px 0" },
+          }),
+        }}
       />
       {!guest && <ShareDialog open={open} onClose={() => setOpen(false)} />}
       {enterOwn && (
