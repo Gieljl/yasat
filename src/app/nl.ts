@@ -27,7 +27,6 @@ const nl = {
   Refresh: 'Vernieuwen',
   'Switch game': 'Wissel van spel',
   'Switch game ({game})': 'Wissel van spel ({game})',
-  'Try the new Yasat': 'Probeer de nieuwe Yasat',
   'Leave test mode': 'Proefversie verlaten',
   'Test scenarios': "Scenario's testen",
   'About {game}': 'Over {game}',
@@ -251,7 +250,6 @@ const nl = {
   'total {before} → {after} · weighted {weighted} · streak {streak}':
     'stand {before} → {after} · gewogen {weighted} · streak {streak}',
   'Play it in': 'Naspelen in',
-  'Score sheet of /new': 'Scoreblad van /new',
   'Tap +, {instructions}': 'Tik op +, {instructions}',
   'You are {name}. Choose Declare Yasat.': 'Jij bent {name}. Kies Roep Yasat.',
   'enter {hands}. {name} called Yasat.': 'vul in {hands}. {name} riep Yasat.',

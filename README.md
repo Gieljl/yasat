@@ -32,13 +32,13 @@ yarn test --run  # single run, as in CI
 
 ### Test version (`/test/`)
 
-`/test/` (menu → Test scenarios) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker, against the bots, or in the score sheet of `/new/`. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/` (`/new/` is only there in a full build).
+`/test/` (menu → Test scenarios) is the same app with a panel to set up a round: pick a scenario or enter totals, hands, who called Yasat and a running streak, see the expected result, and play it in the score tracker or against the bots. It keeps its own saved state, so real games are left alone, and it is not measured by PostHog. Locally: `yarn start` and open `/test/`.
 
-The scoring rules are those of the score tracker, in `src/features/game/roundScoring.ts`. The cases in `roundScoring.scenarios.json` fill the panel and are tested against the tracker and the bots game (Vitest) and both implementations of `/new/` (Go and node), so add a case there when a rule changes.
+The scoring rules are those of the score tracker, in `src/features/game/roundScoring.ts`. The cases in `roundScoring.scenarios.json` fill the panel and are tested against the tracker and the bots game, so add a case there when a rule changes.
 
 ### Languages
 
-The app is in Dutch and English: it follows the device until someone picks a language under menu → Settings. Write a text in English as `t("...")` (`src/app/language.ts`) and add its Dutch to `src/app/nl.ts`; without it the type check fails. The rules are whole texts, in `RulesText.tsx` and `RulesTextNl.tsx`. Scenarios have both languages in their JSON. `/new/` is in Dutch only.
+The app is in Dutch and English: it follows the device until someone picks a language under menu → Settings. Write a text in English as `t("...")` (`src/app/language.ts`) and add its Dutch to `src/app/nl.ts`; without it the type check fails. The rules are whole texts, in `RulesText.tsx` and `RulesTextNl.tsx`. Scenarios have both languages in their JSON.
 
 ### Building for Production
 

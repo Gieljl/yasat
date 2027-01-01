@@ -38,6 +38,15 @@ function serviceWorker(): Plugin {
           '<link rel="canonical" href="/mordaunted/">' +
           '<p>Mordaunted has moved: <a href="/mordaunted/">play it here</a>.</p>',
       );
+      // /new/ was a second version of Yasat: old links and icons open the app.
+      mkdirSync(path.join(outDir, "new"), { recursive: true });
+      writeFileSync(
+        path.join(outDir, "new", "index.html"),
+        '<!DOCTYPE html><meta charset="utf-8"><title>Yasat</title>' +
+          '<meta http-equiv="refresh" content="0; url=/">' +
+          '<link rel="canonical" href="/">' +
+          '<p><a href="/">Yasat</a></p>',
+      );
       // The test version is this app at /test/ (src/app/testMode.ts).
       mkdirSync(path.join(outDir, "test"), { recursive: true });
       copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "test", "index.html"));
