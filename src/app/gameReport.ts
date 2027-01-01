@@ -2,7 +2,7 @@
  * Tells the statistics server (server/) that a game begins and that it is
  * over, for the figures on /stats/. Watches the store, so the screens know
  * nothing of it. Sent are the kind of game, its length, rounds and playing
- * time, and in the score tracker the names of the players; no scores.
+ * time; no names and no scores.
  * Without an address of a server, and in test mode, nothing is sent.
  */
 import { nanoid, type AnyAction, type Middleware } from '@reduxjs/toolkit';
@@ -33,7 +33,7 @@ export interface Followed {
   rounds: number;
   /** Its end has been reported. */
   over: boolean;
-  game: { mode: 'tracker' | 'ai'; level?: string; length: string; players: number; names?: string[] };
+  game: { mode: 'tracker' | 'ai'; level?: string; length: string; players: number };
 }
 
 export interface Report {
@@ -42,7 +42,6 @@ export interface Report {
   level?: string;
   length: string;
   players: number;
-  names?: string[];
   ageMs: number;
   ended: boolean;
   rounds?: number;
@@ -69,7 +68,6 @@ const describe = (state: RootState): Followed['game'] =>
         mode: 'tracker',
         length: state.game.length,
         players: state.players.length,
-        names: state.players.map((p) => p.name),
       };
 
 function progress(state: RootState): { rounds: number; over: boolean; won?: boolean } {

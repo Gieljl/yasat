@@ -1,6 +1,6 @@
 /**
- * The statistics page (/stats/): how many games are played, from where, and
- * with which names. The page is public like all of the site; the figures come
+ * The statistics page (/stats/): how many games are played and from
+ * where. The page is public like all of the site; the figures come
  * from the server (server/) only with the statistics token, its STATS_TOKEN
  * secret. The token is typed in here and kept in this tab, or on this device
  * when asked; never in the address.

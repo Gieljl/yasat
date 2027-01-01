@@ -66,7 +66,9 @@ test('a game in the score tracker is reported when it begins and when its last r
   const app = setup();
   await app.startTracker('bo10');
   expect(app.sent).toHaveLength(1);
-  expect(app.sent[0]).toMatchObject({ mode: 'tracker', length: 'bo10', players: 2, names: ['Anna', 'Bram'], ended: false });
+  expect(app.sent[0]).toMatchObject({ mode: 'tracker', length: 'bo10', players: 2, ended: false });
+
+  expect(JSON.stringify(app.sent)).not.toMatch(/Anna|Bram/);
 
   for (let i = 0; i < 9; i++) app.round();
   expect(app.sent).toHaveLength(1);
@@ -85,7 +87,7 @@ test('an endless game is over when it is left, after at least one round', async 
   app.round();
   app.round();
   app.leave();
-  expect(app.sent[1]).toMatchObject({ ended: true, rounds: 2, names: ['Anna', 'Bram'] });
+  expect(app.sent[1]).toMatchObject({ ended: true, rounds: 2 });
 
   await app.startTracker('classic');
   app.leave();
@@ -125,7 +127,7 @@ test('a reload and undo do not count a round twice', async () => {
   expect(app.sent[1]).toMatchObject({ rounds: 2, playMs: 4 * MINUTE });
 });
 
-test('a game against the bots has a level and no names', async () => {
+test('a game against the bots has a level', async () => {
   const app = setup();
   const players = [
     { name: 'You', isBot: false },
@@ -137,5 +139,4 @@ test('a game against the bots has a level and no names', async () => {
   await Promise.resolve();
   expect(app.sent).toHaveLength(1);
   expect(app.sent[0]).toMatchObject({ mode: 'ai', level: 'godlike', length: 'bo10', players: 2 });
-  expect(app.sent[0].names).toBeUndefined();
 });

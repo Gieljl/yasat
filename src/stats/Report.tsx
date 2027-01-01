@@ -3,7 +3,7 @@ import React from "react";
 import type { Mode, StatsDay, StatsSummary } from "../../server/src/stats";
 import { t, type Text } from "../app/language";
 import { GAME_LENGTH_OPTIONS } from "../features/game/gameLength";
-import { countryName, date, dateTime, dayLabel, duration, flag, monthLabel, n, oneDecimal, pct } from "./format";
+import { countryName, dateTime, dayLabel, duration, flag, monthLabel, n, oneDecimal, pct } from "./format";
 
 const MODE_NAMES: Record<Mode, Text> = { tracker: "Score Tracker", ai: "Play vs. AI" };
 const LEVEL_NAMES: Record<string, Text> = { easy: "Easy", normal: "Normal", godlike: "Godlike" };
@@ -39,7 +39,6 @@ export function Report({ data }: { data: StatsSummary }) {
       </section>
 
       <Countries data={data} />
-      <Names names={data.names} />
 
       <section className="st-card">
         <h2>{t("Length of a game")}</h2>
@@ -504,47 +503,5 @@ function CountryDays({ daily }: { daily: StatsDay[] }) {
         {t("Games begun on each of the last 30 days (UTC), the newest on the right.")}
       </p>
     </div>
-  );
-}
-
-// ------------------------------------------------------------------ names
-
-const TOP_NAMES = 15;
-
-function Names({ names }: { names: StatsSummary["names"] }) {
-  const [all, setAll] = React.useState(false);
-  const shown = all ? names : names.slice(0, TOP_NAMES);
-  const max = Math.max(1, ...names.map((x) => x.games));
-  return (
-    <section className="st-card">
-      <h2>
-        {t("Names of players")} {names.length > 0 && <span className="st-tile-note">{n(names.length)}</span>}
-      </h2>
-      {names.length === 0 ? (
-        <p className="st-faded">{t("No names counted yet.")}</p>
-      ) : (
-        <ol className="st-bars">
-          {shown.map((x) => (
-            <li key={x.name} title={t("Last played on {date}", { date: date(x.last) })}>
-              <span className="st-bar-name">{x.name}</span>
-              <span className="st-bar">
-                <span className="st-bar-fill" style={{ width: `calc((100% - 3.5em) * ${x.games / max})` }}>
-                  <span style={{ flexGrow: 1, background: COLORS.tracker }} />
-                </span>
-                <span>{n(x.games)}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {names.length > TOP_NAMES && (
-        <button className="st-link" onClick={() => setAll(!all)} aria-expanded={all}>
-          {all ? t("Show fewer names") : t("Show all {count} names", { count: n(names.length) })}
-        </button>
-      )}
-      <p className="st-note">
-        {t("The number of games in the score tracker with that name. Two people with the same name count as one. The names are kept apart from the games and the countries.")}
-      </p>
-    </section>
   );
 }

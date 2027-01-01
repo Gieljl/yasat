@@ -411,12 +411,6 @@ const nl = {
   'Games per country, as the connection tells it: a VPN counts where it comes out. These are games, not people.': 'Spellen per land, afgeleid uit de verbinding: een VPN telt waar hij uitkomt. Dit zijn spellen, geen personen.',
   'Per day': 'Per dag',
   'Games begun on each of the last 30 days (UTC), the newest on the right.': 'Begonnen spellen op elk van de laatste 30 dagen (UTC), de nieuwste rechts.',
-  'Names of players': 'Spelersnamen',
-  'No names counted yet.': 'Nog geen namen geteld.',
-  'Last played on {date}': 'Laatst gespeeld op {date}',
-  'Show all {count} names': 'Toon alle {count} namen',
-  'Show fewer names': 'Toon minder namen',
-  'The number of games in the score tracker with that name. Two people with the same name count as one. The names are kept apart from the games and the countries.': 'Het aantal spellen in de scoretracker met die naam. Twee mensen met dezelfde naam tellen als één. De namen worden los van de spellen en de landen bewaard.',
   'Length of a game': 'Duur van een spel',
   'Kind': 'Soort',
   'Players (avg)': 'Spelers (gem.)',
@@ -433,7 +427,6 @@ const nl = {
   'Updated {time}.': 'Bijgewerkt op {time}.',
   'Made-up figures, to see what the page looks like.': 'Verzonnen cijfers, om te zien hoe de pagina eruitziet.',
   'Statistics page with made-up figures': 'Statistiekenpagina met verzonnen cijfers',
-  'The app counts the games played: the kind of game, its length, the country and the names of the players. Only the maker of the app sees this.': 'De app telt de gespeelde spellen: het soort spel, de duur, het land en de namen van de spelers. Alleen de maker van de app ziet dit.',
 };
 
 export default nl;

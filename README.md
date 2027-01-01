@@ -64,11 +64,11 @@ PostHog is enabled only when `REACT_APP_POSTHOG_KEY` is set at build time. In CI
 
 ### Statistics
 
-`/stats/` shows how many games are played, from which countries, and which names the players in the score tracker have; also games per day, how long they last and how players do against the bots. It works like the one of Mordaunted. The page is public but linked from nowhere; the figures need the statistics token.
+`/stats/` shows how many games are played and from which countries; also games per day, how long they last and how players do against the bots. It works like the one of Mordaunted. The page is public but linked from nowhere; the figures need the statistics token.
 
 - **Server**: `server/`, a Cloudflare Worker with one Durable Object (SQLite). `GET /stats` answers only with `Authorization: Bearer <STATS_TOKEN>`. Anyone can send a report (`POST /stats/game`), so the server checks every field and takes at most 60 an hour from one address, of which it keeps only a hash, in memory.
-- **What is sent** (`src/app/gameReport.ts`): when a game begins and when it is over, its kind, level, length, number of players, rounds and playing time, and the names in the score tracker. No scores. Nothing is sent in test mode, or without a connection: such a game counts when its end is reported, or not at all. Regicide and Flip 7 are not counted.
-- **What is kept**: a row per game with the country Cloudflare gives (never the address), and apart from it a count per name, so nothing tells which game or country a name belongs to. Menu → About tells players that games are counted.
+- **What is sent** (`src/app/gameReport.ts`): when a game begins and when it is over, its kind, level, length, number of players, rounds and playing time. No names and no scores. Nothing is sent in test mode, or without a connection: such a game counts when its end is reported, or not at all. Regicide and Flip 7 are not counted.
+- **What is kept**: a row per game with the country Cloudflare gives (never the address). Nothing that tells who played.
 - **Try it**: test mode → Games under way → Statistics shows the page with made-up figures. With a real server: put `STATS_TOKEN=<32 characters or more>` in `server/.dev.vars`, run `yarn --cwd server dev`, and `REACT_APP_STATS_SERVER=http://localhost:8787 yarn start`.
 
 To set it up, in the GitHub repository under Settings → Secrets and variables → Actions:

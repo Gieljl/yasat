@@ -1,7 +1,7 @@
 /** The statistics page with made-up figures, to look at in test mode. */
 import { Dialog } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { summarize, type GameRecord, type NameCount } from "../../server/src/stats";
+import { summarize, type GameRecord } from "../../server/src/stats";
 import { t } from "../app/language";
 import { Report } from "./Report";
 import "./stats.css";
@@ -9,8 +9,6 @@ import "./stats.css";
 const DAY = 24 * 60 * 60 * 1000;
 /** Each as often as players come from there. */
 const FROM = "NL NL NL NL NL NL NL NL NL NL NL NL BE BE BE DE DE GB US ES FR PT ID".split(" ");
-const NAMES =
-  "Anna Bram Christina Daan Emma Fleur Gijs Hanna Iris Jan Kees Lotte Mo Noor Otto Pien Ruben Sanne Tess Wilhelmina".split(" ");
 
 export function exampleStats(now: number) {
   let seed = 7;
@@ -44,12 +42,7 @@ export function exampleStats(now: number) {
       });
     }
   }
-  const names: NameCount[] = NAMES.map((name, i) => ({
-    name,
-    games: 1 + Math.round(60 / (i + 1)) + pick(6),
-    last: now - pick(20) * DAY,
-  }));
-  return summarize(games, names, now);
+  return summarize(games, now);
 }
 
 export default function ExampleStats({ onClose }: { onClose: () => void }) {

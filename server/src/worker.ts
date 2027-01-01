@@ -1,6 +1,6 @@
 // The statistics server of Yasat: a Cloudflare Worker with one Durable Object.
 //
-//   POST /stats/game   { id, mode, ageMs, ended, names, … } → 204: the app reports a game (begun, or over)
+//   POST /stats/game   { id, mode, ageMs, ended, … } → 204: the app reports a game (begun, or over)
 //   GET  /stats        → the summary; needs "Authorization: Bearer <STATS_TOKEN>"
 //                      (404 while no STATS_TOKEN of at least 32 characters is set)
 
@@ -8,15 +8,11 @@ import { DurableObject } from "cloudflare:workers";
 import {
   GameRecord,
   InputError,
-  KNOWN_SQL,
   MIN_TOKEN,
-  NAME_SQL,
-  NameCount,
   REPORTS_PER_HOUR,
   SCHEMA_SQL,
   StatsSummary,
   UPSERT_SQL,
-  nameKey,
   readReport,
   statsAuthorized,
   summarize,
@@ -58,8 +54,8 @@ async function reportGame(req: Request, env: Env): Promise<Response> {
     throw new InputError("Expected a JSON body.");
   }
   const country = (req.cf as { country?: unknown } | undefined)?.country;
-  const { game, names } = readReport(input, Date.now(), country);
-  const ok = await statsOf(env).report(game, names, await senderKey(req));
+  const game = readReport(input, Date.now(), country);
+  const ok = await statsOf(env).report(game, await senderKey(req));
   return ok ? new Response(null, { status: 204 }) : json({ error: "Too many reports: please try again later." }, 429);
 }
 
@@ -112,27 +108,18 @@ export class Stats extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    for (const statement of SCHEMA_SQL) ctx.storage.sql.exec(statement);
+    ctx.storage.sql.exec(SCHEMA_SQL);
   }
 
   /** False when the sender has sent too many this hour. */
-  report(game: GameRecord, names: string[], sender: string): boolean {
+  report(game: GameRecord, sender: string): boolean {
     if (!this.allowed(sender)) return false;
-    const { sql } = this.ctx.storage;
-    this.ctx.storage.transactionSync(() => {
-      // A game is reported twice, its names count once.
-      const known = sql.exec<{ n: number }>(KNOWN_SQL, game.id).one().n > 0;
-      sql.exec(UPSERT_SQL, ...valuesOf(game));
-      if (!known) for (const name of names) sql.exec(NAME_SQL, nameKey(name), name, Date.now());
-    });
+    this.ctx.storage.sql.exec(UPSERT_SQL, ...valuesOf(game));
     return true;
   }
 
   summary(): StatsSummary {
-    const { sql } = this.ctx.storage;
-    const games = sql.exec<GameRecord>("SELECT * FROM games").toArray();
-    const names = sql.exec<NameCount & Record<string, SqlStorageValue>>("SELECT name, games, last FROM names").toArray();
-    return summarize(games, names, Date.now());
+    return summarize(this.ctx.storage.sql.exec<GameRecord>("SELECT * FROM games").toArray(), Date.now());
   }
 
   private allowed(sender: string): boolean {

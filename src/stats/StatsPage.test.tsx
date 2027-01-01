@@ -25,14 +25,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("the token opens the figures, with names and countries", async () => {
+test("the token opens the figures, with countries", async () => {
   const fetch = await open(() => Response.json(exampleStats(NOW)));
   expect(fetch).not.toHaveBeenCalled();
   await userEvent.type(screen.getByLabelText("Statistics token"), "secret");
   await userEvent.click(screen.getByRole("button", { name: "Show the statistics" }));
 
   expect(await screen.findByText("Games begun")).toBeInTheDocument();
-  expect(screen.getByText("Anna")).toBeInTheDocument();
   expect(screen.getByLabelText(/^Netherlands: Score Tracker \d+/)).toBeInTheDocument();
   const [url, init] = fetch.mock.calls[0];
   expect(url).toBe("https://stats.example/stats");

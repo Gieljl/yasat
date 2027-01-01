@@ -3,10 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import {
   GameRecord,
   InputError,
-  NAME_SQL,
   SCHEMA_SQL,
   UPSERT_SQL,
-  nameKey,
   readReport,
   statsAuthorized,
   summarize,
@@ -16,47 +14,37 @@ import {
 const NOW = Date.parse("2027-01-15T12:00:00Z");
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-const begin = { id: "abcdefgh12", mode: "tracker", length: "bo10", players: 3, ageMs: 0, ended: false, names: ["Anna", "Bram"] };
+const begin = { id: "abcdefgh12", mode: "tracker", length: "bo10", players: 3, ageMs: 0, ended: false };
 const end = { ...begin, ageMs: 40 * MINUTE, ended: true, rounds: 10, playMs: 30 * MINUTE };
 
 test("a report becomes a game, with the time and country of the server", () => {
-  const { game, names } = readReport({ ...end, country: "US" }, NOW, "NL");
+  const game = readReport({ ...end, country: "US" }, NOW, "NL");
   expect(game).toMatchObject({ startedAt: NOW - 40 * MINUTE, endedAt: NOW, rounds: 10, country: "NL", level: null, won: null });
-  expect(names).toEqual(["Anna", "Bram"]);
 });
 
 test("input that is no report is refused, and odd values are left out", () => {
   expect(() => readReport(null, NOW)).toThrow(InputError);
   expect(() => readReport({ ...begin, id: "x" }, NOW)).toThrow(InputError);
   expect(() => readReport({ ...begin, mode: "chess" }, NOW)).toThrow(InputError);
-  const { game } = readReport({ ...end, players: 900, rounds: -1, length: "<b>", playMs: 50 * DAY }, NOW, "XX");
+  const game = readReport({ ...end, players: 900, rounds: -1, length: "<b>", playMs: 50 * DAY }, NOW, "XX");
   expect(game).toMatchObject({ players: null, rounds: null, length: null, playMs: null, country: null });
-});
-
-test("names are cleaned, and none are taken from a game against the bots", () => {
-  const names = [" Jan  de\nVries ", "anna", "Anna", "", 5, "x".repeat(99)];
-  expect(readReport({ ...begin, names }, NOW).names).toEqual(["Jan de Vries", "Anna", "x".repeat(30)]);
-  expect(readReport({ ...begin, mode: "ai" }, NOW).names).toEqual([]);
 });
 
 test("the end of a game fills in its row, and keeps what was known", () => {
   const db = new DatabaseSync(":memory:");
-  SCHEMA_SQL.forEach((sql) => db.exec(sql));
+  db.exec(SCHEMA_SQL);
   const store = (input: object, now: number, country: string | null) =>
-    db.prepare(UPSERT_SQL).run(...valuesOf(readReport(input, now, country).game));
+    db.prepare(UPSERT_SQL).run(...valuesOf(readReport(input, now, country)));
   store(begin, NOW, "NL");
   store(end, NOW + 41 * MINUTE, null);
   const rows = db.prepare("SELECT * FROM games").all();
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ startedAt: NOW, endedAt: NOW + 41 * MINUTE, rounds: 10, country: "NL" });
-
-  for (const name of ["anna", "Anna"]) db.prepare(NAME_SQL).run(nameKey(name), name, NOW);
-  expect(db.prepare("SELECT name, games FROM names").all()).toEqual([{ name: "Anna", games: 2 }]);
 });
 
-test("the summary counts games, countries, days and names", () => {
+test("the summary counts games, countries and days", () => {
   const game = (id: string, r: Partial<GameRecord>): GameRecord => ({
-    ...readReport({ ...begin, id: `game-000${id}` }, NOW, "NL").game,
+    ...readReport({ ...begin, id: `game-000${id}` }, NOW, "NL"),
     ...r,
   });
   const s = summarize(
@@ -65,10 +53,6 @@ test("the summary counts games, countries, days and names", () => {
       game("2", { startedAt: NOW - DAY, country: "BE" }),
       game("3", { mode: "ai", level: "easy", won: 1, endedAt: NOW, rounds: 4, playMs: MINUTE }),
       game("4", { startedAt: NOW - 50 * DAY, country: null }),
-    ],
-    [
-      { name: "Bram", games: 1, last: NOW },
-      { name: "Anna", games: 3, last: NOW },
     ],
     NOW,
   );
@@ -84,7 +68,6 @@ test("the summary counts games, countries, days and names", () => {
   expect(s.daily[28]).toMatchObject({ tracker: 1, countries: { BE: 1 } });
   expect(s.levels).toEqual([{ level: "easy", games: 1, finished: 1, playerWins: 1 }]);
   expect(s.modes[0]).toMatchObject({ mode: "tracker", games: 3, finished: 1, avgRounds: 10 });
-  expect(s.names.map((x) => x.name)).toEqual(["Anna", "Bram"]);
 });
 
 test("only the whole token opens the statistics", async () => {

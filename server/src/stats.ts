@@ -1,10 +1,9 @@
-// Statistics: one row per game, a count per player name, and the summary the
-// /stats/ page shows. Pure functions over plain JSON, so they can be tested
-// with vitest; the Stats Durable Object in worker.ts keeps the rows.
+// Statistics: one row per game, and the summary the /stats/ page shows. Pure
+// functions over plain JSON, so they can be tested with vitest; the Stats
+// Durable Object in worker.ts keeps the rows.
 //
-// The names are counted apart from the games: nothing tells which game, which
-// country or which other names a name belongs to. Games are reported by the app
-// with POST /stats/game, which anyone can call, so its input is checked and capped.
+// A row holds no player data: no names or addresses. Games are reported by the
+// app with POST /stats/game, which anyone can call, so its input is checked and capped.
 
 export type Mode = "tracker" | "ai";
 export const MODES: readonly Mode[] = ["tracker", "ai"];
@@ -53,7 +52,6 @@ const DAY = 24 * 60 * 60 * 1000;
 /** A game may have begun this long ago: it can be left and picked up again. */
 const MAX_AGE = 365 * DAY;
 export const MAX_PLAYERS = 20;
-export const MAX_NAME = 30;
 
 /** Two capital letters, or "T1" for Tor. "XX" (not known) and anything else is no country. */
 export function cleanCountry(v: unknown): string | null {
@@ -64,54 +62,34 @@ const whole = (v: unknown, min: number, max: number): number | null =>
   typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : null;
 const oneOf = (v: unknown, list: readonly string[]) => (typeof v === "string" && list.includes(v) ? v : null);
 
-/** Each name once, without needless spaces and control characters, cut to a sane length. */
-function cleanNames(v: unknown): string[] {
-  if (!Array.isArray(v)) return [];
-  const names = new Map<string, string>();
-  for (const raw of v.slice(0, MAX_PLAYERS)) {
-    if (typeof raw !== "string") continue;
-    const clean = raw.replace(/[\p{C}\s]+/gu, " ").trim();
-    const name = [...clean].slice(0, MAX_NAME).join("").trim();
-    if (name) names.set(nameKey(name), name);
-  }
-  return [...names.values()];
-}
-
-/** "Anna" and "anna" are one name. */
-export const nameKey = (name: string) => name.normalize("NFC").toLowerCase();
-
 /**
  * The row for a game the app reports: when it begins, and once more when it is
  * over. Times come from the server's clock: the app says how long ago the game
  * began, so a phone with a wrong clock cannot put it on another day. The
  * country is the server's, never the app's.
  */
-export function readReport(input: unknown, now: number, country: unknown = null): { game: GameRecord; names: string[] } {
+export function readReport(input: unknown, now: number, country: unknown = null): GameRecord {
   const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   if (typeof o.id !== "string" || !/^[A-Za-z0-9_-]{8,40}$/.test(o.id)) throw new InputError("Not a valid game id.");
   if (o.mode !== "tracker" && o.mode !== "ai") throw new InputError("Not a valid mode.");
   const age = whole(o.ageMs, 0, MAX_AGE) ?? 0;
   const ended = o.ended === true;
   return {
-    game: {
-      id: o.id,
-      mode: o.mode,
-      level: o.mode === "ai" ? oneOf(o.level, LEVELS) : null,
-      length: oneOf(o.length, LENGTHS),
-      players: whole(o.players, 2, MAX_PLAYERS),
-      startedAt: now - age,
-      endedAt: ended ? now : null,
-      rounds: ended ? whole(o.rounds, 1, 1000) : null,
-      playMs: ended ? whole(o.playMs, 0, Math.min(age, 7 * DAY)) : null,
-      won: ended && o.mode === "ai" && typeof o.won === "boolean" ? Number(o.won) : null,
-      country: cleanCountry(country),
-    },
-    names: o.mode === "tracker" ? cleanNames(o.names) : [],
+    id: o.id,
+    mode: o.mode,
+    level: o.mode === "ai" ? oneOf(o.level, LEVELS) : null,
+    length: oneOf(o.length, LENGTHS),
+    players: whole(o.players, 2, MAX_PLAYERS),
+    startedAt: now - age,
+    endedAt: ended ? now : null,
+    rounds: ended ? whole(o.rounds, 1, 1000) : null,
+    playMs: ended ? whole(o.playMs, 0, Math.min(age, 7 * DAY)) : null,
+    won: ended && o.mode === "ai" && typeof o.won === "boolean" ? Number(o.won) : null,
+    country: cleanCountry(country),
   };
 }
 
-export const SCHEMA_SQL = [
-  `CREATE TABLE IF NOT EXISTS games (
+export const SCHEMA_SQL = `CREATE TABLE IF NOT EXISTS games (
   id TEXT PRIMARY KEY,
   mode TEXT NOT NULL,
   level TEXT,
@@ -123,9 +101,7 @@ export const SCHEMA_SQL = [
   playMs INTEGER,
   won INTEGER,
   country TEXT
-)`,
-  `CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, name TEXT NOT NULL, games INTEGER NOT NULL, last INTEGER NOT NULL)`,
-];
+)`;
 
 /** A new game, or the end of one that is known: what the end does not say stays as it was. */
 export const UPSERT_SQL =
@@ -134,23 +110,9 @@ export const UPSERT_SQL =
     .map((c) => `${c} = COALESCE(excluded.${c}, ${c})`)
     .join(", ")}`;
 
-export const KNOWN_SQL = "SELECT COUNT(*) AS n FROM games WHERE id = ?";
-
-/** One game more for a name. The spelling is that of the last time. */
-export const NAME_SQL =
-  "INSERT INTO names (key, name, games, last) VALUES (?, ?, 1, ?) " +
-  "ON CONFLICT(key) DO UPDATE SET name = excluded.name, games = games + 1, last = excluded.last";
-
 export const valuesOf = (r: GameRecord) => COLUMNS.map((c) => r[c]);
 
 // ------------------------------------------------------------------ summary
-
-export interface NameCount {
-  name: string;
-  games: number;
-  /** When the last of those games was reported. */
-  last: number;
-}
 
 export interface StatsDay {
   /** YYYY-MM-DD. */
@@ -185,8 +147,6 @@ export interface StatsSummary {
   /** Where games were played, most first. */
   countries: Array<{ country: string; tracker: number; ai: number }>;
   unknownCountry: number;
-  /** The names of players in the score tracker, most used first. */
-  names: NameCount[];
 }
 
 export const DAYS = 30;
@@ -202,7 +162,7 @@ const nums = (xs: Array<number | null>) => xs.filter((x): x is number => x !== n
 const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** What the /stats/ page shows, from all rows. */
-export function summarize(games: GameRecord[], names: NameCount[], now: number): StatsSummary {
+export function summarize(games: GameRecord[], now: number): StatsSummary {
   const ofMode = (mode: Mode) => games.filter((r) => r.mode === mode);
   const done = (rows: GameRecord[]) => rows.filter((r) => r.endedAt !== null);
   const within = (days: number) => games.filter((r) => r.startedAt > now - days * DAY).length;
@@ -265,7 +225,6 @@ export function summarize(games: GameRecord[], names: NameCount[], now: number):
     daily,
     countries: [...byCountry.values()].sort((a, b) => b.tracker + b.ai - (a.tracker + a.ai) || a.country.localeCompare(b.country)),
     unknownCountry,
-    names: [...names].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name)),
   };
 }
 
