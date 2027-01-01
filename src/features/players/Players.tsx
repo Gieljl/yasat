@@ -1,8 +1,8 @@
-import { AvatarGroup, Stack, Badge, IconButton } from "@mui/material";
+import { Stack, Badge, IconButton } from "@mui/material";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { removePlayer, selectPlayers } from "./playersSlice";
-import { Avatar } from "@mui/material";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { t } from "../../app/language";
 
 interface PlayerListProps {
@@ -13,12 +13,6 @@ interface PlayerListProps {
 export function PlayerList({ editable = false }: PlayerListProps = {}) {
   const players = useAppSelector(selectPlayers);
   const dispatch = useAppDispatch();
-
-  function stringAvatar(name: string) {
-    return {
-      children: `${name.slice(0, 2)}`,
-    };
-  }
 
   if (editable) {
     return (
@@ -44,16 +38,7 @@ export function PlayerList({ editable = false }: PlayerListProps = {}) {
               </IconButton>
             }
           >
-            <Avatar
-              {...stringAvatar(player.name)}
-              variant="circular"
-              sx={{
-                bgcolor: player.color,
-                width: 55,
-                height: 55,
-                fontSize: "26px",
-              }}
-            />
+            <PlayerAvatar name={player.name} color={player.color} size={60} />
           </Badge>
         ))}
       </Stack>
@@ -61,22 +46,10 @@ export function PlayerList({ editable = false }: PlayerListProps = {}) {
   }
 
   return (
-    <Stack direction="row">
-      <AvatarGroup max={6}>
-        {players.map((player) => (
-          <Avatar
-            {...stringAvatar(player.name)}
-            key={player.id}
-            variant="circular"
-            sx={{
-              bgcolor: player.color,
-              width: 55,
-              height: 55,
-              fontSize: "26px",
-            }}
-          />
-        ))}
-      </AvatarGroup>
+    <Stack direction="row" flexWrap="wrap" gap={1}>
+      {players.map((player) => (
+        <PlayerAvatar key={player.id} name={player.name} color={player.color} size={56} />
+      ))}
     </Stack>
   );
 }
