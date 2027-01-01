@@ -5,5 +5,9 @@
  */
 export const isTestMode = /^\/test(\/|$)/.test(window.location.pathname);
 
+/** Plain links within the site, so an installed app stays full screen. */
+export const TEST_URL = '/test/';
+export const APP_URL = '/';
+
 /** The redux-persist key; the state is stored under "persist:<key>". */
 export const PERSIST_KEY = isTestMode ? 'test' : 'root';

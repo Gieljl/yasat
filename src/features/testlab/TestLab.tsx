@@ -24,6 +24,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ScienceIcon from "@mui/icons-material/Science";
 import { closeSnackbar } from "notistack";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { APP_URL } from "../../app/testMode";
 import { scoreRoundPoints } from "../game/roundScoring";
 import { EVENT_TO_STAT_NAME } from "../play/eventLabels";
 import { selectStatsWeight } from "../stats/statsSlice";
@@ -159,9 +160,12 @@ export function TestLab() {
             >
               <CloseIcon />
             </IconButton>
-            <Typography sx={{ ml: 2 }} variant="h6" component="h1">
+            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="h1">
               Proefversie
             </Typography>
+            <Button color="inherit" href={APP_URL}>
+              Gewone app
+            </Button>
           </Toolbar>
         </AppBar>
 

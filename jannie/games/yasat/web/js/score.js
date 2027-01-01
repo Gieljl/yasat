@@ -83,7 +83,7 @@ function showSheet() {
     ...last.results.flatMap((r, i) => r.events.length ? [h('span', { class: 'ys-last-who', text: sheet.players[i] }),
       h('span', { class: 'ys-evs' }, r.events.map(e => h('span', { class: 'ys-ev' + (R.eventGood(e) ? ' good' : R.eventWeight(e) < 0 ? ' bad' : ''), text: R.eventLabel(e) })))] : [])) : null;
   m.body.replaceChildren(...[
-    sheet.note ? h('p', { class: 'sheet-note', text: sheet.note }) : null, // a scenario of the app's test version
+    sheet.note ? h('p', { class: 'sheet-note' }, sheet.note, ' ', h('a', { href: '/test/', text: 'Terug naar de proefversie' })) : null, // a scenario of the app's test version
     h('p', { class: 'sheet-note', text: `${R.lengthText(sheet)}. Rechts de gewogen score, daarnaast het totaal.` }),
     done ? h('p', { class: 'ys-done', text: `Het spel is uit: ${sheet.players[order[0]]} wint met ${w[order[0]]} punten.` }) : null,
     stand, lastLine, history(),
