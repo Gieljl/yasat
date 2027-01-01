@@ -85,7 +85,7 @@ src/
 | `scores` | Per-player scores, wrapped in `redux-undo` for undo/redo | yes |
 | `players` | Player list with names and colors | yes |
 | `stats` | Weighted stat definitions | yes |
-| `play` | Live Play vs. AI game | no |
+| `play` | Live Play vs. AI game | yes |
 
 Bump `PERSIST_VERSION` in `store.ts` and add a migration whenever the persisted shape changes.
 
@@ -105,10 +105,10 @@ App.tsx
 
 ### Bundled Games (Game Switcher)
 
-The game switcher (home page or menu → Switch game) also opens three self-contained local games. Each lives under `src/features/<game>/` with its own context, full-screen UI and pure engine.
+The game switcher (home page or menu → Switch game) also opens two self-contained local games. Each lives under `src/features/<game>/` with its own context, full-screen UI and pure engine.
 
 | Game | Description |
 |---|---|
 | Regicide | Co-op royal slayer (solo mode) |
 | Flip 7 | Press-your-luck, first to 200 |
-| Mordaunted | Moved to its own repository, [gieljl/mordaunted](https://github.com/Gieljl/mordaunted), played at `/mordaunted/`; the game switcher and the old `/yasatwar` address link there |
+| Mordaunted | Moved to its own repository, [gieljl/mordaunted](https://github.com/Gieljl/mordaunted), played at `/mordaunted/`; the old `/yasatwar` address links there |

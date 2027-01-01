@@ -8,7 +8,6 @@ export type player = {
 }
 
 const initialState = [] as player[] 
-let nextPlayerId = 1
 
 
 export const playerSlice = createSlice({
@@ -17,20 +16,19 @@ export const playerSlice = createSlice({
   // The `reducers` field lets us define reducers and generate associated actions
   reducers: {
     addPlayer: {
-      reducer: (state, action: PayloadAction<player>) => {
-        state.push(action.payload);
+      // The id follows from the players in the (persisted) state: a counter
+      // outside it would restart after a reload and hand out ids twice.
+      reducer: (state, action: PayloadAction<Omit<player, 'id'>>) => {
+        const id = Math.max(0, ...state.map((p) => p.id)) + 1;
+        state.push({ id, ...action.payload });
       },
       prepare: (name: string, color: string) => ({
-        payload: {
-          id: nextPlayerId ++,
-          name,
-          color,
-        } as player,
+        payload: { name, color },
       })
     },
     removePlayer(state, action: PayloadAction<number>) {
       const index = state.findIndex((player) => player.id === action.payload);
-      state.splice(index, 1);
+      if (index !== -1) state.splice(index, 1);
     },
     resetPlayers() {
       return initialState;

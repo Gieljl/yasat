@@ -39,8 +39,9 @@ type Result struct {
 // hands' points (aces as chosen), before the totals before the round.
 //
 // The caller wins when nobody has fewer points: they add nothing (yasat).
-// Otherwise they add 35 (owned; multi-owned for more than one) and whoever
-// had fewer adds nothing (own). Everyone else adds their hand. A total
+// Otherwise they add 35 (owned; multi-owned for more than one), which still
+// counts as a yasat for the weighted score and the streak, and whoever had
+// fewer adds nothing (own). Everyone else adds their hand. A total
 // over 100 goes back to 0 (death; the winning caller gets a kill, or a
 // double, multi, mega or monster kill). A total that lands on exactly 50
 // or 100 goes back to 0 (nullify; the caller is credited enable), from 69
@@ -65,7 +66,7 @@ func Score(hands []int, caller int, before []int) (results []Result, callerWon b
 			r.Events = append(r.Events, EvYasat)
 		case i == caller:
 			r.Added = Penalty
-			r.Events = append(r.Events, EvOwned)
+			r.Events = append(r.Events, EvYasat, EvOwned)
 			if owners > 1 {
 				r.Events = append(r.Events, EvMultiOwned)
 			}

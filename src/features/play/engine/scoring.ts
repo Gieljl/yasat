@@ -98,9 +98,10 @@ export function scoreRound(input: ScoringInput): RoundOutcome {
         pointsAdded = 0;
         events.push('yasat');
       } else {
-        // Owned: 35 penalty instead of their hand points.
+        // Owned: 35 penalty instead of their hand points. The call still
+        // counts as a Yasat (point and streak), as in the score tracker.
         pointsAdded = 35;
-        events.push('owned');
+        events.push('yasat', 'owned');
         if (owners.length > 1) events.push('multi-owned');
       }
     } else if (owners.includes(p.id)) {

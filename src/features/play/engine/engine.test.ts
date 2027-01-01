@@ -313,7 +313,7 @@ describe('scoring.scoreRound', () => {
     expect(out.callerWon).toBe(false);
     const p1 = out.perPlayer.find((r) => r.playerId === 'p1')!;
     expect(p1.pointsAdded).toBe(35);
-    expect(p1.events).toContain('owned');
+    expect(p1.events).toEqual(['yasat', 'owned']);
     const p2 = out.perPlayer.find((r) => r.playerId === 'p2')!;
     expect(p2.pointsAdded).toBe(0);
     expect(p2.events).toContain('own');

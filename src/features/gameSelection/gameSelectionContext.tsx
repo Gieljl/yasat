@@ -1,13 +1,16 @@
 import * as React from "react";
 
-export type ActiveGame = "yasat" | "regicide" | "flip7" | "mordaunted";
+export type ActiveGame = "yasat" | "regicide" | "flip7";
 
 /**
  * Mordaunted has its own repository (gieljl/mordaunted) and site, served at
- * /mordaunted/ on the same domain. The switcher and the old /yasatwar
- * address send players there.
+ * /mordaunted/ on the same domain. Only the old /yasatwar address sends
+ * players there.
  */
 export const MORDAUNTED_URL = "/mordaunted/";
+
+/** The new Yasat site (jannie/), served at /new/ on the same domain. */
+export const NEW_YASAT_URL = "/new/";
 
 export interface GameDefinition {
   id: ActiveGame;
@@ -41,13 +44,6 @@ export const GAMES: Record<ActiveGame, GameDefinition> = {
     darkColor: "#5fc4c1",
     lightColor: "#1B3A8A",
     tagline: "Press your luck — first to 200.",
-  },
-  mordaunted: {
-    id: "mordaunted",
-    label: "Mordaunted",
-    darkColor: "#e9c46a",
-    lightColor: "#8a6a12",
-    tagline: "Elves and Men against the Shadow: a deck-building battle.",
   },
 };
 

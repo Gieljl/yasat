@@ -1,7 +1,7 @@
 /**
  * Redux slice for the Play feature.
  *
- * Ephemeral (not persisted, not undoable). All state for a play game lives
+ * Persisted (a reload resumes the game), not undoable. All state for a play game lives
  * here — cumulative totals, round history, log — nothing leaks into the
  * existing scoreSlice/statsSlice.
  */

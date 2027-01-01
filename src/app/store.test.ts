@@ -1,0 +1,38 @@
+import { migrations } from './store';
+
+describe('migration to v7', () => {
+  const players = [
+    { id: 1, name: 'Anna', color: '#f00' },
+    { id: 2, name: 'Bob', color: '#0f0' },
+  ];
+  const scores = { past: [], present: { playerscores: [] }, future: [] };
+
+  it('keeps a running score-tracker game', () => {
+    const state = {
+      players,
+      scores,
+      game: { status: 'started', type: 'unranked', view: 'new', length: 'classic' },
+    };
+    expect(migrations[7](state)).toEqual(state);
+  });
+
+  it('gives players that share an id their own and drops the scores', () => {
+    const out = migrations[7]({
+      players: [...players, { id: 1, name: 'Carl', color: '#00f' }],
+      scores,
+      game: { status: 'started', type: 'unranked', view: 'new' },
+    });
+    expect(out.players.map((p: { id: number }) => p.id)).toEqual([1, 2, 3]);
+    expect(out.scores).toBeUndefined();
+    expect(out.game.status).toBe('home');
+  });
+
+  it('sends a play game without saved cards home', () => {
+    const out = migrations[7]({
+      players: [],
+      scores,
+      game: { status: 'started', type: 'play', view: 'play' },
+    });
+    expect(out.game.status).toBe('home');
+  });
+});

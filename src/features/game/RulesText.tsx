@@ -126,7 +126,7 @@ const RulesPopUp: React.FC = () => {
       <br />
       <strong>Yasat</strong> (+1)
       <br />
-      Awarded when you successfully declare Yasat and win the round. Winning
+      Awarded when you declare Yasat, even if you get owned. Declaring Yasat in
       consecutive rounds builds your <i>streak</i>.
       <br />
       <br />
