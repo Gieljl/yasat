@@ -1,0 +1,111 @@
+.desktop {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: #1f2a2c;
+  color: #e9f1f0;
+  font-size: 14px;
+}
+.desktop-choice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+}
+.desktop-choice button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #5d7074;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.desktop-choice button[aria-pressed="true"] {
+  background: #7df3e1;
+  border-color: #7df3e1;
+  color: #10201e;
+}
+.desktop-choice button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.desktop-phones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.desktop figure {
+  margin: 0;
+}
+.desktop figure[hidden] {
+  display: none;
+}
+.desktop figcaption {
+  height: 36px;
+  line-height: 36px;
+  text-align: center;
+  white-space: nowrap;
+}
+.desktop-phone {
+  width: max-content;
+  border-radius: 58px;
+  background: #050505;
+  box-shadow: 0 0 0 2px #7c8a8d;
+  transform-origin: 0 0;
+}
+.desktop-screen {
+  overflow: hidden;
+  border-radius: 46px;
+  background: #121212;
+  color: #fff;
+}
+.desktop-screen iframe {
+  display: block;
+  border: 0;
+}
+.desktop-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 32px;
+  position: relative;
+  font-weight: 600;
+}
+.desktop-status i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+}
+.desktop-status .notch {
+  top: 0;
+  width: 162px;
+  height: 32px;
+  border-radius: 0 0 20px 20px;
+}
+.desktop-status .island {
+  top: 14px;
+  width: 124px;
+  height: 36px;
+  border-radius: 18px;
+}
+.desktop-home {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #424242;
+}
+.desktop-home::after {
+  content: "";
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: #fff;
+}
+/* In a phone: scroll bars take no room, as on an iPhone. */
+.in-phone * {
+  scrollbar-width: none;
+}
