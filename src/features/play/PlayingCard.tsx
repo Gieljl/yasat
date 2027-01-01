@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { Card } from './engine/cards';
 import { t } from '../../app/language';
 import { useTheme } from '@mui/material/styles';
-import { CARD_RED, INK, SERIF } from '../../app/design';
+import { CARD_BACK, CARD_RED, GOLD, INK, SERIF } from '../../app/design';
 import { SuitIcon } from './SuitIcon';
 
 export interface PlayingCardProps {
@@ -56,8 +56,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       : t('empty');
 
   if (isNew) {
-    const ringColor =
-      (theme.palette.mode === 'dark' && theme.scheme?.ring) || theme.palette.primary.main;
+    const ringColor = theme.palette.mode === 'dark' ? GOLD : theme.palette.primary.main;
     const ring = selected ? 4 : pickable || (faceDown && clickable) ? 3 : 0;
     return (
       <Box
@@ -84,7 +83,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           ...(faceDown && {
             p: size === 'sm' ? '2px' : '4px',
             backgroundClip: 'content-box',
-            backgroundColor: theme.scheme?.back,
+            backgroundColor: CARD_BACK,
             backgroundImage: `repeating-linear-gradient(45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, ${theme.palette.primary.light} 5px 6px)`,
             outline: '3px solid #fff',
             outlineOffset: '-4px',

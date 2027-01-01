@@ -1,42 +1,40 @@
 import { useSyncExternalStore } from "react";
 import { darken, getContrastRatio, lighten } from "@mui/material/styles";
-import { INK, type SchemeName } from "../../app/design";
+import { INK } from "../../app/design";
 import { isTestMode } from "../../app/testMode";
 import { textOn } from "./playerColors";
 
-/** How a player's card in the ranking shows the score and the player's color. */
-export type CardDesign =
-  | "box" // a block with the score in it
-  | "slant" // the same, cut off at an angle
-  | "chip" // the score on a poker chip
-  | "mini" // the score on a small, tilted card
-  | "letter" // the first letter of the name under the score, like the suit on a card
-  | "letterCard" // that letter on a small card, as in the logo
-  | "stripe" // along the left side
-  | "marker" // a highlighter under the name
-  | "edge"; // around the card
+/** Where the chip with the score lies. */
+export type CardLayout =
+  | "left"
+  | "right"
+  | "out" // half over the left edge of the card
+  | "grid"; // on upright cards, two beside each other
+
+/** An edge in the color of the player. */
+export type CardBorder = "none" | "band" | "line" | "double";
 
 /** The card itself: white, or in the color of the player. */
 export type CardFill = "white" | "soft" | "fade" | "full" | "dark";
 
-/** How the new design looks. Test mode can change it, to try things out. */
+/** How the cards look. Test mode can change it, to try things out. */
 export interface CardLook {
-  scheme: SchemeName;
-  design: CardDesign;
+  layout: CardLayout;
   fill: CardFill;
+  border: CardBorder;
+  /** Apart from each other, instead of each one over the card before it. */
+  loose: boolean;
   /** The name in the color of the player, instead of black or white. */
   coloredName: boolean;
-  /** The button for the next round. */
-  addButton: "chip" | "card" | "text";
 }
 
 /** What the app uses. */
 export const DEFAULT_LOOK: CardLook = {
-  scheme: "black",
-  design: "chip",
-  fill: "soft",
+  layout: "left",
+  fill: "white",
+  border: "band",
+  loose: false,
   coloredName: false,
-  addButton: "chip",
 };
 
 /** Changed until large, bold text in it reads well on the background. */
@@ -60,20 +58,19 @@ export function cardColors({ fill, coloredName }: CardLook, color: string) {
   const ink = full ? text : readable(color, base);
   return {
     background: fill === "fade" ? `linear-gradient(100deg, ${lighten(color, 0.3)}, ${soft} 45%, #fff)` : base,
+    base,
     text,
-    ink,
     name: coloredName ? ink : text,
-    // The block, the chip and so on turn white on a card of their own color.
+    // The chip and the edge turn white on a card of their own color.
     paint: full ? "#fff" : color,
     onPaint: full ? INK : textOn(color),
-    letterInk: readable(color, "#fff"),
     notch: full ? color : "#fff",
     /** Green and red points are not readable on these. */
     plain: full || fill === "dark",
   };
 }
 
-const KEY = "yasat-look";
+const KEY = "yasat-card";
 const listeners = new Set<() => void>();
 
 function saved(): CardLook {
