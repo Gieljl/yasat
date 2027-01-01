@@ -234,6 +234,10 @@ const nl = {
   empty: 'leeg',
 
   // Test version
+  'Games under way': 'Lopende spellen',
+  'One round': 'Eén ronde',
+  'Tap a situation to open the app there. Your real games are left alone.':
+    'Tik op een situatie en de app opent daar. Je echte spellen blijven ongemoeid.',
   Test: 'Proef',
   'Hide the explanation': 'Uitleg verbergen',
   'Test version': 'Proefversie',

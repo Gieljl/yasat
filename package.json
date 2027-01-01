@@ -10,6 +10,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:artifact": "node scripts/build-artifact.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "typecheck": "tsc --noEmit",

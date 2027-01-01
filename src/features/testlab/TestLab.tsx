@@ -7,15 +7,21 @@ import {
   Chip,
   Dialog,
   IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
+  ListSubheader,
   MenuItem,
   Paper,
   Radio,
   Stack,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
+  Tabs,
   TextField,
   Toolbar,
   Typography,
@@ -40,17 +46,19 @@ import {
   scenarioText,
   type Scenario,
 } from "./scenario";
+import { START_STATES, openState, stateText } from "./states";
 import { t } from "../../app/language";
 
 const OWN = "eigen";
 
-/** The panel of the test version: pick or make a round, then play it. */
+/** The panel of the test version: open a game under way, or make a round and play it. */
 export function TestLab() {
   const dispatch = useAppDispatch();
   const weights = useAppSelector(selectStatsWeight);
   const gameStatus = useAppSelector((state) => state.game.status);
   const gameType = useAppSelector((state) => state.game.type);
   const [open, setOpen] = React.useState(gameStatus !== "started");
+  const [tab, setTab] = React.useState<"states" | "round">("states");
   const [id, setId] = React.useState(SCENARIOS[0].id);
   const [scenario, setScenario] = React.useState<Scenario>(SCENARIOS[0]);
   const [hint, setHint] = React.useState<string | null>(null);
@@ -86,7 +94,7 @@ export function TestLab() {
     weights.find((w) => w.statName === statName)?.weight ?? 0;
   const results = error ? null : scoreRoundPoints(hands, caller, before).results;
 
-  const start = (text: string) => {
+  const start = (text: string | null) => {
     closeSnackbar();
     setHint(text);
     setOpen(false);
@@ -170,6 +178,47 @@ export function TestLab() {
           </Toolbar>
         </AppBar>
 
+        <Tabs value={tab} onChange={(_, next) => setTab(next)} variant="fullWidth">
+          <Tab value="states" label={t("Games under way")} />
+          <Tab value="round" label={t("One round")} />
+        </Tabs>
+
+        {tab === "states" && (
+          <Box sx={{ width: "100%", maxWidth: 560, mx: "auto", pb: 2 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ px: 2, pt: 2 }}>
+              {t("Tap a situation to open the app there. Your real games are left alone.")}
+            </Typography>
+            {(["tracker", "bots"] as const).map((kind) => (
+              <List
+                key={kind}
+                subheader={
+                  <ListSubheader disableSticky sx={{ bgcolor: "transparent" }}>
+                    {kind === "tracker" ? t("Score Tracker") : t("Play vs. AI")}
+                  </ListSubheader>
+                }
+                disablePadding
+              >
+                {START_STATES.filter((s) => s.kind === kind).map((s) => (
+                  <ListItemButton
+                    key={s.id}
+                    divider
+                    onClick={() => {
+                      dispatch(openState(s));
+                      start(null);
+                    }}
+                  >
+                    <ListItemText
+                      primary={stateText(s).title}
+                      secondary={stateText(s).description}
+                    />
+                  </ListItemButton>
+                ))}
+              </List>
+            ))}
+          </Box>
+        )}
+
+        {tab === "round" && (
         <Stack spacing={2} sx={{ p: 2, width: "100%", maxWidth: 560, mx: "auto", boxSizing: "border-box" }}>
           <Typography variant="body2" color="text.secondary">
             {t("Pick a situation or change the numbers, and play that round. Your real games are left alone.")}
@@ -368,6 +417,7 @@ export function TestLab() {
             {t("Play vs. AI")}
           </Button>
         </Stack>
+        )}
       </Dialog>
     </>
   );
