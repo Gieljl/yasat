@@ -25,12 +25,14 @@ interface Props {
   actions: React.ReactNode;
   /** Above the cards. */
   top?: React.ReactNode;
+  /** Under the round and the length of the game. */
+  bottom?: React.ReactNode;
   /** Below the cards, while nothing has been played. */
   emptyText?: string;
 }
 
 /** The ranking by weighted score, of the score tracker and of a game against the bots. */
-export function RankingView({ players, rounds, length, actions, top, emptyText }: Props) {
+export function RankingView({ players, rounds, length, actions, top, bottom, emptyText }: Props) {
   const isNew = useIsNewDesign();
   const weights = useAppSelector(selectStatsWeight);
   const [showStats, setShowStats] = React.useState(false);
@@ -137,6 +139,7 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
           <Chip label={emptyText} variant="outlined" sx={{ alignSelf: "center", ...(isNew && { mt: 2 }) }} />
         )}
         <GameProgressIndicator roundsPlayed={roundsPlayed} length={length} />
+        {bottom}
         {/* Room for the bar at the bottom and the button that sticks out of it. */}
         <Toolbar sx={{ mb: 4 }} />
       </Stack>

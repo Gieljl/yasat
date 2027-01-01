@@ -11,6 +11,7 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
+import DevicesIcon from "@mui/icons-material/Devices";
 import { closeSnackbar } from "notistack";
 import { ActionCreators } from "redux-undo";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -28,14 +29,20 @@ import {
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
+import { ShareDialog } from "../share/ShareDialog";
+import { canShare, leaveShare, restartShared } from "../share/shareSession";
+import { isGuest, rightsOf, selectShare } from "../share/shareSlice";
 import { AboutDialog } from "./AboutDialog";
 
-type OpenDialog = "settings" | "switcher" | "rules" | "about" | "leave" | "again";
+type OpenDialog = "settings" | "switcher" | "rules" | "about" | "leave" | "again" | "share";
 
 export default function Menu() {
   const dispatch = useAppDispatch();
   const game = useAppSelector((state) => state.game);
   const players = useAppSelector(selectPlayers);
+  const share = useAppSelector(selectShare);
+  const guest = isGuest(share);
+  const { manage } = rightsOf(share);
   const { label } = GAMES[useGameSelection().activeGame];
   const [open, setOpen] = React.useState(false);
   const [dialog, setDialog] = React.useState<OpenDialog | null>(null);
@@ -46,7 +53,8 @@ export default function Menu() {
 
   /** End the game and return to the home screen. Settings and weights stay. */
   const leaveGame = () => {
-    if (inTrackerGame) dispatch(savePlayers(players));
+    if (inTrackerGame && !guest) dispatch(savePlayers(players));
+    dispatch(leaveShare());
     dispatch(goHome());
     dispatch(endGame());
     dispatch(resetPlayers());
@@ -54,7 +62,8 @@ export default function Menu() {
     dispatch(ActionCreators.clearHistory());
   };
 
-  const playAgain = () => {
+  const playAgain = async () => {
+    if (share && !(await restartShared())) return;
     dispatch(resetScores());
     dispatch(ActionCreators.clearHistory());
     dispatch(setStartScores(players));
@@ -84,8 +93,13 @@ export default function Menu() {
       <Drawer anchor="bottom" open={open} onClose={() => setOpen(false)}>
         <List onClick={() => setOpen(false)}>
           {inTrackerGame &&
+            manage &&
+            canShare() &&
+            item(<DevicesIcon />, t("Share this game"), () => setDialog("share"))}
+          {inTrackerGame &&
+            manage &&
             item(<ReplayIcon />, t("Again with the same players"), () => setDialog("again"))}
-          {playing && item(<ExitToAppIcon />, t("End Game"), () => setDialog("leave"))}
+          {playing && item(<ExitToAppIcon />, guest ? t("Leave game") : t("End Game"), () => setDialog("leave"))}
           {item(<SettingsIcon />, t("Settings"), () => setDialog("settings"))}
           {item(<SwapHorizIcon />, t("Switch game ({game})", { game: label }), () =>
             setDialog("switcher")
@@ -96,6 +110,9 @@ export default function Menu() {
       </Drawer>
 
       <SettingsDialog open={dialog === "settings"} onClose={closeDialog} />
+      {inTrackerGame && manage && (
+        <ShareDialog open={dialog === "share"} onClose={closeDialog} />
+      )}
       <RulesDialog open={dialog === "rules"} onClose={closeDialog} />
       <GameSwitcherDialog open={dialog === "switcher"} onClose={closeDialog} />
       <AboutDialog open={dialog === "about"} onClose={closeDialog} game={label} />
@@ -103,9 +120,15 @@ export default function Menu() {
         open={dialog === "leave"}
         onClose={closeDialog}
         onConfirm={leaveGame}
-        title={t("End this game?")}
-        text={t("The scores of this game are deleted.")}
-        action={t("End Game")}
+        title={guest ? t("Leave this game?") : t("End this game?")}
+        text={
+          !share
+            ? t("The scores of this game are deleted.")
+            : guest
+              ? t("The game goes on without this device. You can join again with the code.")
+              : t("The scores are deleted, and the sharing stops for everyone.")
+        }
+        action={guest ? t("Leave game") : t("End Game")}
       />
       <ConfirmDialog
         open={dialog === "again"}

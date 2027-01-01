@@ -1,6 +1,6 @@
 # YASAT — Yet Another Score App Tool
 
-A Progressive Web App (PWA) for the Yasat card game, built with React and TypeScript. Games run and are kept in the browser, and there is no login. Only the figures for the [statistics page](#statistics) go to a small server.
+A Progressive Web App (PWA) for the Yasat card game, built with React and TypeScript. Games run and are kept in the browser, and there is no login. A small server gets the figures for the [statistics page](#statistics), and a game only when someone [shares it](#a-game-on-more-devices).
 
 Two modes:
 
@@ -66,6 +66,16 @@ Type-checks, then outputs an optimized bundle (and `service-worker.js`) to `buil
 
 PostHog is enabled only when `REACT_APP_POSTHOG_KEY` is set at build time. In CI it comes from the `REACT_APP_POSTHOG_KEY` repository secret; locally you can put it in `.env.local` (git-ignored). The key is never committed.
 
+### A game on more devices
+
+Menu → Share this game puts a game of the score tracker on the server and shows a code, a QR code and a link (`/?join=CODE`). Others join with those, or with *Join a game* on the home page. Whoever shares the game chooses what the others may do, and can change it during the game: only watch, enter their own score, or enter everything.
+
+- **While a game is shared the server has the true one** (`server/src/sharedGame.ts`, kept by the Durable Object `SharedGameRoom` in `worker.ts`, one per game). A device sends a change over a WebSocket, the server checks whether it may, scores the round with the code of the app (`scoreHands.ts`) and sends the whole game to everyone. Without a connection no scores can be entered; whoever shares can always stop sharing and go on alone.
+- **In the app** (`src/features/share/`): `shareSession.ts` connects and sends, `gameReceived` in `shareSlice.ts` puts what comes back in the store. The screens read the store as always.
+- **Who may do what**: the device that shares has a key, the others only the code. Who someone plays as is their own choice.
+- **What is kept**: names, colors and scores, until the sharing stops or after 7 days without changes.
+- **Try it**: test mode has shared games with made-up people, and plays the server itself (`demoRoom.ts`): the code then works between tabs of one browser. With a real server: as under Statistics.
+
 ### Statistics
 
 `/stats/` shows how many games are played and from which countries; also games per day, how long they last and how players do against the bots. It works like the one of Mordaunted. The page is public but linked from nowhere; the figures need the statistics token.
@@ -112,6 +122,7 @@ src/
 │   ├── play/                # Play vs. AI: engine, bot policy, table UI, play slice
 │   ├── gameSelection/       # Game switcher (Yasat / Regicide / Flip 7)
 │   ├── regicide/            # Bundled solo game
+│   ├── share/               # A score-tracker game on more devices
 │   ├── testlab/             # Panel of test mode (/test/)
 │   ├── flip7/               # Bundled press-your-luck game
 │   └── menu/                # Navigation drawer (new game, settings, theme, rules)
@@ -128,6 +139,7 @@ src/
 | `players` | Player list with names and colors | yes |
 | `stats` | Weighted stat definitions | yes |
 | `play` | Live Play vs. AI game | yes |
+| `share` | The shared game this device is on, if any | yes |
 
 Bump `PERSIST_VERSION` in `store.ts` and add a migration whenever the persisted shape changes.
 

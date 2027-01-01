@@ -1,4 +1,4 @@
-# The statistics server of Yasat. Deployed by .github/workflows/server.yml (see README.md).
+# The server of Yasat: statistics and shared games. Deployed by .github/workflows/server.yml (see README.md).
 name = "yasat"
 main = "src/worker.ts"
 compatibility_date = "2026-12-01"
@@ -27,3 +27,12 @@ class_name = "Stats"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Stats"]
+
+# One object for every game that is shared with more devices.
+[[durable_objects.bindings]]
+name = "GAMES"
+class_name = "SharedGameRoom"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SharedGameRoom"]

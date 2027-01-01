@@ -440,6 +440,71 @@ const nl = {
   'Updated {time}.': 'Bijgewerkt op {time}.',
   'Made-up figures, to see what the page looks like.': 'Verzonnen cijfers, om te zien hoe de pagina eruitziet.',
   'Statistics page with made-up figures': 'Statistiekenpagina met verzonnen cijfers',
+
+  // A game on more devices
+  'Share this game': 'Dit spel delen',
+  Share: 'Delen',
+  'What may others do?': 'Wat mogen anderen?',
+  'Only watch': 'Alleen kijken',
+  'Others see the scores, you enter them.': 'Anderen zien de scores, jij voert ze in.',
+  'Enter their own score': 'Eigen score invoeren',
+  'Everyone enters their own points. Once all are in, the round is saved.':
+    'Iedereen voert zijn eigen punten in. Zijn ze er allemaal, dan wordt de ronde bewaard.',
+  'Enter everything': 'Alles invoeren',
+  'Others enter whole rounds too, and can undo them.':
+    'Anderen voeren ook hele rondes in en kunnen ze ongedaan maken.',
+  'QR code to join this game': 'QR-code om mee te doen met dit spel',
+  'Scan this with the camera of another phone, or enter the code there under “Join a game”.':
+    'Scan dit met de camera van een andere telefoon, of voer de code daar in bij “Meedoen met een spel”.',
+  'Send link': 'Link sturen',
+  'Link copied.': 'Link gekopieerd.',
+  'That did not work. Use the code.': 'Dat lukte niet. Gebruik de code.',
+  'Other devices: {count}': 'Andere toestellen: {count}',
+  'No connection. Connecting again…': 'Geen verbinding. Opnieuw verbinden…',
+  'In test mode the code only works in this browser.': 'In de test mode werkt de code alleen in deze browser.',
+  'While you share, the names and scores are on the server of Yasat. They are deleted when you stop, or after 7 days without changes.':
+    'Zolang je deelt, staan de namen en scores op de server van Yasat. Ze worden gewist als je stopt, of na 7 dagen zonder wijzigingen.',
+  'Stop sharing': 'Stop met delen',
+  'The game is no longer shared.': 'Het spel wordt niet meer gedeeld.',
+  'Join a game': 'Meedoen met een spel',
+  Join: 'Meedoen',
+  Code: 'Code',
+  'The code is on the device of whoever keeps the score: menu → Share this game.':
+    'De code staat op het toestel van wie de score bijhoudt: menu → Dit spel delen.',
+  'There is a game on this device. If you join, its scores are deleted here.':
+    'Er is een spel bezig op dit toestel. Als je meedoet, worden de punten daarvan hier gewist.',
+  'There is no shared game with this code.': 'Er is geen gedeeld spel met deze code.',
+  'Connecting…': 'Verbinden…',
+  'Who are you?': 'Wie ben jij?',
+  'has a device already': 'heeft al een toestel',
+  'I only watch': 'Ik kijk alleen mee',
+  'Your points': 'Jouw punten',
+  'I called Yasat': 'Ik riep Yasat',
+  'Enter your points: a whole number from 1 to 44': 'Voer je punten in: een heel getal van 1 tot 44',
+  'Enter the points in your hand, and tap Yasat if you called it.':
+    'Voer de punten in je hand in en tik op Yasat als jij het riep.',
+  'Your points are in. You can change them until everyone is in.':
+    'Je punten zijn binnen. Je kunt ze veranderen tot iedereen klaar is.',
+  'Everyone is in, but it is not clear who called Yasat. Was it you? Tap Yasat and Done.':
+    'Iedereen is klaar, maar het is niet duidelijk wie Yasat riep. Was jij dat? Tik op Yasat en op Klaar.',
+  Done: 'Klaar',
+  'is in': 'is klaar',
+  '{count} of {total} are in': '{count} van {total} klaar',
+  Shared: 'Gedeeld',
+  'Sharing has stopped. These are the last scores.': 'Het delen is gestopt. Dit zijn de laatste scores.',
+  'You can enter scores': 'Je kunt scores invoeren',
+  'You play as {name}': 'Jij speelt als {name}',
+  'You are watching': 'Je kijkt mee',
+  'Leave game': 'Spel verlaten',
+  'Leave this game?': 'Dit spel verlaten?',
+  'The game goes on without this device. You can join again with the code.':
+    'Het spel gaat door zonder dit toestel. Met de code kun je weer meedoen.',
+  'The scores are deleted, and the sharing stops for everyone.':
+    'De punten worden gewist en het delen stopt voor iedereen.',
+  'No connection. Try again in a moment.': 'Geen verbinding. Probeer het zo nog eens.',
+  'Someone else was just before you. Check the scores.': 'Iemand anders was je net voor. Bekijk de scores.',
+  'Whoever shared the game does not allow this.': 'Wie het spel deelt, staat dit niet toe.',
+  'These scores cannot be right.': 'Deze punten kunnen niet kloppen.',
 };
 
 export default nl;

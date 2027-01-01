@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../app/store';
+import { isGuest } from '../share/shareSlice';
 
 export type statsState = {
   gameType: string,
@@ -95,7 +96,9 @@ export const { updateStatWeight, updateGameType, resetStats } = statsSlice.actio
 // The function below is called a selector and allows us to select a value from
 // the state. Selectors can also be defined inline where they're used instead of
 // in the slice file. For example: `useSelector((state: RootState) => state.counter.value)`
-export const selectStatsWeight = (state: RootState) => state.stats.weightedStats;
+/** In the game of another device its weights count, so everyone sees the same scores. */
+export const selectStatsWeight = (state: RootState) =>
+  (isGuest(state.share) && state.share?.weights) || state.stats.weightedStats;
 export const selectStatsGameType = (state: RootState) => state.stats.gameType;
 
 

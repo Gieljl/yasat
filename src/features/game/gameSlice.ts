@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../app/store';
+import { gameReceived } from '../share/shareSlice';
 import type { GameLength } from './gameLength';
 
 
@@ -46,6 +47,14 @@ export const gameSlice = createSlice({
     setGameLength: (state, action: PayloadAction<GameLength>) => {
       state.length = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(gameReceived, (state, { payload }) => {
+      state.status = 'started';
+      state.type = 'unranked';
+      if (state.view === 'play') state.view = 'new';
+      state.length = payload.game.length;
+    });
   },
 });
 

@@ -22,6 +22,7 @@ import { Logo } from "../../components/Logo";
 import { INK, barColor, useIsNewDesign } from "../../app/design";
 import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
+import { JoinButton } from "../share/JoinDialog";
 
 export const HomePage: React.FC = () => {
   const isNew = useIsNewDesign();
@@ -94,6 +95,7 @@ export const HomePage: React.FC = () => {
             bgcolor: barColor,
             color: "primary.light",
           })}
+          <JoinButton />
           <Stack direction="row" spacing={1.25} sx={{ "& > *": { flex: 1, minHeight: 50 } }}>
             <Button variant="outlined" onClick={() => setRulesOpen(true)}>
               {t("Rules")}
@@ -164,6 +166,7 @@ export const HomePage: React.FC = () => {
       </Stack>
 
       <Stack spacing={2} alignItems="center" sx={{ width: "100%", pt: 2 }}>
+        <JoinButton />
         <Button
           aria-label={t("Switch game")}
           variant="outlined"

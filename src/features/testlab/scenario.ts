@@ -13,6 +13,7 @@ import { endGame, restoreGame, type StoredRoundResult } from '../play/playSlice'
 import { buildDeck, cardValue, shuffle, type Card } from '../play/engine/cards';
 import type { RoundState } from '../play/engine/round';
 import { addPlayer, resetPlayers } from '../players/playersSlice';
+import { shareLeft } from '../share/shareSlice';
 import { getLanguage, t } from '../../app/language';
 
 export interface Scenario {
@@ -75,6 +76,7 @@ export function openInTracker(scenario: Scenario) {
       color: COLORS[i],
     }));
     dispatch(endGame());
+    dispatch(shareLeft());
     dispatch(resetPlayers());
     dispatch(resetScores());
     dispatch(ActionCreators.clearHistory());

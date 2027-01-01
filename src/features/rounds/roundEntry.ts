@@ -1,11 +1,8 @@
 /** The round as it is typed in: one text per player id. */
 import type { playerScore } from '../game/scoreSlice';
-import { scoreRoundPoints, type RoundStatEvent } from '../game/roundScoring';
-import { EVENT_TO_STAT_NAME } from '../play/eventLabels';
+import type { RoundStatEvent } from '../game/roundScoring';
+import { MAX_HAND, MAX_YASAT, onlyCallerOf, scoreHands } from '../game/scoreHands';
 import type { Text } from '../../app/language';
-
-export const MAX_HAND = 44;
-export const MAX_YASAT = 7;
 
 export type Inputs = Record<number, string>;
 
@@ -30,11 +27,14 @@ export function isWrong(raw: string | undefined, isCaller: boolean): boolean {
 /** Nothing more can be typed: no hand of two digits starts with 5 or higher. */
 export const isComplete = (raw: string) => /^([1-9]\d|[5-9])$/.test(raw);
 
+/** The points of everyone, once all are in. */
+export const handsOf = (ids: number[], inputs: Inputs): Record<number, number> =>
+  Object.fromEntries(ids.map((id) => [id, points(inputs[id])!]));
+
 /** The only player who can have called Yasat, once all points are in. */
 export function onlyCaller(ids: number[], inputs: Inputs): number | null {
   if (ids.some((id) => points(inputs[id]) === null)) return null;
-  const able = ids.filter((id) => points(inputs[id])! <= MAX_YASAT);
-  return able.length === 1 ? able[0] : null;
+  return onlyCallerOf(ids, handsOf(ids, inputs));
 }
 
 /** What keeps the round from being saved. */
@@ -57,22 +57,5 @@ export function scoreEntry(
   caller: number,
   current: playerScore[],
 ): { scores: playerScore[]; events: RoundStatEvent[]; callerWon: boolean } {
-  // In the order of the player ids, as the score history is stored.
-  const sorted = [...ids].sort((a, b) => a - b);
-  const before = sorted.map((id) => current.find((score) => score.id === id));
-  const { results, callerWon } = scoreRoundPoints(
-    sorted.map((id) => points(inputs[id])!),
-    sorted.indexOf(caller),
-    before.map((score) => score?.score ?? 0),
-  );
-  return {
-    callerWon,
-    events: results.flatMap((r) => r.events),
-    scores: sorted.map((id, i) => ({
-      id,
-      score: results[i].total,
-      stats: results[i].events.map((event) => ({ name: EVENT_TO_STAT_NAME[event] })),
-      yasatStreak: id === caller ? (before[i]?.yasatStreak ?? 0) + 1 : 0,
-    })),
-  };
+  return scoreHands(ids, handsOf(ids, inputs), caller, current);
 }

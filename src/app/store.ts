@@ -5,6 +5,7 @@ import statsReducer from '../features/stats/statsSlice';
 import gameReducer from '../features/game/gameSlice';
 import settingsReducer from '../features/settings/settingsSlice';
 import playReducer from '../features/play/playSlice';
+import shareReducer, { withSharedRounds } from '../features/share/shareSlice';
 import undoable, { ActionCreators } from 'redux-undo';
 import {
   persistReducer,
@@ -23,12 +24,13 @@ import { gameReporter } from './gameReport';
 import { PERSIST_KEY } from './testMode';
 
 const reducers = combineReducers({
-  scores: undoable(scoresReducer),
+  scores: withSharedRounds(undoable(scoresReducer)),
   players: playersReducer,
   game: gameReducer,
   stats: statsReducer,
   play: playReducer,
   settings: settingsReducer,
+  share: shareReducer,
 });
 
 /**
