@@ -157,8 +157,9 @@ const RulesPopUp: React.FC = () => {
       <br />
       <strong>Kill</strong> (+2)
       <br />
-      When you declare Yasat and another player's total score exceeds 100, they
-      "die" (reset to 0) and you earn a Kill.
+      When you declare Yasat and a player's total score exceeds 100, they "die"
+      (reset to 0) and you earn a Kill. This also counts when you get owned, and
+      when you are the one who dies.
       <br />
       <br />
       <strong>Double / Multi / Mega / Monster Kill</strong> (+5 / +8 / +11 / +14)
@@ -200,7 +201,8 @@ const RulesPopUp: React.FC = () => {
       <br />
       A Nullify that originated from an Own. Your score was 15 and the Own pushed
       you to 50 (Contra-own 50), or your score was 65 and the Own pushed you to
-      100 (Contra-own 100). You get both the Own and the Contra-own bonus.
+      100 (Contra-own 100). You get this on top of the
+      Nullify.
       <br />
       <br />
       <h3>Weighted score</h3>

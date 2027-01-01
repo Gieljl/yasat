@@ -17,16 +17,18 @@ ported to Go so that they run on Jannie's table.
   ace low, A-2-3, or high, Q-K-A). Then take one card: the top of the deck,
   or one of the cards the previous player threw away. An empty deck is
   refilled with the discards under the top ply, shuffled.
-- At the start of your turn, with 7 points or fewer, you may call Yasat.
-  Nobody lower (a tie counts for the caller): the caller adds 0 (*yasat*).
-  Otherwise the caller adds 35 (*owned*, *multi-owned* for more than one;
-  the call still counts as a *yasat*, also for the streak)
-  and whoever was lower adds 0 (*own*). The others add their hand.
-- A total over 100 goes back to 0 (*death*; the winning caller gets a
-  *kill*, or a double, multi, mega or monster kill). Exactly 50 or 100 goes
-  back to 0 (*nullify*, the caller *enable*), 69 to 100 too (*lullify*,
-  *enable-69*), and an owned caller who lands there with the 35 gets
-  *contra-own*.
+- At the start of your turn, with 7 points or fewer, you may call Yasat. A
+  call is always a *yasat*, also for the streak. Nobody lower (a tie counts
+  for the caller): the caller adds 0. Otherwise the caller adds 35 and is
+  *owned* once by everyone who was lower (*multi-owned* too for more than
+  one), who add 0 (*own*). The others add their hand.
+- A total over 100 goes back to 0 (*death*) and is a *kill* for the caller,
+  also an owned one, also their own death; several at once are one double,
+  multi, mega or monster kill. Exactly 50 or 100 goes back to 0 (*nullify*),
+  69 to 100 too (*lullify*), each with an *enable* for the caller. From 15
+  to 50 or 65 to 100 is a *contra-own* too.
+- These are the rules of the Yasat app's score tracker, which is leading
+  (`src/features/game/roundScoring.ts`); its scenarios are tested here.
 - The weighted score is the sum of the events' weights (the Yasat app's
   defaults, `yasat.Weights`), plus 2 for whoever first reached the longest
   run of yasats (longer than one).

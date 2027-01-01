@@ -45,6 +45,16 @@ import {
   selectScoreState,
   selectScores,
 } from "../game/scoreSlice";
+import { scoreRoundPoints, type RoundStatEvent } from "../game/roundScoring";
+import { EVENT_TO_STAT_NAME } from "../play/eventLabels";
+
+const KILL_SOUNDS: Partial<Record<RoundStatEvent, string>> = {
+  kill: kill2,
+  "double-kill": doublekill,
+  "multi-kill": multikill,
+  "mega-kill": megakill,
+  "monster-kill": monsterkill,
+};
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -205,8 +215,8 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
       return "Enter all scores";
     }
 
-    if (newScores.some((player) => isNaN(player.score))) {
-      return "Scores must be a number";
+    if (newScores.some((player) => !Number.isInteger(player.score))) {
+      return "Scores must be whole numbers";
     }
 
     if (newScores.some((player) => player.score > 44 || player.score < 1)) {
@@ -234,136 +244,30 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
       return;
     }
 
-    // Update yasat player stats
-    const yasatPlayerIndex = newScores.findIndex(
-      (player) => player.id === yasatPlayer
+    // Score in the order of the player ids, as the score history is stored.
+    const entries = [...newScores].sort((a, b) => a.id - b.id);
+    const before = entries.map(
+      (entry) => currentScores.find((score) => score.id === entry.id)
     );
-    newScores[yasatPlayerIndex].stats.push({ name: "Yasat" });
-    newScores.forEach((player) => {
-      player.yasatStreak =
-        player.id === yasatPlayer
-          ? currentScores.find((score) => score.id === yasatPlayer)
-              ?.yasatStreak! + 1
-          : 0;
-    });
+    const { results } = scoreRoundPoints(
+      entries.map((entry) => entry.score),
+      entries.findIndex((entry) => entry.id === yasatPlayer),
+      before.map((score) => score?.score ?? 0)
+    );
+    const roundScores: playerScore[] = entries.map((entry, i) => ({
+      id: entry.id,
+      score: results[i].total,
+      stats: results[i].events.map((event) => ({
+        name: EVENT_TO_STAT_NAME[event],
+      })),
+      yasatStreak:
+        entry.id === yasatPlayer ? (before[i]?.yasatStreak ?? 0) + 1 : 0,
+    }));
 
-    // Handle Owns and Owned stats and scores
-    newScores.forEach((player) => {
-      if (player.score < newScores[yasatPlayerIndex].score) {
-        player.stats.push({ name: "Own" });
-        player.score = 0;
-        newScores[yasatPlayerIndex].stats.push({ name: "Owned" });
-      }
-    });
-
-    // Set yasat player score to 0 if no "owned" stat
-    if (
-      newScores[yasatPlayerIndex].stats.some((stat) => stat.name === "Owned")
-    ) {
-      newScores[yasatPlayerIndex].score = 35; // owned score
-    } else {
-      newScores[yasatPlayerIndex].score = 0; // yasat score
+    for (const event of results.flatMap((result) => result.events)) {
+      const sound = KILL_SOUNDS[event];
+      if (sound) new Audio(sound).play();
     }
-
-    // set multi-own stats
-    if (
-      newScores[yasatPlayerIndex].stats.filter((stat) => stat.name === "Owned")
-        .length > 1
-    ) {
-      newScores[yasatPlayerIndex].stats.push({ name: "Multi-owned" });
-    }
-
-    // Add scores to current scores
-    newScores.forEach((player) => {
-      const currentScore =
-        currentScores.find((score) => score.id === player.id)?.score || 0;
-      player.score = currentScore + player.score;
-    });
-
-    // Check for deaths (> 100)
-    newScores.forEach((player) => {
-      if (player.score > 100) {
-        player.stats.push({ name: "Death" });
-        player.score = 0;
-        newScores[yasatPlayerIndex].stats.push({ name: "Kill" });
-      }
-    });
-
-    // Handle kill tiers.
-    // Rule: if a special kill tier is earned (double/multi/mega/monster),
-    // normal Kill stats do not count for that round.
-    newScores.forEach((player) => {
-      const killCount = player.stats.filter(
-        (stat) => stat.name === "Kill"
-      ).length;
-      if (killCount === 1) {
-        const killAudio = new Audio(kill2);
-        killAudio.play();
-      }
-      if (killCount >= 2) {
-        player.stats = player.stats.filter((stat) => stat.name !== "Kill");
-      }
-      if (killCount === 2) {
-        player.stats.push({ name: "Double Kill" });
-        const dkAudio = new Audio(doublekill);
-        dkAudio.play();
-      }
-      if (killCount === 3) {
-        player.stats.push({ name: "Multi Kill" });
-        const multikillAudio = new Audio(multikill);
-        multikillAudio.play();
-      }
-      if (killCount === 4) {
-        player.stats.push({ name: "Mega Kill" });
-        const megakillAudio = new Audio(megakill);
-        megakillAudio.play();
-      }
-      if (killCount === 5) {
-        player.stats.push({ name: "Monster Kill" });
-        const monsterkillAudio = new Audio(monsterkill);
-        monsterkillAudio.play();
-      }
-    });
-
-    // Check for nullifies
-    newScores.forEach((player) => {
-      const currentScore =
-        currentScores.find((score) => score.id === player.id)?.score || 0;
-      if (player.score === 50) {
-        player.stats.push({ name: "Nullify 50" });
-        player.score = 0;
-        newScores[yasatPlayerIndex].stats.push({ name: "Enable 50" });
-      } else if (currentScore === 69 && player.score === 100) {
-        player.stats.push({ name: "Lullify" });
-        player.score = 0;
-        newScores[yasatPlayerIndex].stats.push({ name: "Enable 69" });
-      } else if (player.score === 100) {
-        player.stats.push({ name: "Nullify 100" });
-        player.score = 0;
-        newScores[yasatPlayerIndex].stats.push({ name: "Enable 100" });
-      }
-    });
-
-    // Check for Contra Owns
-    newScores.forEach((player) => {
-      const currentScore =
-        currentScores.find((score) => score.id === player.id)?.score || 0;
-      if (
-        player.stats.some((stat) => stat.name === "Nullify 50") &&
-        currentScore === 15
-      ) {
-        player.stats.push({ name: "Contra-own 50" });
-      }
-      if (
-        player.stats.some((stat) => stat.name === "Nullify 100") &&
-        currentScore === 65
-      ) {
-        player.stats.push({ name: "Contra-own 100" });
-      }
-    });
-
-    // Sort array by player id
-    newScores.sort((a, b) => a.id - b.id);
 
     // check if there is a score future in undo history
     if (scoreState.future.length > 0) {
@@ -378,7 +282,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
               <Button
                 color="inherit"
                 onClick={() => {
-                  dispatch(addScores(newScores));
+                  dispatch(addScores(roundScores));
                   handleClose();
                   enqueueSnackbar("Scores updated! ", { variant: "success" });
                   closeSnackbar(key);
@@ -403,26 +307,8 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
       return;
     }
 
-    //check for own so no confetti is shown
-    const lowScorePlayers = newScores.filter((player) => player.score <= 7);
-
-    if (lowScorePlayers.length > 1) {
-      // check if other players have a lower score than the selected player
-      if (lowScorePlayers.some((player) => player.score < newScores[yasatPlayerIndex].score)) {
-        setIsSmallExploding(false);
-      } else {
-        setIsSmallExploding(true);
-      }
-    }
-
-    // if no scores are entered yet and yasaty is selected show confetti
-    if (newScores.length === 0) {
-      setIsSmallExploding(true);
-    }
-
-
     // Add the new score to state
-    dispatch(addScores(newScores));
+    dispatch(addScores(roundScores));
 
     // Close the dialog
     handleClose();
@@ -589,7 +475,12 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                     const raw = e.target.value;
                     setInputValues((prev) => ({ ...prev, [player.id]: raw }));
                     const value = Number(raw);
-                    if (raw !== "" && !isNaN(value)) {
+                    if (raw.trim() === "" || isNaN(value)) {
+                      // No score: don't keep what was typed before.
+                      setNewScores((prev) =>
+                        prev.filter((score) => score.id !== player.id)
+                      );
+                    } else {
                       handleTextFieldChange(player.id, value);
                     }
                     setErrorStates((prevStates) => ({
@@ -598,7 +489,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean } = 
                         raw !== "" && (
                           value > 44 ||
                           value < 1 ||
-                          isNaN(value) ||
+                          !Number.isInteger(value) ||
                           (player.id === yasatPlayer && value > 7)
                         ),
                     }));

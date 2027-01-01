@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { persistor, store } from "./app/store";
+import { isTestMode } from "./app/testMode";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import "./index.css";
@@ -17,7 +18,8 @@ const root = createRoot(container);
 // The PostHog project key is injected at build time (REACT_APP_POSTHOG_KEY,
 // a GitHub Actions secret) instead of being committed to the repository.
 // Without it, analytics are simply disabled.
-const posthogKey = process.env.REACT_APP_POSTHOG_KEY;
+// The test version is not measured.
+const posthogKey = isTestMode ? "" : process.env.REACT_APP_POSTHOG_KEY;
 const options = {
   api_host: process.env.REACT_APP_POSTHOG_HOST || "https://us.i.posthog.com",
 };

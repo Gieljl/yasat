@@ -31,6 +31,7 @@ import { ActionCreators } from "redux-undo";
 import UndoIcon from "@mui/icons-material/Undo";
 import RedoIcon from "@mui/icons-material/Redo";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
+import { PERSIST_KEY, isTestMode } from "./app/testMode";
 import { selectScoreState } from "./features/game/scoreSlice";
 import { selectGameLength } from "./features/game/gameSlice";
 import { isGameLengthMet } from "./features/game/gameLength";
@@ -52,6 +53,9 @@ import {
   MORDAUNTED_URL,
   useGameSelection,
 } from "./features/gameSelection/gameSelectionContext";
+
+/** The panel of the test version (/test/), loaded only there. */
+const TestLab = React.lazy(() => import("./features/testlab/TestLab"));
 
 /** The old address of Mordaunted (now its own site at /mordaunted/): the app forwards it. */
 const isOldMordauntedPath = () =>
@@ -135,7 +139,7 @@ function App() {
   React.useEffect(() => {
     if (!validRender) {
       try {
-        localStorage.removeItem("persist:root");
+        localStorage.removeItem(`persist:${PERSIST_KEY}`);
       } catch {
         /* ignore */
       }
@@ -155,6 +159,11 @@ function App() {
       }}
     >
       <ServiceWorkerWrapper />
+      {isTestMode && (
+        <React.Suspense fallback={null}>
+          <TestLab />
+        </React.Suspense>
+      )}
       {regicide.open && (
         <RegicideGame
           onExit={() => {

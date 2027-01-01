@@ -1,7 +1,9 @@
 package yasat
 
 import (
+	"encoding/json"
 	"math/rand/v2"
+	"os"
 	"slices"
 	"testing"
 )
@@ -140,12 +142,49 @@ func TestScore(t *testing.T) {
 		t.Fatalf("lullify: %+v", res)
 	}
 	res, _ = Score([]int{5, 1}, 0, []int{15, 0})
-	if res[0].Total != 0 || !has(res[0], EvContra50) || has(res[0], EvNullify50) || !has(res[0], EvEnable50) {
+	if res[0].Total != 0 || !has(res[0], EvContra50) || !has(res[0], EvNullify50) || !has(res[0], EvEnable50) {
 		t.Fatalf("contra-own 50: %+v", res)
 	}
 	res, _ = Score([]int{5, 1}, 0, []int{65, 0})
 	if !has(res[0], EvContra100) {
 		t.Fatalf("contra-own 100: %+v", res)
+	}
+}
+
+// The score tracker of the Yasat app is leading: its scenarios hold here too.
+func TestScenarios(t *testing.T) {
+	path := os.Getenv("YASAT_SCENARIOS")
+	if path == "" {
+		path = "../../../../src/features/game/roundScoring.scenarios.json"
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var scenarios []struct {
+		Title  string
+		Hands  []int
+		Caller int
+		Before []int
+		Expect struct {
+			Totals []int
+			Events [][]Event
+		}
+	}
+	if err := json.Unmarshal(data, &scenarios); err != nil {
+		t.Fatal(err)
+	}
+	if len(scenarios) == 0 {
+		t.Fatal("no scenarios")
+	}
+	for _, s := range scenarios {
+		res, _ := Score(s.Hands, s.Caller, s.Before)
+		for i, r := range res {
+			got, want := slices.Sorted(slices.Values(r.Events)), slices.Sorted(slices.Values(s.Expect.Events[i]))
+			if r.Total != s.Expect.Totals[i] || !slices.Equal(got, want) {
+				t.Errorf("%s %v, player %d: total %d %v, want %d %v", s.Title, s, i, r.Total, got, s.Expect.Totals[i], want)
+			}
+		}
 	}
 }
 
