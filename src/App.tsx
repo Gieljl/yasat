@@ -39,15 +39,13 @@ import { isGameLengthMet } from "./features/game/gameLength";
 import { selectSettings } from "./features/settings/settingsSlice";
 import { selectPlayers } from "./features/players/playersSlice";
 import { selectStatsWeight } from "./features/stats/statsSlice";
-import { computeGameResults } from "./features/game/gameResults";
+import { weightedScores } from "./features/game/gameResults";
 import { enqueueSnackbar } from "notistack";
 import { useTheme } from "@mui/system";
 import ServiceWorkerWrapper from "./serviceworkerWrapper";
 import { ErrorBoundary } from "react-error-boundary";
 import { RegicideProvider, useRegicide } from "./features/regicide/RegicideContext";
-import { RegicideGame } from "./features/regicide/RegicideGame";
 import { Flip7Provider, useFlip7 } from "./features/flip7/Flip7Context";
-import { Flip7Game } from "./features/flip7/Flip7Game";
 import {
   ActiveGame,
   GAMES,
@@ -60,12 +58,29 @@ import { t, useLanguage } from "./app/language";
 /** The panel of the test version (/test/), loaded only there. */
 const TestLab = React.lazy(() => import("./features/testlab/TestLab"));
 
+/** Games with a screen of their own, loaded when they are opened. */
+const RegicideGame = React.lazy(() => import("./features/regicide/RegicideGame"));
+const Flip7Game = React.lazy(() => import("./features/flip7/Flip7Game"));
+
 /** The old address of Mordaunted (now its own site at /mordaunted/): the app forwards it. */
 const isOldMordauntedPath = () =>
   window.location.pathname.replace(/\/+$/, "") === "/yasatwar";
 
+/** Undo and redo, on either side of the + button. */
+const historyButton = {
+  position: "absolute",
+  zIndex: 2,
+  top: -15,
+  mx: "auto",
+  width: 45,
+  height: 45,
+  bgcolor: "#585858",
+  "&:disabled, &:hover, &:active, &:focus": { bgcolor: "#585858" },
+};
+
 function App() {
   const regicide = useRegicide();
+  const { lessMotion } = useAppSelector(selectSettings);
   const flip7 = useFlip7();
   const { activeGame, setActiveGame } = useGameSelection();
   const gameStatus = useSelector((state: RootState) => state.game.status);
@@ -89,15 +104,12 @@ function App() {
       ...scoreState.past,
       { playerscores: [...scoreState.present.playerscores] },
     ];
-    const results = computeGameResults(
-      trackerPlayers,
+    const scores = weightedScores(
+      trackerPlayers.map((player) => player.id),
       rounds,
       statsWeights,
     );
-    return results.reduce(
-      (best, r) => Math.max(best, r.weightedScore),
-      0,
-    );
+    return Math.max(0, ...scores.values());
   }, [
     isScoreTracker,
     scoreState.past,
@@ -149,10 +161,13 @@ function App() {
 
   return (
     <Stack
+      // A new screen starts at the top, not where the last one was scrolled to.
+      key={gameStatus}
       direction="column"
       alignItems="center"
+      className={lessMotion ? "less-motion" : undefined}
       sx={{
-        height: "100vh",
+        height: "100dvh",
         overflowY: "auto",
         bgcolor: "background.default",
         color: "text.primary",
@@ -164,6 +179,7 @@ function App() {
           <TestLab />
         </React.Suspense>
       )}
+      <React.Suspense fallback={null}>
       {regicide.open && (
         <RegicideGame
           onExit={() => {
@@ -180,6 +196,7 @@ function App() {
           }}
         />
       )}
+      </React.Suspense>
       {gameStatus === "started" && gameView === "classic" && (
         <img
           src={theme.palette.mode === "light" ? logolight : logo}
@@ -207,7 +224,7 @@ function App() {
         position="fixed"
         sx={{
           background: "#424242",
-          color: "primary",
+          color: "primary.light",
           top: "auto",
           bottom: 0,
         }}
@@ -226,29 +243,7 @@ function App() {
                 disabled={scoreState.past.length < 2}
                 onClick={() => dispatch(ActionCreators.undo())}
                 color="secondary"
-                sx={{
-                  ":disabled": {
-                    bgcolor: "#585858",
-                  },
-                  ":hover": {
-                    bgcolor: "#585858",
-                  },
-                  ":active": {
-                    bgcolor: "#585858",
-                  },
-                  ":focus": {
-                    bgcolor: "#585858",
-                  },
-                  bgcolor: "#585858",
-                  width: 45,
-                  height: 45,
-                  position: "absolute",
-                  zIndex: 2,
-                  top: -15,
-                  left: -110,
-                  right: 0,
-                  margin: "0 auto",
-                }}
+                sx={{ ...historyButton, left: -110, right: 0 }}
               >
                 <UndoIcon />
               </IconButton>
@@ -258,29 +253,7 @@ function App() {
                 disabled={scoreState.future.length === 0}
                 onClick={() => dispatch(ActionCreators.redo())}
                 color="secondary"
-                sx={{
-                  ":disabled": {
-                    bgcolor: "#585858",
-                  },
-                  ":hover": {
-                    bgcolor: "#585858",
-                  },
-                  ":active": {
-                    bgcolor: "#585858",
-                  },
-                  ":focus": {
-                    bgcolor: "#585858",
-                  },
-                  bgcolor: "#585858",
-                  width: 45,
-                  height: 45,
-                  position: "absolute",
-                  zIndex: 2,
-                  top: -15,
-                  left: 0,
-                  right: -110,
-                  margin: "0 auto",
-                }}
+                sx={{ ...historyButton, left: 0, right: -110 }}
               >
                 <RedoIcon />
               </IconButton>
@@ -313,11 +286,16 @@ export default function ToggleColorMode() {
   // Different colors for light and dark mode
   const theme = React.useMemo(() => {
     const def = GAMES[activeGame];
-    const primaryMain = mode === "light" ? def.lightColor : def.darkColor;
+    // Regicide is drawn for a dark background.
+    const shown = activeGame === "regicide" ? "dark" : mode;
     return createTheme({
       palette: {
-        mode,
-        primary: { main: primaryMain },
+        mode: shown,
+        primary: {
+          main: shown === "light" ? def.lightColor : def.darkColor,
+          // The bright one, for the dark bars of both modes.
+          light: def.darkColor,
+        },
         secondary: { main: "#f50057" },
       },
       ...(settings.lessMotion && { transitions: { create: () => "none" } }),
@@ -326,10 +304,7 @@ export default function ToggleColorMode() {
 
   // Customized Material Design Snackbar
 
-  const snackbarColor =
-    mode === "light"
-      ? GAMES[activeGame].lightColor
-      : GAMES[activeGame].darkColor;
+  const snackbarColor = GAMES[activeGame].darkColor;
   const StyledMaterialDesignContent = styled(MaterialDesignContent)(() => ({
     "&.notistack-MuiContent-info": {
       backgroundColor: snackbarColor,
@@ -340,7 +315,8 @@ export default function ToggleColorMode() {
   return (
     <ThemeProvider theme={theme}>
       <SnackbarProvider
-        maxSnack={3}
+        maxSnack={1}
+        classes={{ containerRoot: "above-bottom-bar" }}
         Components={{
           info: StyledMaterialDesignContent,
         }}

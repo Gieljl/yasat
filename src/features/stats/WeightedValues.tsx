@@ -1,84 +1,31 @@
 import * as React from "react";
-import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
-import { TransitionProps } from "@mui/material/transitions";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
-import { WeightTable } from "./WeightTable";
+import { FullScreenDialog } from "../../components/FullScreenDialog";
 import { t } from "../../app/language";
+import { WeightTable } from "./WeightTable";
 
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement;
-  },
-  ref: React.Ref<unknown>
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
-
-export function WeightedValuesScreen({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function WeightedValuesScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Dialog
-      fullScreen
-      open={open}
-      onClose={onClose}
-      TransitionComponent={Transition}
-    >
-      <AppBar
-        sx={{ background: "#424242", color: "primary.main", position: "relative" }}
-      >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="primary"
-            onClick={onClose}
-            aria-label={t("close")}
-          >
-            <CloseIcon />
-          </IconButton>
-          <Typography sx={{ ml: 1, flex: 1 }} variant="h6" component="div">
-            {t("Weighted values")}
-          </Typography>
-        </Toolbar>
-      </AppBar>
+    <FullScreenDialog open={open} onClose={onClose} title={t("Weighted values")}>
       <WeightTable />
-    </Dialog>
+    </FullScreenDialog>
   );
 }
 
 export function WeightedValuesDialog() {
   const [open, setOpen] = React.useState(false);
-
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
   return (
-    <div>
+    <>
       <IconButton
-        onClick={handleClickOpen}
+        onClick={() => setOpen(true)}
         aria-label={t("Weighted values")}
-        color="primary"
+        color="inherit"
         size="large"
       >
         <LiaBalanceScaleRightSolid />
       </IconButton>
-
-      <WeightedValuesScreen open={open} onClose={handleClose} />
-    </div>
+      <WeightedValuesScreen open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }

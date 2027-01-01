@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import { useSnackbar, closeSnackbar } from 'notistack';
+import { useSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
 import PlayingCard from './PlayingCard';
@@ -32,6 +32,7 @@ import {
   selectPlayRound,
   submitAction,
 } from './playSlice';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { HUMAN_NAME, eventText, shownName } from './playText';
 import { useBotDriver } from './useBotDriver';
 import { usePlayGameEnd } from './usePlayGameEnd';
@@ -65,6 +66,7 @@ export const PlayTable: React.FC = () => {
   useBotDriver();
   usePlayGameEnd();
 
+  const [leaving, setLeaving] = React.useState(false);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
   // --- Card-flight animations -------------------------------------------------
@@ -251,30 +253,6 @@ export const PlayTable: React.FC = () => {
     dispatch(submitAction({ type: 'declareYasat' }));
   };
 
-  const onClickLeaveGame = () => {
-    enqueueSnackbar(t('Leave the current game and return to the start screen?'), {
-      variant: 'warning',
-      persist: true,
-      action: (key) => (
-        <>
-          <Button
-            color="inherit"
-            onClick={() => {
-              dispatch(endGame());
-              dispatch(goHome());
-              closeSnackbar(key);
-            }}
-          >
-            {t('Yes')}
-          </Button>
-          <Button color="inherit" onClick={() => closeSnackbar(key)}>
-            {t('No')}
-          </Button>
-        </>
-      ),
-    });
-  };
-
   const opponents = round.players.filter((p) => p.id !== humanId);
 
   // Weighted score per player, computed exactly like PlayPlayerRanking /
@@ -321,12 +299,12 @@ export const PlayTable: React.FC = () => {
             </Button>
           </Tooltip>
           <Box sx={{ flex: 1 }} />
-          <Tooltip title={t('Leave game')}>
+          <Tooltip title={t('End Game')}>
             <IconButton
               size="small"
               sx={{ color: theme.palette.primary.main }}
-              onClick={onClickLeaveGame}
-              aria-label={t('Leave game')}
+              onClick={() => setLeaving(true)}
+              aria-label={t('End Game')}
             >
               <ExitToAppIcon />
             </IconButton>
@@ -552,6 +530,17 @@ export const PlayTable: React.FC = () => {
         ))}
       </Box>
 
+      <ConfirmDialog
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        onConfirm={() => {
+          dispatch(endGame());
+          dispatch(goHome());
+        }}
+        title={t('End this game?')}
+        text={t('The scores of this game are deleted.')}
+        action={t('End Game')}
+      />
       <AceChoiceDialog />
       <RoundEndDialog />
     </Box>

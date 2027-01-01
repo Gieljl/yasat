@@ -54,3 +54,11 @@
   }
 }
 
+.less-motion img {
+  animation: none;
+}
+
+/* Messages: clear of the bar at the bottom and the button that sticks out of it. */
+.above-bottom-bar {
+  bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+}

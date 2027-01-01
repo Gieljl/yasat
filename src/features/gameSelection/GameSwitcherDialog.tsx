@@ -8,6 +8,7 @@ import {
   IconButton,
   Stack,
   Typography,
+  useTheme,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import StyleIcon from "@mui/icons-material/Style";
@@ -15,6 +16,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import {
   ActiveGame,
   GAMES,
+  type GameDefinition,
   useGameSelection,
 } from "./gameSelectionContext";
 import { useRegicide } from "../regicide/RegicideContext";
@@ -38,6 +40,10 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
   const { activeGame, setActiveGame } = useGameSelection();
   const regicide = useRegicide();
   const flip7 = useFlip7();
+
+  const isLight = useTheme().palette.mode === "light";
+  const accent = (def: GameDefinition) => (isLight ? def.lightColor : def.darkColor);
+  const onAccent = isLight ? "#fff" : "#222";
 
   const pick = (game: ActiveGame) => {
     setActiveGame(game);
@@ -72,12 +78,12 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
                     justifyContent: "flex-start",
                     textTransform: "none",
                     p: 2,
-                    borderColor: def.darkColor,
-                    color: selected ? undefined : def.darkColor,
-                    bgcolor: selected ? def.darkColor : undefined,
+                    borderColor: accent(def),
+                    color: selected ? undefined : accent(def),
+                    bgcolor: selected ? accent(def) : undefined,
                     "&:hover": {
-                      bgcolor: selected ? def.darkColor : undefined,
-                      borderColor: def.darkColor,
+                      bgcolor: selected ? accent(def) : undefined,
+                      borderColor: accent(def),
                       opacity: 0.9,
                     },
                   }}
@@ -90,7 +96,7 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
                   >
                     <Box
                       sx={{
-                        color: selected ? "#222" : def.darkColor,
+                        color: selected ? onAccent : accent(def),
                         display: "flex",
                         alignItems: "center",
                       }}
@@ -100,21 +106,21 @@ export const GameSwitcherDialog: React.FC<Props> = ({ open, onClose }) => {
                     <Stack sx={{ flexGrow: 1, textAlign: "left" }}>
                       <Typography
                         variant="h6"
-                        sx={{ color: selected ? "#222" : def.darkColor }}
+                        sx={{ color: selected ? onAccent : accent(def) }}
                       >
                         {def.label}
                       </Typography>
                       <Typography
                         variant="caption"
                         sx={{
-                          color: selected ? "#222" : "text.secondary",
+                          color: selected ? onAccent : "text.secondary",
                         }}
                       >
                         {t(def.tagline)}
                       </Typography>
                     </Stack>
                     {selected && (
-                      <CheckCircleIcon sx={{ color: "#222" }} />
+                      <CheckCircleIcon sx={{ color: onAccent }} />
                     )}
                   </Stack>
                 </Button>

@@ -16,7 +16,7 @@ export function GameProgressIndicator({
   length,
 }: GameProgressIndicatorProps) {
   const modeLabel =
-    GAME_LENGTH_OPTIONS.find((o) => o.value === length)?.label ?? 'Classic';
+    GAME_LENGTH_OPTIONS.find((o) => o.value === length)?.label ?? 'Endless';
   const roundLabel =
     length === 'bo10'
       ? t('Round {round} / 10', { round: Math.min(roundsPlayed + 1, 10) })

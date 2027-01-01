@@ -82,8 +82,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 label={t("Game View")}
                 onChange={(event) => changeView(event.target.value as TrackerView)}
               >
-                <MenuItem value="classic">{t("Classic (Points and stats)")}</MenuItem>
-                <MenuItem value="new">{t("New (Weighted stats score)")}</MenuItem>
+                <MenuItem value="classic">{t("Points per round")}</MenuItem>
+                <MenuItem value="new">{t("Weighted score")}</MenuItem>
               </Select>
               {playing && game.type === "play" && (
                 <FormHelperText>

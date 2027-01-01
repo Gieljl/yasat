@@ -5,8 +5,6 @@
  */
 const nl = {
   // General
-  Yes: 'Ja',
-  No: 'Nee',
   Close: 'Sluiten',
   close: 'sluiten',
   Cancel: 'Annuleren',
@@ -18,9 +16,11 @@ const nl = {
   You: 'Jij',
 
   // Menu and settings
-  'New Game': 'Nieuw spel',
-  'Leave Game': 'Spel verlaten',
-  'Leave game': 'Spel verlaten',
+  Menu: 'Menu',
+  'End this game?': 'Dit spel stoppen?',
+  'The scores of this game are deleted.': 'De punten van dit spel worden gewist.',
+  'Start again with the same players?': 'Opnieuw beginnen met dezelfde spelers?',
+  'Start again': 'Opnieuw beginnen',
   Settings: 'Instellingen',
   Theme: 'Thema',
   System: 'Systeem',
@@ -29,8 +29,6 @@ const nl = {
   Sound: 'Geluid',
   'Fewer animations': 'Minder animaties',
   'Again with the same players': 'Opnieuw met dezelfde spelers',
-  'Start again with the same players? This deletes the scores.':
-    'Opnieuw beginnen met dezelfde spelers? Dit wist de punten.',
   'Light Mode': 'Lichte modus',
   'Dark Mode': 'Donkere modus',
   Refresh: 'Vernieuwen',
@@ -40,22 +38,13 @@ const nl = {
   'Leave test mode': 'Proefversie verlaten',
   'Test scenarios': "Scenario's testen",
   'About {game}': 'Over {game}',
-  'This will delete all data of the game in progress. Are you sure you want to proceed?':
-    'Dit wist alle gegevens van het lopende spel. Weet je het zeker?',
-  'Leave the current game and return to the start screen?':
-    'Het lopende spel verlaten en terug naar het beginscherm?',
   'Game View': 'Weergave',
-  Classic: 'Klassiek',
-  New: 'Nieuw',
-  'Classic (Points and stats)': 'Klassiek (punten en stats)',
-  'New (Weighted stats score)': 'Nieuw (gewogen score)',
   'Only for the score tracker, not for a game against bots.':
     'Alleen voor de scoretracker, niet voor een spel tegen bots.',
   'One of the most significant outfits in the card gaming scene!':
     'Een van de belangrijkste clubs in de kaartspelwereld!',
   'Built: {date}': 'Gebouwd: {date}',
   'Build: {version}': 'Versie: {version}',
-  Agree: 'Akkoord',
 
   // Update pop-up
   'New version available': 'Nieuwe versie beschikbaar',
@@ -78,6 +67,9 @@ const nl = {
   'Press your luck — first to 200.': 'Waag het erop: wie heeft het eerst 200?',
 
   // Starting a game
+  'Points per round': 'Punten per ronde',
+  'Weighted score': 'Gewogen score',
+  Endless: 'Eindeloos',
   'Add at least 2 players': 'Voeg minstens 2 spelers toe',
   'to start the game...': 'om te beginnen...',
   'Track points per round and round-by-round stats.': 'Houd de punten en stats per ronde bij.',
@@ -110,20 +102,20 @@ const nl = {
   'Color has to be unique! Use another color.': 'Deze kleur is al in gebruik. Kies een andere kleur.',
 
   // Score entry
+  "Enter everyone's points and tap Yasat for the player who called it.":
+    'Vul de punten in en tik op Yasat bij de Yasat-roeper.',
+  'Points of {name}': 'Punten van {name}',
+  'Save this round?': 'Deze ronde opslaan?',
+  'You undid {count} rounds. After saving you cannot bring them back.':
+    'Je hebt rondes ongedaan gemaakt ({count}). Na het opslaan kun je die niet meer terughalen.',
   'Enter round scores': 'Punten van de ronde',
   'Add round scores': 'Ronde invoeren',
-  'Yasat score should be 7 or less': 'Yasat roepen kan met 7 punten of minder',
   'Enter all scores': 'Vul alle punten in',
   'Scores must be whole numbers': 'Punten zijn hele getallen',
   'Scores must be at least 1 and cannot be higher than 44': 'Punten liggen tussen 1 en 44',
   'Select the player who called Yasat 🎉': 'Kies de Yasat-roeper 🎉',
   'Yasat player score should be 7 or less': 'De Yasat-roeper heeft 7 punten of minder',
-  'This will delete {count} rounds of redo "future". Are you sure you want to proceed?':
-    'Je hebt rondes ongedaan gemaakt. Die kun je hierna niet meer terughalen ({count}). Weet je het zeker?',
   'Scores updated!': 'Punten opgeslagen!',
-  'Scores not updated': 'Punten niet opgeslagen',
-  'Auto Yasat': 'Yasat-roeper automatisch',
-  'Select Yasat player 🎉': 'Kies de Yasat-roeper 🎉',
   Save: 'Opslaan',
   Points: 'Punten',
   Score: 'Score',
@@ -133,7 +125,6 @@ const nl = {
     'Het spel is afgelopen. Je kunt geen punten meer invoeren, wel de stats bekijken.',
 
   // Ranking and stats
-  History: 'Geschiedenis',
   'Rounds history': 'Gespeelde rondes',
   Statistics: 'Statistieken',
   'Weighted values': 'Gewichten',
@@ -161,6 +152,8 @@ const nl = {
   'Weighted Value': 'Gewicht',
 
   // Playing against the bots
+  'Fewer opponents': 'Minder tegenstanders',
+  'More opponents': 'Meer tegenstanders',
   'Opponents:': 'Tegenstanders:',
   'Difficulty:': 'Niveau:',
   'Length:': 'Duur:',
@@ -205,11 +198,8 @@ const nl = {
   'Discard contains duplicate cards.': 'Je gooit een kaart dubbel weg.',
   'Draw pile is empty.': 'De stapel is leeg.',
   'That card is not available to draw from the discard pile.': 'Die kaart kun je niet van de aflegstapel pakken.',
-  'Return to home': 'Terug naar het beginscherm',
-  'Back to table': 'Terug naar de tafel',
   Table: 'Tafel',
   'Play a round to see stats': 'Speel een ronde om stats te zien',
-  'No rounds yet': 'Nog geen rondes',
   'Game over! Winner: {name} — final score {score}.': 'Afgelopen! Winnaar: {name}, met een eindscore van {score}.',
   'Caller: {name}': 'Yasat-roeper: {name}',
   '(caller)': '(Yasat-roeper)',

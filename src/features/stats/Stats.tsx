@@ -175,7 +175,7 @@ export function StatsTable() {
             <TableCell sx={{ margin: 1 }}>
               <Stack direction="row" alignItems="center">
                 <Typography>Multi-owned </Typography>
-                <IconButton size="small" onClick={handleMOInfo} sx={{ ml: 1 }}>
+                <IconButton size="small" aria-label={t("About {game}", { game: "Multi-owned" })} onClick={handleMOInfo} sx={{ ml: 1 }}>
                   <InfoIcon fontSize="small" />
                 </IconButton>
               </Stack>
@@ -193,6 +193,7 @@ export function StatsTable() {
 
                 <IconButton
                   size="small"
+                  aria-label={t("About {game}", { game: "Lullify" })}
                   onClick={handleLullifyInfo}
                   sx={{ ml: 1 }}
                 >

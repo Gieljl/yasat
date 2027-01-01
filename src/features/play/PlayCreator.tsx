@@ -125,6 +125,7 @@ export const PlayCreator: React.FC = () => {
         <Typography>{t('Opponents:')}</Typography>
         <IconButton
           size="small"
+          aria-label={t('Fewer opponents')}
           onClick={() => setNumBots((n) => Math.max(1, n - 1))}
           disabled={numBots <= 1}
         >
@@ -135,6 +136,7 @@ export const PlayCreator: React.FC = () => {
         </Typography>
         <IconButton
           size="small"
+          aria-label={t('More opponents')}
           onClick={() => setNumBots((n) => Math.min(3, n + 1))}
           disabled={numBots >= 3}
         >

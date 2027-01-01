@@ -139,6 +139,7 @@ export function WeightTable() {
                     {row.statName === "Longest Streak" ? (
                       <IconButton
                         size="small"
+                        aria-label={t("About {game}", { game: t("Longest Streak") })}
                         onClick={handleStreakInfo}
                         sx={{ ml: 1 }}
                       >
@@ -157,6 +158,7 @@ export function WeightTable() {
                     >
                       <IconButton
                         color="primary"
+                        aria-label={`${row.statName} -1`}
                         onClick={() => handleDecrement(row.statName)}
                       >
                         <RemoveIcon />
@@ -164,6 +166,7 @@ export function WeightTable() {
                       <Typography>{row.weight}</Typography>
                       <IconButton
                         color="primary"
+                        aria-label={`${row.statName} +1`}
                         onClick={() => handleIncrement(row.statName)}
                       >
                         <AddIcon />

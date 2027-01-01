@@ -25,7 +25,7 @@ export const GAME_LENGTH_OPTIONS: readonly GameLengthOption[] = [
   },
   {
     value: 'classic',
-    label: 'Classic',
+    label: 'Endless',
     description: 'Infinite play. End the game manually from the menu.',
   },
 ];
