@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../../app/store';
+import type { Design } from '../../app/design';
 import type { GameLength } from '../game/gameLength';
 import type { Difficulty } from '../play/ai/botPolicy';
 import type { player } from '../players/playersSlice';
@@ -11,6 +12,7 @@ export type SavedPlayer = Omit<player, 'id'>;
 /** What stays the same from game to game. Leaving a game does not touch it. */
 export interface Settings {
   theme: ThemeChoice;
+  design: Design;
   sound: boolean;
   lessMotion: boolean;
   /** The last choices for a game in the score tracker and against the bots. */
@@ -24,6 +26,7 @@ export const MAX_SAVED_PLAYERS = 20;
 
 const initialState: Settings = {
   theme: 'dark',
+  design: 'classic',
   sound: true,
   lessMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   tracker: { view: 'new', length: 'classic' },

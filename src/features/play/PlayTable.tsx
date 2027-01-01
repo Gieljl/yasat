@@ -8,15 +8,17 @@ import {
   Tooltip,
   Typography,
   useTheme,
+  type SxProps,
+  type Theme,
 } from '@mui/material';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import { useSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
-import PlayingCard from './PlayingCard';
-import logo from '../../yasa7.png';
-import logolight from '../../yasa7_light.png';
+import { MINT, useIsNewDesign } from '../../app/design';
+import { Logo } from '../../components/Logo';
+import PlayingCard, { cardSize } from './PlayingCard';
 import { classifyDiscard, pickableFromDiscard } from './engine/combos';
 import { Card, handPoints, sortHand } from './engine/cards';
 import {
@@ -49,6 +51,7 @@ import { t } from '../../app/language';
 
 export const PlayTable: React.FC = () => {
   const theme = useTheme();
+  const isNew = useIsNewDesign();
   const dispatch = useAppDispatch();
   const { enqueueSnackbar } = useSnackbar();
   const round = useAppSelector(selectPlayRound);
@@ -280,16 +283,13 @@ export const PlayTable: React.FC = () => {
           left: 0,
           overflowX: 'visible',
           overflowY: 'hidden',
-          bgcolor: theme.palette.background.paper,
+          bgcolor: isNew ? 'background.default' : 'background.paper',
+          ...(isNew && { pb: 1, borderBottom: 1, borderColor: 'divider' }),
           '&::-webkit-scrollbar': { display: 'none' },
         }}
       >
         <Stack direction="row" mt={1} alignItems="center" spacing={1} sx={{ pl: 1, pr: 1, flex: 1 }}>
-          <img
-            src={theme.palette.mode === 'light' ? logolight : logo}
-            className="App-logo-small"
-            alt="logo"
-          />
+          <Logo size="small" />
           <Tooltip title={t('Show weighted stats view')}>
             <Button
               size="small"
@@ -315,7 +315,7 @@ export const PlayTable: React.FC = () => {
         </Stack>
       </Stack>
 
-      <Box sx={{ height: 64 }} />
+      <Box sx={{ height: isNew ? 76 : 64 }} />
 
       {/* Opponents row */}
       <Stack
@@ -356,8 +356,10 @@ export const PlayTable: React.FC = () => {
                 opponentRefs.current[p.id] = el;
               }}
             >
-              {p.hand.map((c) => (
-                <PlayingCard key={c.id} faceDown size="sm" />
+              {p.hand.map((c, i) => (
+                <FannedCard key={c.id} index={i} count={p.hand.length} degrees={isNew ? 9 : 0}>
+                  <PlayingCard faceDown size="sm" />
+                </FannedCard>
               ))}
             </Stack>
             <Typography variant="caption" color="text.secondary">
@@ -380,7 +382,7 @@ export const PlayTable: React.FC = () => {
               />
             </span>
           </Tooltip>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ mt: isNew ? 0.75 : 0 }}>
             {t('deck {count}', { count: round.drawPile.length })}
           </Typography>
         </Stack>
@@ -388,7 +390,7 @@ export const PlayTable: React.FC = () => {
         <Stack alignItems="center" ref={discardRef}>
           <Stack direction="row" spacing={pickable.size > 1 ? 0.5 : -1.5}>
             {topPly.length === 0 ? (
-              <Box sx={{ width: 62, height: 88 }} />
+              <Box sx={{ width: cardSize('md', isNew).w, height: cardSize('md', isNew).h }} />
             ) : (
               topPly.map((c) => {
                 const isPickable = pickable.has(c.id) && isMyTurn && canDiscard;
@@ -407,7 +409,7 @@ export const PlayTable: React.FC = () => {
               })
             )}
           </Stack>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ mt: isNew ? 0.75 : 0 }}>
             {topPly.length > 1 ? t('discard · tap a glowing card to take it') : t('discard')}
           </Typography>
         </Stack>
@@ -455,28 +457,36 @@ export const PlayTable: React.FC = () => {
 
         <Stack
           direction="row"
-          spacing={1}
-          flexWrap="wrap"
+          spacing={isNew ? -1 : 1}
+          flexWrap={isNew ? 'nowrap' : 'wrap'}
           justifyContent="center"
-          useFlexGap
-          sx={{ pt: 1 }}
+          useFlexGap={!isNew}
+          sx={isNew ? { pt: 2.5, pb: 2 } : { pt: 1 }}
           ref={humanHandRef}
         >
-          {sortHand(humanHand).map((c) => (
-            <PlayingCard
-              key={c.id}
-              card={c}
-              size="md"
-              selected={selected.has(c.id)}
-              onClick={() => toggleCard(c.id)}
-              disabled={!isMyTurn}
-            />
+          {sortHand(humanHand).map((c, i) => (
+            <FannedCard key={c.id} index={i} count={humanHand.length} degrees={isNew ? 6 : 0}>
+              <PlayingCard
+                card={c}
+                size={isNew ? 'lg' : 'md'}
+                selected={selected.has(c.id)}
+                onClick={() => toggleCard(c.id)}
+                disabled={!isMyTurn}
+              />
+            </FannedCard>
           ))}
         </Stack>
 
-        <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="center"
+          flexWrap={isNew ? 'nowrap' : 'wrap'}
+          useFlexGap
+          sx={isNew ? barButtons : { mt: 2 }}
+        >
           <Button
-            variant="contained"
+            variant={isNew ? 'outlined' : 'contained'}
             size="small"
             disabled={!canDiscard}
             onClick={drawFromDeck}
@@ -559,6 +569,51 @@ export const PlayTable: React.FC = () => {
   );
 };
 
+/** In the new design the buttons of your turn are in the bar at the bottom, beside the menu. */
+const barButtons: SxProps<Theme> = {
+  position: 'fixed',
+  bottom: 0,
+  left: 64,
+  right: 0,
+  height: 64,
+  px: 1.5,
+  alignItems: 'center',
+  zIndex: (theme) => theme.zIndex.appBar + 1,
+  '& > *': { flex: 1, maxWidth: 240, height: 48, lineHeight: 1.15 },
+  '& .MuiButton-outlined, & .MuiButton-outlined:hover': { color: MINT, borderColor: 'currentColor' },
+  '& .Mui-disabled, & .MuiButton-outlined.Mui-disabled': {
+    color: 'rgba(255,255,255,.5)',
+    borderColor: 'rgba(255,255,255,.3)',
+  },
+  '& .MuiButton-contained.Mui-disabled': {
+    color: 'rgba(255,255,255,.5)',
+    bgcolor: 'rgba(255,255,255,.14)',
+  },
+};
+
+interface FannedCardProps {
+  index: number;
+  count: number;
+  /** Between one card and the next. 0: in a straight row. */
+  degrees: number;
+  children: React.ReactElement;
+}
+
+/** A card in a hand that is held as a fan. */
+const FannedCard: React.FC<FannedCardProps> = ({ index, count, degrees, children }) => {
+  if (!degrees) return children;
+  const fromMiddle = index - (count - 1) / 2;
+  return (
+    <Box
+      sx={{
+        transform: `rotate(${fromMiddle * degrees}deg) translateY(${fromMiddle ** 2 * (degrees > 6 ? 2 : 4)}px)`,
+      }}
+    >
+      {children}
+    </Box>
+  );
+};
+
 interface FlyerCardProps {
   flyer: {
     id: string;
@@ -572,11 +627,9 @@ interface FlyerCardProps {
   };
 }
 
-// Card width/height for size="md", as defined in PlayingCard.tsx.
-const FLYER_W = 62;
-const FLYER_H = 88;
 
 const FlyerCard: React.FC<FlyerCardProps> = ({ flyer }) => {
+  const { w, h } = cardSize('md', useIsNewDesign());
   const [arrived, setArrived] = React.useState(false);
   React.useLayoutEffect(() => {
     // Trigger transition on the next paint frame.
@@ -591,7 +644,7 @@ const FlyerCard: React.FC<FlyerCardProps> = ({ flyer }) => {
         position: 'absolute',
         left: 0,
         top: 0,
-        transform: `translate(${x - FLYER_W / 2}px, ${y - FLYER_H / 2}px)`,
+        transform: `translate(${x - w / 2}px, ${y - h / 2}px)`,
         transition: `transform 600ms cubic-bezier(.4,.9,.3,1) ${flyer.delay}ms, opacity 200ms ease-out ${flyer.delay + 500}ms`,
         opacity: arrived ? 0 : 1,
         willChange: 'transform, opacity',

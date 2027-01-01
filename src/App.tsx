@@ -1,6 +1,4 @@
 import React from "react";
-import logo from "./yasa7.png";
-import logolight from "./yasa7_light.png";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { StatsFullScreenDialog } from "./features/stats/StatsDialog";
 import { ScoreEntryDialog } from "./features/rounds/scoreEntryDialog";
@@ -41,7 +39,8 @@ import { selectPlayers } from "./features/players/playersSlice";
 import { selectStatsWeight } from "./features/stats/statsSlice";
 import { weightedScores } from "./features/game/gameResults";
 import { enqueueSnackbar } from "notistack";
-import { useTheme } from "@mui/system";
+import { Logo } from "./components/Logo";
+import { barColor, newDesignTheme, tableCloth, useIsNewDesign } from "./app/design";
 import ServiceWorkerWrapper from "./serviceworkerWrapper";
 import { ErrorBoundary } from "react-error-boundary";
 import { RegicideProvider, useRegicide } from "./features/regicide/RegicideContext";
@@ -78,6 +77,14 @@ const historyButton = {
   "&:disabled, &:hover, &:active, &:focus": { bgcolor: "#585858" },
 };
 
+/** In the new design they lie in the bar. */
+const flatHistoryButton = {
+  top: 9,
+  bgcolor: "transparent",
+  "&:disabled": { bgcolor: "transparent", color: "rgba(255,255,255,.35)" },
+  "&:hover, &:active, &:focus": { bgcolor: "rgba(255,255,255,.1)" },
+};
+
 function App() {
   const regicide = useRegicide();
   const { lessMotion } = useAppSelector(selectSettings);
@@ -91,7 +98,7 @@ function App() {
   const gameLength = useAppSelector(selectGameLength);
   const trackerPlayers = useAppSelector(selectPlayers);
   const statsWeights = useAppSelector(selectStatsWeight);
-  const theme = useTheme();
+  const isNew = useIsNewDesign();
 
   // Score tracker: when the configured game length is reached, show
   // a one-time toast when the threshold transitions from not-met to met.
@@ -166,12 +173,15 @@ function App() {
       direction="column"
       alignItems="center"
       className={lessMotion ? "less-motion" : undefined}
-      sx={{
-        height: "100dvh",
-        overflowY: "auto",
-        bgcolor: "background.default",
-        color: "text.primary",
-      }}
+      sx={[
+        {
+          height: "100dvh",
+          overflowY: "auto",
+          bgcolor: "background.default",
+          color: "text.primary",
+        },
+        tableCloth,
+      ]}
     >
       <ServiceWorkerWrapper />
       {isTestMode && (
@@ -198,11 +208,7 @@ function App() {
       )}
       </React.Suspense>
       {gameStatus === "started" && gameView === "classic" && (
-        <img
-          src={theme.palette.mode === "light" ? logolight : logo}
-          className="App-logo"
-          alt="logo"
-        />
+        <Logo size="medium" />
       )}
 
       {gameStatus === "home" && <HomePage />}
@@ -223,13 +229,13 @@ function App() {
       <AppBar
         position="fixed"
         sx={{
-          background: "#424242",
+          background: barColor,
           color: "primary.light",
           top: "auto",
           bottom: 0,
         }}
       >
-        <Toolbar>
+        <Toolbar sx={isNew ? { "&&": { minHeight: 64 } } : undefined}>
           <Menu />
           
           {gameView !== "play" && gameType !== "play" && (
@@ -242,8 +248,8 @@ function App() {
                 aria-label={t("Undo")}
                 disabled={scoreState.past.length < 2}
                 onClick={() => dispatch(ActionCreators.undo())}
-                color="secondary"
-                sx={{ ...historyButton, left: -110, right: 0 }}
+                color={isNew ? "inherit" : "secondary"}
+                sx={{ ...historyButton, ...(isNew && flatHistoryButton), left: isNew ? -140 : -110, right: 0 }}
               >
                 <UndoIcon />
               </IconButton>
@@ -252,8 +258,8 @@ function App() {
                 aria-label={t("Redo")}
                 disabled={scoreState.future.length === 0}
                 onClick={() => dispatch(ActionCreators.redo())}
-                color="secondary"
-                sx={{ ...historyButton, left: 0, right: -110 }}
+                color={isNew ? "inherit" : "secondary"}
+                sx={{ ...historyButton, ...(isNew && flatHistoryButton), left: 0, right: isNew ? -140 : -110 }}
               >
                 <RedoIcon />
               </IconButton>
@@ -288,6 +294,10 @@ export default function ToggleColorMode() {
     const def = GAMES[activeGame];
     // Regicide is drawn for a dark background.
     const shown = activeGame === "regicide" ? "dark" : mode;
+    const motion = settings.lessMotion && { transitions: { create: () => "none" } };
+    if (settings.design === "new" && activeGame === "yasat") {
+      return newDesignTheme(shown, { ...motion });
+    }
     return createTheme({
       palette: {
         mode: shown,
@@ -298,9 +308,9 @@ export default function ToggleColorMode() {
         },
         secondary: { main: "#f50057" },
       },
-      ...(settings.lessMotion && { transitions: { create: () => "none" } }),
+      ...motion,
     });
-  }, [mode, activeGame, settings.lessMotion]);
+  }, [mode, activeGame, settings.lessMotion, settings.design]);
 
   // Customized Material Design Snackbar
 

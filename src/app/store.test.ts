@@ -42,3 +42,9 @@ it('clears the log of a play game in the migration to v8', () => {
   expect(migrations[8]({ play }).play).toEqual({ seating: ['a'], log: [] });
   expect(migrations[8]({ players: [] })).toEqual({ players: [] });
 });
+
+it('keeps the classic design, and the other settings, in the migration to v9', () => {
+  const settings = { theme: 'light', sound: false };
+  expect(migrations[9]({ settings }).settings).toEqual({ ...settings, design: 'classic' });
+  expect(migrations[9]({ players: [] })).toEqual({ players: [] });
+});

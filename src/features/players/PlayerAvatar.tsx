@@ -1,5 +1,6 @@
 import { Avatar } from "@mui/material";
 import { getContrastRatio } from "@mui/material/styles";
+import { useIsNewDesign } from "../../app/design";
 import { shortName } from "./shortName";
 
 const DARK = "#212121";
@@ -23,6 +24,8 @@ export function PlayerAvatar({
   size?: number;
 }) {
   const text = shortName(name);
+  // The letters of the new design are wider.
+  const room = useIsNewDesign() ? 1.25 : 1.45;
   return (
     <Avatar
       role="img"
@@ -35,7 +38,7 @@ export function PlayerAvatar({
         color: textOn(color),
         bgcolor: color,
         // As large as the name allows.
-        fontSize: size * Math.min(0.42, 1.45 / Math.max(1, text.length)),
+        fontSize: size * Math.min(0.42, room / Math.max(1, text.length)),
         fontWeight: 700,
         letterSpacing: "-0.02em",
         whiteSpace: "nowrap",

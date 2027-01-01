@@ -8,7 +8,6 @@ import {
   Select,
   SelectChangeEvent,
   Box,
-  useTheme,
   Typography,
 } from "@mui/material";
 import React, { useState } from "react";
@@ -21,9 +20,9 @@ import { startGame, setGameView, goHome, setGameLength } from "./gameSlice";
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from "./gameLength";
 import HomeIcon from "@mui/icons-material/Home";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import logo from "../../yasa7.png";
-import logolight from "../../yasa7_light.png";
 import "../../App.css";
+import { Logo } from "../../components/Logo";
+import { useIsNewDesign } from "../../app/design";
 import { SavedPlayers } from "../players/SavedPlayers";
 import {
   changeSettings,
@@ -35,7 +34,7 @@ import { AddPlayerDialog } from "../players/AddPlayerDialog";
 import { t } from "../../app/language";
 
 export const GameCreator = () => {
-  const theme = useTheme();
+  const isNew = useIsNewDesign();
   const dispatch = useAppDispatch();
   const players = useAppSelector(selectPlayers);
   const { tracker } = useAppSelector(selectSettings);
@@ -57,11 +56,7 @@ export const GameCreator = () => {
         <ArrowBackIcon />
       </IconButton>
       <Box mt={2.5} mb={-2}>
-        <img
-          src={theme.palette.mode === "light" ? logolight : logo}
-          className="App-logo-small"
-          alt="logo"
-        />
+        <Logo size="small" />
       </Box>
 
       <Stack
@@ -73,6 +68,16 @@ export const GameCreator = () => {
           width: "200px",
           // Clear of the bar at the bottom.
           pb: 12,
+          // On one big card.
+          ...(isNew && {
+            width: "min(340px, 90vw)",
+            boxSizing: "border-box",
+            flexShrink: 0,
+            bgcolor: "background.paper",
+            borderRadius: 2,
+            py: 4,
+            mb: 13,
+          }),
         }}
       >
         <Typography variant="h6" color="primary">

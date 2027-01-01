@@ -7,7 +7,6 @@ import {
   Select,
   Stack,
   Typography,
-  useTheme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
@@ -19,9 +18,9 @@ import { changeSettings, selectSettings } from '../settings/settingsSlice';
 import { initGame } from './playSlice';
 import { HUMAN_NAME } from './playText';
 import type { Difficulty } from './ai/botPolicy';
-import logo from '../../yasa7.png';
-import logolight from '../../yasa7_light.png';
 import '../../App.css';
+import { Logo } from '../../components/Logo';
+import { useIsNewDesign } from '../../app/design';
 import { t, type Text } from '../../app/language';
 
 const BOT_NAMES = [
@@ -59,7 +58,7 @@ function shuffled<T>(arr: readonly T[]): T[] {
 
 export const PlayCreator: React.FC = () => {
   const dispatch = useAppDispatch();
-  const theme = useTheme();
+  const isNew = useIsNewDesign();
   const { bots } = useAppSelector(selectSettings);
   const [numBots, setNumBots] = React.useState(bots.count);
   const [difficulty, setDifficulty] = React.useState<Difficulty>(bots.difficulty);
@@ -105,17 +104,31 @@ export const PlayCreator: React.FC = () => {
         <ArrowBackIcon />
       </IconButton>
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2.5, mb: -2 }}>
-        <img
-          src={theme.palette.mode === 'light' ? logolight : logo}
-          className="App-logo-small"
-          alt="logo"
-        />
+        <Logo size="small" />
       </Box>
       <Stack
         direction="column"
         alignItems="center"
         spacing={3}
-        sx={{ width: '100%', pt: 4, pb: 10, maxWidth: 360, mx: 'auto', px: 2 }}
+        sx={{
+          width: '100%',
+          pt: 4,
+          pb: 10,
+          maxWidth: 360,
+          mx: 'auto',
+          px: 2,
+          // On one big card.
+          ...(isNew && {
+            width: 'min(360px, 92vw)',
+            boxSizing: 'border-box',
+            flexShrink: 0,
+            bgcolor: 'background.paper',
+            borderRadius: 2,
+            pb: 4,
+            mt: 5,
+            mb: 12,
+          }),
+        }}
       >
       <Typography variant="h6" color="primary">
         {t('Play vs. AI')}

@@ -39,7 +39,8 @@ interface Props {
   showLastRound: boolean;
 }
 
-export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props) {
+/** What a player did, as chips: in the whole game or in the last round. */
+export function PlayerStats({ row, showLastRound }: Pick<Props, "row" | "showLastRound">) {
   const weights = useAppSelector(selectStatsWeight);
   const weightOf = (name: string) => weights.find((w) => w.statName === name)?.weight ?? 0;
   const { lastRound, streak } = row;
@@ -50,15 +51,6 @@ export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props
       : streak === 0 && lastRound.previousStreak > 0
         ? t("Ended")
         : null;
-
-  const value = (label: string, chip: React.ReactNode) => (
-    <Stack alignItems="center" spacing={1}>
-      <Typography sx={{ fontSize: 12 }} color="text.secondary">
-        {label}
-      </Typography>
-      {chip}
-    </Stack>
-  );
 
   const tooltip = (title: string, child: React.ReactElement) => (
     <Tooltip
@@ -116,6 +108,44 @@ export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props
   };
 
   return (
+    <>
+      {showLastRound && (
+        <>
+          <Chip label={signed(lastRound.score)} size="small" />
+          <Chip
+            label={signed(lastRound.weightedScore)}
+            size="small"
+            color="primary"
+            sx={{ ml: 1 }}
+          />
+          {streakChange && (
+            <Chip
+              icon={<FaFire size="14px" />}
+              size="small"
+              label={streakChange}
+              sx={{ ml: 1 }}
+            />
+          )}
+        </>
+      )}
+      {stats.map(statChip)}
+    </>
+  );
+}
+
+export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props) {
+  const { streak } = row;
+
+  const value = (label: string, chip: React.ReactNode) => (
+    <Stack alignItems="center" spacing={1}>
+      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+        {label}
+      </Typography>
+      {chip}
+    </Stack>
+  );
+
+  return (
     <Card elevation={2} sx={{ width: "100%" }}>
       <CardContent>
         <Stack
@@ -134,33 +164,14 @@ export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props
             )}
         </Stack>
 
-        {showStats && (showLastRound || stats.length > 0) && (
+        {showStats && (showLastRound || row.stats.length > 0) && (
           <>
             <Divider sx={{ mt: 2, mb: 1 }}>
               <Typography sx={{ fontSize: 10 }} color="text.secondary">
                 {showLastRound ? t("Round breakdown") : t("Game stats")}
               </Typography>
             </Divider>
-            {showLastRound && (
-              <>
-                <Chip label={signed(lastRound.score)} size="small" />
-                <Chip
-                  label={signed(lastRound.weightedScore)}
-                  size="small"
-                  color="primary"
-                  sx={{ ml: 1 }}
-                />
-                {streakChange && (
-                  <Chip
-                    icon={<FaFire size="14px" />}
-                    size="small"
-                    label={streakChange}
-                    sx={{ ml: 1 }}
-                  />
-                )}
-              </>
-            )}
-            {stats.map(statChip)}
+            <PlayerStats row={row} showLastRound={showLastRound} />
           </>
         )}
       </CardContent>

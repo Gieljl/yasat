@@ -4,7 +4,6 @@ import {
   Button,
   Stack,
   Typography,
-  useTheme,
 } from "@mui/material";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
@@ -12,8 +11,6 @@ import ScoreboardIcon from "@mui/icons-material/Scoreboard";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useAppDispatch } from "../../app/hooks";
 import { setGameType, startNewGame } from "./gameSlice";
-import logo from "../../yasa7.png";
-import logolight from "../../yasa7_light.png";
 import "../../App.css";
 import { RulesDialog } from "./RulesDialog";
 import { GameSwitcherDialog } from "../gameSelection/GameSwitcherDialog";
@@ -21,10 +18,13 @@ import {
   GAMES,
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
+import { Logo } from "../../components/Logo";
+import { INK, MINT, useIsNewDesign } from "../../app/design";
+import { DesignSwitch } from "../settings/DesignSwitch";
 import { t } from "../../app/language";
 
 export const HomePage: React.FC = () => {
-  const theme = useTheme();
+  const isNew = useIsNewDesign();
   const dispatch = useAppDispatch();
   const [rulesOpen, setRulesOpen] = React.useState(false);
   const [switcherOpen, setSwitcherOpen] = React.useState(false);
@@ -36,6 +36,78 @@ export const HomePage: React.FC = () => {
     dispatch(startNewGame());
   };
 
+  const dialogs = (
+    <>
+      <GameSwitcherDialog open={switcherOpen} onClose={() => setSwitcherOpen(false)} />
+      <RulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
+    </>
+  );
+
+  if (isNew) {
+    const mode = (title: string, text: string, onClick: () => void, colors: object) => (
+      <Button
+        onClick={onClick}
+        sx={{
+          ...colors,
+          "&:hover": colors,
+          display: "block",
+          textAlign: "left",
+          px: 2.5,
+          py: 1.5,
+          lineHeight: 1.35,
+        }}
+      >
+        <Box component="span" sx={{ display: "block", fontSize: 21 }}>
+          {title}
+        </Box>
+        <Box component="span" sx={{ display: "block", fontSize: 15, fontWeight: 400 }}>
+          {text}
+        </Box>
+      </Button>
+    );
+    return (
+      <Stack
+        sx={{
+          flex: "1 0 auto",
+          width: "100%",
+          maxWidth: 460,
+          boxSizing: "border-box",
+          px: 2,
+          // Clear of the bar at the bottom.
+          pb: "80px",
+        }}
+      >
+        <Box sx={{ flex: 1, display: "grid", placeItems: "center", minHeight: 210 }}>
+          <Logo size="big" />
+        </Box>
+        <Box sx={{ mb: 1.5 }}>
+          <DesignSwitch />
+        </Box>
+        <Stack spacing={1.25}>
+          {mode(
+            t("Score Tracker"),
+            t("For in-person games. Tap scores as you play."),
+            () => choose("unranked"),
+            { bgcolor: "#fff", color: INK }
+          )}
+          {mode(t("Play vs. AI"), t("Live card game against bots."), () => choose("play"), {
+            bgcolor: INK,
+            color: MINT,
+          })}
+          <Stack direction="row" spacing={1.25} sx={{ "& > *": { flex: 1, minHeight: 50 } }}>
+            <Button variant="outlined" onClick={() => setRulesOpen(true)}>
+              {t("Rules")}
+            </Button>
+            <Button variant="outlined" onClick={() => setSwitcherOpen(true)}>
+              {t("Switch game")}
+            </Button>
+          </Stack>
+        </Stack>
+        {dialogs}
+      </Stack>
+    );
+  }
+
   return (
     <Stack
       direction="column"
@@ -44,12 +116,10 @@ export const HomePage: React.FC = () => {
       sx={{ width: "100%", pt: 5, pb: 10 }}
     >
       <Box mt={2}>
-        <img
-          src={theme.palette.mode === "light" ? logolight : logo}
-          className="App-logo-big"
-          alt="logo"
-        />
+        <Logo size="big" />
       </Box>
+
+      <DesignSwitch />
 
       <Typography variant="h5" sx={{ color: "primary.main" }}>
         {t("Choose a game mode")}
@@ -105,12 +175,7 @@ export const HomePage: React.FC = () => {
         </Button>
       </Stack>
 
-      <GameSwitcherDialog
-        open={switcherOpen}
-        onClose={() => setSwitcherOpen(false)}
-      />
-
-      <RulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
+      {dialogs}
     </Stack>
   );
 };
