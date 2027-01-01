@@ -6,6 +6,7 @@ import { t } from "../../app/language";
 import { PokerChip } from "../../components/PokerChip";
 import type { RankingRow } from "../game/gameResults";
 import { PlayerStats } from "./PlayerScoreCard";
+import { cardBackground, useCardLook } from "./cardLook";
 import { textOn } from "./playerColors";
 import type { player } from "./playersSlice";
 import { pointsColor } from "./pointsColor";
@@ -34,6 +35,7 @@ const OVERLAP = 20;
  */
 export function PlayerCard(props: Props) {
   const { player, row, first, last, open, onToggle, showLastRound } = props;
+  const look = useCardLook();
   const hasStats = showLastRound || row.stats.length > 0;
   const chipSize = first ? 78 : 56;
   return (
@@ -42,7 +44,7 @@ export function PlayerCard(props: Props) {
         sx={{
           position: "relative",
           flexShrink: 0,
-          bgcolor: "#fff",
+          background: cardBackground(look.fill, player.color),
           color: INK,
           fontFamily: SERIF,
           border: `1px solid ${INK}`,
@@ -52,7 +54,7 @@ export function PlayerCard(props: Props) {
             content: '""',
             position: "absolute",
             inset: "6px",
-            border: `2px solid ${player.color}`,
+            border: `2px solid ${look.line === "white" ? "#fff" : player.color}`,
             borderRadius: "10px",
             pointerEvents: "none",
           },
