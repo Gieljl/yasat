@@ -23,6 +23,7 @@ import Circle from "@uiw/react-color-circle";
 import Wheel from "@uiw/react-color-wheel";
 import { hsvaToHex } from "@uiw/color-convert";
 import { PlayerList } from "./Players";
+import { PLAYER_COLORS } from "./playerColors";
 import { selectPlayers } from "./playersSlice";
 import { enqueueSnackbar } from "notistack";
 import { t } from "../../app/language";
@@ -176,17 +177,7 @@ export function AddPlayerDialog() {
               <Stack direction={"row"}>
                 <Stack width={150}>
                   <Circle
-                    colors={[
-                      "#F44E3B",
-                      "#FE9200",
-                      "#FCDC00",
-                      "#6495ED",
-                      "#673AB7",
-                      "#F60AF2",
-                      "#37D67A",
-                      "#F47373",
-                      "#B3E1D8",
-                    ]}
+                    colors={PLAYER_COLORS}
                     color={hex}
                     onChange={(color) => {
                       setHex(color.hex);

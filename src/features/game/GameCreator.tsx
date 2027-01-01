@@ -24,6 +24,13 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import logo from "../../yasa7.png";
 import logolight from "../../yasa7_light.png";
 import "../../App.css";
+import { SavedPlayers } from "../players/SavedPlayers";
+import {
+  changeSettings,
+  savePlayers,
+  selectSettings,
+  type TrackerView,
+} from "../settings/settingsSlice";
 import { AddPlayerDialog } from "../players/AddPlayerDialog";
 import { t } from "../../app/language";
 
@@ -31,11 +38,12 @@ export const GameCreator = () => {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const players = useAppSelector(selectPlayers);
-  const [gameView, setGameViewState] = useState("new");
-  const [length, setLength] = useState<GameLength>("classic");
+  const { tracker } = useAppSelector(selectSettings);
+  const [gameView, setGameViewState] = useState<TrackerView>(tracker.view);
+  const [length, setLength] = useState<GameLength>(tracker.length);
 
   const handleChange = (event: SelectChangeEvent) => {
-    setGameViewState(event.target.value);
+    setGameViewState(event.target.value as TrackerView);
   };
 
   return (
@@ -92,6 +100,7 @@ export const GameCreator = () => {
         )}
 
         <AddPlayerDialog />
+        <SavedPlayers />
         <FormControl required>
           <InputLabel id="demo-simple-select-required-label">
             {t("Game View")}
@@ -149,15 +158,17 @@ export const GameCreator = () => {
         </Typography>
 
         <Button
-          disabled={players.length < 2 || gameView.length === 0}
+          disabled={players.length < 2}
           variant="contained"
-          onClick={() =>
-            dispatch(ActionCreators.clearHistory()) &&
-            dispatch(startGame()) &&
-            dispatch(setStartScores(players)) &&
-            dispatch(setGameView(gameView as "classic" | "new")) &&
-            dispatch(setGameLength(length))
-          }
+          onClick={() => {
+            dispatch(savePlayers(players));
+            dispatch(changeSettings({ tracker: { view: gameView, length } }));
+            dispatch(ActionCreators.clearHistory());
+            dispatch(startGame());
+            dispatch(setStartScores(players));
+            dispatch(setGameView(gameView));
+            dispatch(setGameLength(length));
+          }}
           sx={{
             height: "50px",
             width: "150px",

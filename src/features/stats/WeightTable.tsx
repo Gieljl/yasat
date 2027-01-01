@@ -98,11 +98,11 @@ export function WeightTable() {
   return (
     <>
       <FormControl sx={{ margin: 3 }} required>
-        <InputLabel id="demo-simple-select-required-label">
+        <InputLabel id="weights-label">
           {t("Game Type")}
         </InputLabel>
         <Select
-          labelId="simple-select-required-label"
+          labelId="weights-label"
           id="simple-select-required"
           value={gameType}
           label={t("Game Type")}
