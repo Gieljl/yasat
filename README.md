@@ -1,6 +1,6 @@
 # YASAT — Yet Another Score App Tool
 
-A Progressive Web App (PWA) for the Yasat card game, built with React and TypeScript. Everything runs locally in the browser — there is no backend, login or database.
+A Progressive Web App (PWA) for the Yasat card game, built with React and TypeScript. Games run and are kept in the browser, and there is no login. Only the figures for the [statistics page](#statistics) go to a small server.
 
 Two modes:
 
@@ -62,6 +62,22 @@ Type-checks, then outputs an optimized bundle (and `service-worker.js`) to `buil
 
 PostHog is enabled only when `REACT_APP_POSTHOG_KEY` is set at build time. In CI it comes from the `REACT_APP_POSTHOG_KEY` repository secret; locally you can put it in `.env.local` (git-ignored). The key is never committed.
 
+### Statistics
+
+`/stats/` shows how many games are played and from which countries; also games per day, how long they last and how players do against the bots. It works like the one of Mordaunted. The page is public but linked from nowhere; the figures need the statistics token.
+
+- **Server**: `server/`, a Cloudflare Worker with one Durable Object (SQLite). `GET /stats` answers only with `Authorization: Bearer <STATS_TOKEN>`. Anyone can send a report (`POST /stats/game`), so the server checks every field and takes at most 60 an hour from one address, of which it keeps only a hash, in memory.
+- **What is sent** (`src/app/gameReport.ts`): when a game begins and when it is over, its kind, level, length, number of players, rounds and playing time. No names and no scores. Nothing is sent in test mode, or without a connection: such a game counts when its end is reported, or not at all. Regicide and Flip 7 are not counted.
+- **What is kept**: a row per game with the country Cloudflare gives (never the address). Nothing that tells who played.
+- **Try it**: test mode → Games under way → Statistics shows the page with made-up figures. With a real server: put `STATS_TOKEN=<32 characters or more>` in `server/.dev.vars`, run `yarn --cwd server dev`, and `REACT_APP_STATS_SERVER=http://localhost:8787 yarn start`.
+
+To set it up, in the GitHub repository under Settings → Secrets and variables → Actions:
+
+1. Secrets `CLOUDFLARE_API_TOKEN` (made with the *Edit Cloudflare Workers* template) and `CLOUDFLARE_ACCOUNT_ID`.
+2. Secret `STATS_TOKEN`: the output of `node server/scripts/stats-token.mjs`, or any random password of at least 32 characters. Keep it in your password manager: the page asks for it.
+3. Run the workflow *Deploy the statistics server*. Its log shows the address of the worker, `https://yasat.<account>.workers.dev`.
+4. Variable `STATS_SERVER_URL` with that address. Then run *Test and Deploy to GitHub Pages*: the address is built into the site. Until then no games are counted.
+
 ---
 
 ## Architecture
@@ -95,6 +111,7 @@ src/
 │   ├── testlab/             # Panel of test mode (/test/)
 │   ├── flip7/               # Bundled press-your-luck game
 │   └── menu/                # Navigation drawer (new game, settings, theme, rules)
+├── stats/                   # Statistics page (/stats/), a page of its own
 └── service-worker.ts        # PWA service worker
 ```
 

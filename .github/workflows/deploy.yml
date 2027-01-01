@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Typecheck the statistics server
+        run: yarn --cwd server install --frozen-lockfile && yarn --cwd server typecheck
+
       - name: Run tests
         run: yarn test --run --passWithNoTests
         env:
@@ -68,6 +71,8 @@ jobs:
           REACT_APP_BUILD_VERSION: ${{ github.sha }}
           REACT_APP_BUILD_DATE: ${{ steps.build_date.outputs.BUILD_DATE }}
           REACT_APP_POSTHOG_KEY: ${{ secrets.REACT_APP_POSTHOG_KEY }}
+          # Address of the statistics server (server/). Without it no games are counted.
+          REACT_APP_STATS_SERVER: ${{ vars.STATS_SERVER_URL }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
