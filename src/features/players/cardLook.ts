@@ -10,6 +10,8 @@ export type CardDesign =
   | "slant" // the same, cut off at an angle
   | "chip" // the score on a poker chip
   | "mini" // the score on a small, tilted card
+  | "letter" // the first letter of the name under the score, like the suit on a card
+  | "letterCard" // that letter on a small card, as in the logo
   | "stripe" // along the left side
   | "marker" // a highlighter under the name
   | "edge" // around the card
@@ -45,7 +47,9 @@ export function cardColors({ design, soft, coloredName }: CardLook, color: strin
   const text = full ? onPaint : INK;
   // On its own color a name has nothing to stand out with.
   const name = coloredName && (!full || soft) ? readable(color, background) : text;
-  return { paint, onPaint, background, text, name };
+  /** The color as text on white. */
+  const ink = readable(paint, "#fff");
+  return { paint, onPaint, ink, background, text, name };
 }
 
 const KEY = "yasat-card-design";

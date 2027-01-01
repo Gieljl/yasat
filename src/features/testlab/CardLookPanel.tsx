@@ -18,6 +18,8 @@ const DESIGNS: [CardDesign, Text][] = [
   ["slant", "Slanted block"],
   ["chip", "Chip"],
   ["mini", "Small card"],
+  ["letter", "Letter"],
+  ["letterCard", "Letter card"],
   ["stripe", "Stripe"],
   ["marker", "Highlighter"],
   ["edge", "Edge"],

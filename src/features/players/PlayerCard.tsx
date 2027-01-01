@@ -31,7 +31,7 @@ export function PlayerCard(props: Props) {
   const { player, row, first, last, open, onToggle, showLastRound } = props;
   const look = useCardLook();
   const { design } = look;
-  const { paint, onPaint, background, text, name } = cardColors(look, player.color);
+  const { paint, onPaint, ink, background, text, name } = cardColors(look, player.color);
   const full = design === "full";
   const hasStats = showLastRound || row.stats.length > 0;
   return (
@@ -72,7 +72,12 @@ export function PlayerCard(props: Props) {
             fontFamily: "inherit",
           }}
         >
-          <CardScore {...{ design, paint, onPaint }} score={row.weightedScore} large={first} />
+          <CardScore
+            {...{ design, paint, onPaint, ink }}
+            score={row.weightedScore}
+            letter={(Array.from(player.name.trim())[0] ?? "").toUpperCase()}
+            large={first}
+          />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               noWrap

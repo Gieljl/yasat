@@ -255,6 +255,8 @@ const nl = {
   'Slanted block': 'Schuin vak',
   Chip: 'Fiche',
   'Small card': 'Kaartje',
+  Letter: 'Letter',
+  'Letter card': 'Letter op kaart',
   Stripe: 'Streep',
   Highlighter: 'Marker',
   Edge: 'Rand',
