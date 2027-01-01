@@ -2,6 +2,7 @@ import { useAppSelector } from "../../app/hooks";
 import { selectGameLength } from "../game/gameSlice";
 import { selectScoreState } from "../game/scoreSlice";
 import { RoundHistoryDialog } from "../rounds/RoundHistoryDialog";
+import { ShareBar } from "../share/ShareBar";
 import { StatsFullScreenDialog } from "../stats/StatsDialog";
 import { WeightedValuesDialog } from "../stats/WeightedValues";
 import { selectPlayers } from "./playersSlice";
@@ -19,6 +20,7 @@ export function PlayerRanking() {
       // The first state in the past is empty: the game had no players yet.
       rounds={[...past.slice(1), present]}
       length={length}
+      top={<ShareBar />}
       actions={
         <>
           <RoundHistoryDialog />

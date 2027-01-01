@@ -32,11 +32,14 @@ import {
 } from "./statsSlice";
 import { SnackbarKey, closeSnackbar, enqueueSnackbar } from "notistack";
 import { t } from "../../app/language";
+import { isGuest, selectShare } from "../share/shareSlice";
 
 export function WeightTable() {
   const dispatch = useAppDispatch();
   const statsGameType = useAppSelector(selectStatsGameType);
   const statsWeights = useAppSelector(selectStatsWeight);
+  // In the game of another device that one sets them.
+  const readOnly = isGuest(useAppSelector(selectShare));
   const [gameType, setGameTypeState] = React.useState(statsGameType);
 
   React.useEffect(() => {
@@ -97,7 +100,7 @@ export function WeightTable() {
 
   return (
     <>
-      <FormControl sx={{ margin: 3 }} required>
+      <FormControl sx={{ margin: 3, ...(readOnly && { display: "none" }) }} required>
         <InputLabel id="weights-label">
           {t("Game Type")}
         </InputLabel>
@@ -149,7 +152,7 @@ export function WeightTable() {
                   </Stack>
                 </TableCell>
                 <TableCell align="center">
-                  {gameType === "custom" ? (
+                  {gameType === "custom" && !readOnly ? (
                     <Stack
                       direction="row"
                       alignItems="center"

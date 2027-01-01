@@ -13,10 +13,9 @@ import { setStartScores } from '../features/game/scoreSlice';
 import { initGame } from '../features/play/playSlice';
 import { selectPlayStandings } from '../features/play/standings';
 import { selectStatsWeight } from '../features/stats/statsSlice';
+import { STATS_SERVER } from './server';
 import type { RootState } from './store';
 import { isTestMode } from './testMode';
-
-export const STATS_SERVER = (process.env.REACT_APP_STATS_SERVER ?? '').replace(/\/+$/, '');
 
 /** A longer gap between two rounds counts as this: the game was put away. */
 const MAX_GAP = 15 * 60 * 1000;

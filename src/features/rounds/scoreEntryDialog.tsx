@@ -26,8 +26,12 @@ import { addScores, selectScoreState } from "../game/scoreSlice";
 import { PlayerAvatar } from "../players/PlayerAvatar";
 import { selectPlayers } from "../players/playersSlice";
 import { selectSettings } from "../settings/settingsSlice";
+import { OwnScoreDialog } from "../share/OwnScoreDialog";
+import { problemText, sendOp } from "../share/shareSession";
+import { rightsOf, selectShare } from "../share/shareSlice";
 import {
   entryError,
+  handsOf,
   isComplete,
   isWrong,
   onlyCaller,
@@ -48,13 +52,16 @@ const KILL_SOUNDS: Partial<Record<RoundStatEvent, string>> = {
 export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   const dispatch = useAppDispatch();
   const players = useAppSelector(selectPlayers);
-  const { present, future } = useAppSelector(selectScoreState);
+  const { past, present, future } = useAppSelector(selectScoreState);
+  const share = useAppSelector(selectShare);
+  const rights = rightsOf(share);
+  const mayEnter = rights.enterAll || (rights.enterOwn && share?.you !== "nobody");
   const gameStatus = useAppSelector((state) => state.game.status);
   const settings = useAppSelector(selectSettings);
 
   const [open, setOpen] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
-  const [inputs, setInputs] = React.useState<Inputs>({});
+  const [typed, setInputs] = React.useState<Inputs>({});
   /** The chosen Yasat caller; without one, the only possible caller counts. */
   const [chosen, setChosen] = React.useState<number | null>(null);
   /** Why the round could not be saved, until something changes. */
@@ -63,10 +70,23 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   const fields = React.useRef<Record<number, HTMLInputElement | null>>({});
 
   const ids = players.map((p) => p.id);
-  const caller = chosen ?? onlyCaller(ids, inputs);
+  // In a shared game: with what others have entered on their own device.
+  const inputs: Inputs = {
+    ...Object.fromEntries(
+      Object.entries(share?.draft.hands ?? {}).map(([id, hand]) => [id, String(hand)])
+    ),
+    ...typed,
+  };
+  const caller = chosen ?? share?.draft.caller ?? onlyCaller(ids, inputs);
   const allEntered = ids.every((id) => points(inputs[id]) !== null);
   const message =
     error ?? (allEntered && caller === null ? "Select the player who called Yasat 🎉" : null);
+
+  // The round is saved, here or on another device.
+  React.useEffect(() => {
+    setOpen(false);
+    setConfirming(false);
+  }, [past.length]);
 
   const goTo = (id: number) => {
     const field = fields.current[id];
@@ -86,17 +106,27 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
   };
 
   const change = (index: number, raw: string) => {
-    setInputs({ ...inputs, [ids[index]]: raw });
+    setInputs({ ...typed, [ids[index]]: raw });
     setError(null);
     // The number keys of a phone have no Enter: go on by itself.
     const next = ids[index + 1];
     if (isComplete(raw) && next !== undefined && !inputs[next]) goTo(next);
   };
 
-  const save = () => {
+  const save = async () => {
     if (caller === null) return;
     const round = scoreEntry(ids, inputs, caller, present.playerscores);
-    dispatch(addScores(round.scores));
+    if (share) {
+      try {
+        const hands = handsOf(ids, inputs);
+        await sendOp({ type: "round", at: past.length, hands, caller });
+      } catch (problem) {
+        setError(problemText(problem));
+        return;
+      }
+    } else {
+      dispatch(addScores(round.scores));
+    }
     setOpen(false);
     setCelebrating(round.callerWon && !settings.lessMotion);
     enqueueSnackbar(t("Scores updated!"), { variant: "success", autoHideDuration: 2000 });
@@ -112,12 +142,12 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
     setError(problem);
     if (problem) return;
     if (future.length > 0) setConfirming(true);
-    else save();
+    else void save();
   };
 
   return (
     <>
-      {gameStatus === "started" && !disabled && (
+      {gameStatus === "started" && !disabled && mayEnter && (
         <Fab
           aria-label={t("Add round scores")}
           onClick={start}
@@ -149,7 +179,8 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
         </Box>
       )}
 
-      <FullScreenDialog open={open} onClose={() => setOpen(false)} title={t("Enter round scores")}>
+      <OwnScoreDialog open={open && !rights.enterAll && mayEnter} onClose={() => setOpen(false)} />
+      <FullScreenDialog open={open && rights.enterAll} onClose={() => setOpen(false)} title={t("Enter round scores")}>
         <Stack
           component="form"
           noValidate
@@ -237,7 +268,7 @@ export function ScoreEntryDialog({ disabled = false }: { disabled?: boolean }) {
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}
-        onConfirm={save}
+        onConfirm={() => void save()}
         title={t("Save this round?")}
         text={t("You undid {count} rounds. After saving you cannot bring them back.", {
           count: future.length,

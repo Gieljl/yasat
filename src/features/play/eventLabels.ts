@@ -1,4 +1,4 @@
-import type { RoundStatEvent } from './engine/scoring';
+import type { RoundStatEvent } from '../game/roundScoring';
 
 /** Human-readable label for round summaries / logs. */
 export const EVENT_LABELS: Record<RoundStatEvent, string> = {

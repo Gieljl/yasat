@@ -22,6 +22,7 @@ import {
   useGameSelection,
 } from "../gameSelection/gameSelectionContext";
 import { t } from "../../app/language";
+import { JoinButton } from "../share/JoinDialog";
 
 export const HomePage: React.FC = () => {
   const theme = useTheme();
@@ -94,6 +95,7 @@ export const HomePage: React.FC = () => {
       </Stack>
 
       <Stack spacing={2} alignItems="center" sx={{ width: "100%", pt: 2 }}>
+        <JoinButton />
         <Button
           aria-label={t("Switch game")}
           variant="outlined"

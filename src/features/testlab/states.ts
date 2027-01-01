@@ -5,7 +5,7 @@
  * are those of a game that can happen.
  */
 import { ActionCreators } from 'redux-undo';
-import type { AppDispatch } from '../../app/store';
+import type { AppDispatch, RootState } from '../../app/store';
 import { getLanguage } from '../../app/language';
 import { goHome, setGameLength, setGameType, setGameView, startGame } from '../game/gameSlice';
 import type { GameLength } from '../game/gameLength';
@@ -19,6 +19,9 @@ import { HUMAN_NAME } from '../play/playText';
 import { PLAYER_COLORS } from '../players/playerColors';
 import { addPlayer, resetPlayers } from '../players/playersSlice';
 import { savePlayers } from '../settings/settingsSlice';
+import { gameOf } from '../share/shareSession';
+import { createDemoRoom, type Script } from '../share/demoRoom';
+import { shareLeft, shareStarted } from '../share/shareSlice';
 import { dealHands } from './scenario';
 
 /** The points in every player's hand, and who called Yasat. */
@@ -43,6 +46,8 @@ export interface TrackerState extends StateBase {
   view: 'new' | 'classic';
   /** Leaves the game, to start a new one with the players of this one. */
   atHome?: boolean;
+  /** The game is on more devices, with made-up people on the others. */
+  shared?: { access: 'view' | 'own' | 'all'; script: Script; host: boolean; you: number };
 }
 
 export interface BotsState extends StateBase {
@@ -171,6 +176,57 @@ export const START_STATES: StartState[] = [
     ],
   },
   {
+    id: 'shared-host',
+    kind: 'tracker',
+    nl: {
+      title: 'Gedeeld: iedereen voert zijn eigen score in',
+      description: 'Jij bent Anna en deelde het spel. De anderen vullen na elkaar hun punten in; vul die van jou aan via +.',
+    },
+    en: {
+      title: 'Shared: everyone enters their own score',
+      description: 'You are Anna and shared the game. The others enter their points one by one; add yours with +.',
+    },
+    players: FOUR,
+    view: 'new',
+    length: 'classic',
+    rounds: playedRounds(4, 4, 10),
+    shared: { access: 'own', script: 'before-you', host: true, you: 1 },
+  },
+  {
+    id: 'shared-own',
+    kind: 'tracker',
+    nl: {
+      title: 'Meedoen op een tweede toestel',
+      description: 'Kies wie je bent (Bram) en voer alleen je eigen punten in. Daarna volgen de anderen vanzelf.',
+    },
+    en: {
+      title: 'Join on a second device',
+      description: 'Choose who you are (Bram) and enter only your own points. The others follow by themselves.',
+    },
+    players: FOUR,
+    view: 'new',
+    length: 'classic',
+    rounds: playedRounds(4, 4, 11),
+    shared: { access: 'own', script: 'after-you', host: false, you: 2 },
+  },
+  {
+    id: 'shared-watch',
+    kind: 'tracker',
+    nl: {
+      title: 'Meekijken op een tweede toestel',
+      description: 'Je kunt alleen kijken. Om de 5 seconden komt er een ronde bij.',
+    },
+    en: {
+      title: 'Watch on a second device',
+      description: 'You can only watch. Every 5 seconds there is a new round.',
+    },
+    players: FOUR,
+    view: 'new',
+    length: 'classic',
+    rounds: playedRounds(4, 3, 12),
+    shared: { access: 'view', script: 'watch', host: false, you: 2 },
+  },
+  {
     id: 'finished',
     kind: 'tracker',
     nl: {
@@ -267,14 +323,15 @@ export const START_STATES: StartState[] = [
 export const stateText = (state: StartState): Texts => state[getLanguage()];
 
 const clear = (dispatch: AppDispatch) => {
+  dispatch(shareLeft());
   dispatch(endGame());
   dispatch(resetPlayers());
   dispatch(resetScores());
   dispatch(ActionCreators.clearHistory());
 };
 
-function openTrackerState({ players: names, rounds, view, length, atHome }: TrackerState) {
-  return (dispatch: AppDispatch) => {
+function openTrackerState({ players: names, rounds, view, length, atHome, shared }: TrackerState) {
+  return (dispatch: AppDispatch, getState: () => RootState) => {
     const players = names.map((name, i) => ({ id: i + 1, name, color: PLAYER_COLORS[i] }));
     clear(dispatch);
     dispatch(setGameType('unranked'));
@@ -304,6 +361,12 @@ function openTrackerState({ players: names, rounds, view, length, atHome }: Trac
       dispatch(addScores(scores));
     });
     dispatch(startGame());
+    if (!shared) return;
+    const { code, key } = createDemoRoom(gameOf(getState(), shared.access), {
+      robots: players.map((p) => p.id).filter((id) => id !== shared.you),
+      script: shared.script,
+    });
+    dispatch(shareStarted({ code, key: shared.host ? key : null }));
   };
 }
 

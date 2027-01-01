@@ -28,7 +28,6 @@ import {
   SnackbarProvider,
   MaterialDesignContent,
 } from "notistack";
-import { ActionCreators } from "redux-undo";
 import UndoIcon from "@mui/icons-material/Undo";
 import RedoIcon from "@mui/icons-material/Redo";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
@@ -54,6 +53,10 @@ import {
   useGameSelection,
 } from "./features/gameSelection/gameSelectionContext";
 import { t, useLanguage } from "./app/language";
+import { JoinFromLink } from "./features/share/JoinDialog";
+import { ShareBar } from "./features/share/ShareBar";
+import { redoRound, undoRound, useShareSession } from "./features/share/shareSession";
+import { rightsOf, selectShare } from "./features/share/shareSlice";
 
 /** The panel of the test version (/test/), loaded only there. */
 const TestLab = React.lazy(() => import("./features/testlab/TestLab"));
@@ -87,6 +90,9 @@ function App() {
   const gameView = useSelector((state: RootState) => state.game.view);
   const gameType = useSelector((state: RootState) => state.game.type);
   const dispatch = useAppDispatch();
+  useShareSession();
+  const share = useAppSelector(selectShare);
+  const offline = share !== null && !share.online;
   const scoreState = useAppSelector(selectScoreState);
   const gameLength = useAppSelector(selectGameLength);
   const trackerPlayers = useAppSelector(selectPlayers);
@@ -174,6 +180,7 @@ function App() {
       }}
     >
       <ServiceWorkerWrapper />
+      <JoinFromLink />
       {isTestMode && (
         <React.Suspense fallback={null}>
           <TestLab />
@@ -197,6 +204,8 @@ function App() {
         />
       )}
       </React.Suspense>
+      {/* The ranking has a fixed bar at the top, and shows it under that. */}
+      {isScoreTracker && gameView === "classic" && <ShareBar />}
       {gameStatus === "started" && gameView === "classic" && (
         <img
           src={theme.palette.mode === "light" ? logolight : logo}
@@ -238,10 +247,12 @@ function App() {
           <Box sx={{ flexGrow: 1 }} />
           {gameStatus === "started" && gameView !== "play" && gameType !== "play" && (
             <>
+              {rightsOf(share).enterAll && (
+              <>
               <IconButton
                 aria-label={t("Undo")}
-                disabled={scoreState.past.length < 2}
-                onClick={() => dispatch(ActionCreators.undo())}
+                disabled={offline || scoreState.past.length < 2}
+                onClick={() => dispatch(undoRound())}
                 color="secondary"
                 sx={{ ...historyButton, left: -110, right: 0 }}
               >
@@ -250,13 +261,15 @@ function App() {
 
               <IconButton
                 aria-label={t("Redo")}
-                disabled={scoreState.future.length === 0}
-                onClick={() => dispatch(ActionCreators.redo())}
+                disabled={offline || scoreState.future.length === 0}
+                onClick={() => dispatch(redoRound())}
                 color="secondary"
                 sx={{ ...historyButton, left: 0, right: -110 }}
               >
                 <RedoIcon />
               </IconButton>
+              </>
+              )}
 
               {gameView === "classic" && <StatsFullScreenDialog />}
             </>

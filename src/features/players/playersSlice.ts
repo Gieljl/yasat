@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState} from '../../app/store';
+import { gameReceived } from '../share/shareSlice';
 
 export type player = {
   id: number;
@@ -34,7 +35,9 @@ export const playerSlice = createSlice({
       return initialState;
     }
   },
-
+  extraReducers: (builder) => {
+    builder.addCase(gameReceived, (_, { payload }) => payload.game.players);
+  },
 });
 
 export const { addPlayer, removePlayer, resetPlayers } = playerSlice.actions;

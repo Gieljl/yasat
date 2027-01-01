@@ -10,6 +10,10 @@ on:
     branches: [main]
     paths:
       - "server/**"
+      # The scoring of a round, which the server uses too.
+      - "src/features/game/scoreHands.ts"
+      - "src/features/game/roundScoring.ts"
+      - "src/features/play/eventLabels.ts"
       - ".github/workflows/server.yml"
   workflow_dispatch:
 
