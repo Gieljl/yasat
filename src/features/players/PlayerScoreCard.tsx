@@ -17,6 +17,7 @@ import { useAppSelector } from "../../app/hooks";
 import { t } from "../../app/language";
 import { LONGEST_STREAK, type RankingRow, type StatCount } from "../game/gameResults";
 import { selectStatsWeight } from "../stats/statsSlice";
+import { PlayerAvatar } from "./PlayerAvatar";
 import type { player } from "./playersSlice";
 import { pointsColor } from "./pointsColor";
 
@@ -117,18 +118,13 @@ export function PlayerScoreCard({ player, row, showStats, showLastRound }: Props
   return (
     <Card elevation={2} sx={{ width: "100%" }}>
       <CardContent>
-        <Typography noWrap sx={{ fontWeight: 600, mb: 1 }}>
-          {player.name}
-        </Typography>
         <Stack
           direction="row"
-          alignItems="end"
+          alignItems="center"
           spacing={2}
           divider={<Divider orientation="vertical" flexItem />}
         >
-          <Avatar sx={{ bgcolor: player.color, alignSelf: "center" }} variant="rounded">
-            {player.name.slice(0, 2)}
-          </Avatar>
+          <PlayerAvatar name={player.name} color={player.color} size={60} />
           {value(t("Points"), <Chip label={row.score} color={pointsColor(row.score)} />)}
           {value(t("Score"), <Chip label={row.weightedScore} color="primary" />)}
           {streak > 0 &&

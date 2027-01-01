@@ -3,22 +3,17 @@ import Drawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import { IconButton, ListItemButton, useTheme } from "@mui/material";
+import { IconButton, ListItemButton } from "@mui/material";
 import SettingsIcon from "@mui/icons-material/Settings";
 import MenuIcon from "@mui/icons-material/Menu";
 import InfoIcon from "@mui/icons-material/Info";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
-import Brightness7Icon from "@mui/icons-material/Brightness7";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import ScienceIcon from "@mui/icons-material/Science";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { closeSnackbar } from "notistack";
 import { ActionCreators } from "redux-undo";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { APP_URL, TEST_URL, isTestMode } from "../../app/testMode";
 import { t } from "../../app/language";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { goHome } from "../game/gameSlice";
@@ -26,7 +21,7 @@ import { RulesDialog } from "../game/RulesDialog";
 import { resetScores, setStartScores } from "../game/scoreSlice";
 import { endGame } from "../play/playSlice";
 import { resetPlayers, selectPlayers } from "../players/playersSlice";
-import { changeSettings, savePlayers } from "../settings/settingsSlice";
+import { savePlayers } from "../settings/settingsSlice";
 import { SettingsDialog } from "../settings/SettingsDialog";
 import {
   GAMES,
@@ -38,7 +33,6 @@ import { AboutDialog } from "./AboutDialog";
 type OpenDialog = "settings" | "switcher" | "rules" | "about" | "leave" | "again";
 
 export default function Menu() {
-  const theme = useTheme();
   const dispatch = useAppDispatch();
   const game = useAppSelector((state) => state.game);
   const players = useAppSelector(selectPlayers);
@@ -49,7 +43,6 @@ export default function Menu() {
 
   const playing = game.status === "started";
   const inTrackerGame = playing && game.type !== "play";
-  const isDark = theme.palette.mode === "dark";
 
   /** End the game and return to the home screen. Settings and weights stay. */
   const leaveGame = () => {
@@ -67,10 +60,8 @@ export default function Menu() {
     dispatch(setStartScores(players));
   };
 
-  const item = (icon: React.ReactNode, text: string, action: (() => void) | string) => (
-    <ListItemButton
-      {...(typeof action === "string" ? { component: "a", href: action } : { onClick: action })}
-    >
+  const item = (icon: React.ReactNode, text: string, action: () => void) => (
+    <ListItemButton onClick={action}>
       <ListItemIcon>{icon}</ListItemIcon>
       <ListItemText primary={text} />
     </ListItemButton>
@@ -96,19 +87,8 @@ export default function Menu() {
             item(<ReplayIcon />, t("Again with the same players"), () => setDialog("again"))}
           {playing && item(<ExitToAppIcon />, t("End Game"), () => setDialog("leave"))}
           {item(<SettingsIcon />, t("Settings"), () => setDialog("settings"))}
-          {item(
-            isDark ? <Brightness7Icon /> : <Brightness4Icon />,
-            isDark ? t("Light Mode") : t("Dark Mode"),
-            () => dispatch(changeSettings({ theme: isDark ? "light" : "dark" }))
-          )}
-          {item(<RefreshIcon />, t("Refresh"), () => window.location.reload())}
           {item(<SwapHorizIcon />, t("Switch game ({game})", { game: label }), () =>
             setDialog("switcher")
-          )}
-          {item(
-            <ScienceIcon />,
-            isTestMode ? t("Leave test mode") : t("Test scenarios"),
-            isTestMode ? APP_URL : TEST_URL
           )}
           {item(<HelpOutlineIcon />, t("Rules"), () => setDialog("rules"))}
           {item(<InfoIcon />, t("About {game}", { game: label }), () => setDialog("about"))}

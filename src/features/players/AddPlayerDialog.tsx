@@ -2,7 +2,6 @@ import * as React from "react";
 import Typography from "@mui/material/Typography";
 
 import {
-  Avatar,
   Button,
   DialogActions,
   DialogContent,
@@ -16,6 +15,7 @@ import Circle from "@uiw/react-color-circle";
 import Wheel from "@uiw/react-color-wheel";
 import { hsvaToHex } from "@uiw/color-convert";
 import { FullScreenDialog } from "../../components/FullScreenDialog";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { PlayerList } from "./Players";
 import { PLAYER_COLORS } from "./playerColors";
 import { selectPlayers } from "./playersSlice";
@@ -40,11 +40,6 @@ export function AddPlayerDialog() {
     setOpen(false);
   };
 
-  function stringAvatar(name: string) {
-    return {
-      children: `${name.slice(0, 2)}`,
-    };
-  }
   function changeColor(color: any) {
     setHsva(color.hsva);
     setHex(hsvaToHex(color.hsva));
@@ -89,16 +84,7 @@ export function AddPlayerDialog() {
                 >
                   {t("Preview")}
                 </Typography>
-                <Avatar
-                  {...stringAvatar(playerName)}
-                  variant="circular"
-                  sx={{
-                    width: 55,
-                    height: 55,
-                    fontSize: "26px",
-                    bgcolor: hex,
-                  }}
-                />
+                <PlayerAvatar name={playerName} color={hex || "#757575"} size={64} />
               </Stack>
 
               <Stack direction={"column"} maxWidth={250}>

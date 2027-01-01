@@ -7,7 +7,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { useAppSelector } from "../../app/hooks";
 import { selectPlayers } from "../players/playersSlice";
-import { PlayerAvatar } from "../players/PlayerAvatarScore";
+import { PlayerAvatarScore } from "../players/PlayerAvatarScore";
 import { ScoreState, selectScores } from "../game/scoreSlice";
 import { RootState } from "../../app/store";
 import InfoIcon from "@mui/icons-material/Info";
@@ -100,14 +100,13 @@ export function StatsTable() {
           <TableRow sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
             <TableCell></TableCell>
             {players.map((player) => (
-              <TableCell align="center" key={player.id}>
-                <PlayerAvatar
+              <TableCell align="center" key={player.id} sx={{ px: 1 }}>
+                <PlayerAvatarScore
                   name={player.name}
                   score={
                     currentScores.find((score) => score.id === player.id)
                       ?.score || 0
                   }
-                  id={player.id}
                   color={player.color}
                 />
               </TableCell>

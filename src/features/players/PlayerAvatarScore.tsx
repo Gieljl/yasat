@@ -1,43 +1,24 @@
-import { Avatar, Badge } from "@mui/material";
+import { Badge } from "@mui/material";
+import { PlayerAvatar } from "./PlayerAvatar";
+import { pointsColor } from "./pointsColor";
 
-export type PlayerAvatarProps = {
-  id: number;
+interface Props {
   name: string;
   score: number;
   color: string;
-};
+}
 
-export const PlayerAvatar = ({ id, name, score, color }: PlayerAvatarProps) => {
-
-  function stringAvatar(name: string, color: string) {
-    return {
-      sx: {
-        bgcolor: color,
-      },
-      children: `${name.slice(0, 2)}`,
-    };
-  }
-
-  let badgecolor:
-    | "default"
-    | "primary"
-    | "secondary"
-    | "error"
-    | "success"
-    | "warning"
-    | "info" = "primary";
-
-  if (score === 15 || score === 65 || score === 69 || score === 0) {
-    badgecolor = "success";
-  } else if (score > 60) {
-    badgecolor = "secondary";
-  } else {
-    badgecolor = "primary";
-  }
-
+/** The avatar of a player with their total on it. */
+export function PlayerAvatarScore({ name, score, color }: Props) {
+  const badge = pointsColor(score);
   return (
-    <Badge key={id} showZero badgeContent={score} color={badgecolor}>
-      <Avatar {...stringAvatar(name, color)} variant="circular" />
+    <Badge
+      showZero
+      badgeContent={score}
+      overlap="circular"
+      color={badge === "default" ? "primary" : badge}
+    >
+      <PlayerAvatar name={name} color={color} />
     </Badge>
   );
-};
+}

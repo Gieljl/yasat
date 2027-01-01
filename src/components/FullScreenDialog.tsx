@@ -3,20 +3,12 @@ import {
   AppBar,
   Dialog,
   IconButton,
-  Slide,
   Toolbar,
   Typography,
 } from "@mui/material";
-import type { TransitionProps } from "@mui/material/transitions";
 import CloseIcon from "@mui/icons-material/Close";
 import { t } from "../app/language";
-
-const SlideUp = React.forwardRef(function SlideUp(
-  props: TransitionProps & { children: React.ReactElement },
-  ref: React.Ref<unknown>
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import { useVisibleArea } from "./useVisibleArea";
 
 interface Props {
   open: boolean;
@@ -27,15 +19,23 @@ interface Props {
   children: React.ReactNode;
 }
 
-/** A page over the app, with a title and a button to close it. */
+/**
+ * A page over the app, with a title and a button to close it.
+ *
+ * It fades in and must not slide: an iPhone scrolls to a field that gets the
+ * focus right away, and would scroll to where the page still is, off screen.
+ */
 export function FullScreenDialog({ open, onClose, title, action, children }: Props) {
   const titleId = React.useId();
+  const visibleArea = useVisibleArea(open);
   return (
     <Dialog
       fullScreen
       open={open}
       onClose={onClose}
-      TransitionComponent={SlideUp}
+      style={visibleArea}
+      // Fields scroll clear of the title bar.
+      PaperProps={{ sx: { scrollPaddingTop: 72, scrollPaddingBottom: 16 } }}
       aria-labelledby={titleId}
     >
       <AppBar sx={{ background: "#424242", color: "primary.light", position: "sticky" }}>
