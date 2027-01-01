@@ -38,8 +38,6 @@ The scoring rules are those of the score tracker, in `src/features/game/roundSco
 
 The panel also lists games under way to open with one tap (six rounds in, the last round of 10, a choice for aces, ...): `src/features/testlab/states.ts`.
 
-On the ranking, **Card style** tries out the players' cards of the new design. `DEFAULT_LOOK` in `src/features/players/cardLook.ts` is what the app itself uses.
-
 ### Test version as a Claude artifact
 
 `yarn build:artifact "PR 43"` writes the app to `build-artifact/index.html` and `phone.html`, to publish together as an artifact and try a change on a phone before it is merged. On a phone it is the app itself; on a computer it shows `phone.html` in an iPhone 13 mini and an iPhone 17, side by side (`src/artifact/Desktop.tsx`). It opens in test mode; the label shows under menu → About. What an artifact cannot do is replaced by `src/artifact/`: no service worker (so no update pop-up), no PostHog, and `#test` / `#app` instead of `/test/` and `/`.

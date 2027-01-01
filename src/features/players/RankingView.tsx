@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Button, Chip, Stack, Toolbar } from "@mui/material";
+import { Button, Chip, Stack, Toolbar } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { closeSnackbar, enqueueSnackbar } from "notistack";
@@ -13,7 +13,6 @@ import { selectStatsWeight } from "../stats/statsSlice";
 import { useIsNewDesign } from "../../app/design";
 import { Logo } from "../../components/Logo";
 import { PlayerCard } from "./PlayerCard";
-import { useCardLook } from "./cardLook";
 import { PlayerScoreCard } from "./PlayerScoreCard";
 import type { player } from "./playersSlice";
 
@@ -33,7 +32,6 @@ interface Props {
 /** The ranking by weighted score, of the score tracker and of a game against the bots. */
 export function RankingView({ players, rounds, length, actions, top, emptyText }: Props) {
   const isNew = useIsNewDesign();
-  const { layout, loose } = useCardLook();
   const weights = useAppSelector(selectStatsWeight);
   const [showStats, setShowStats] = React.useState(false);
   const [showLastRound, setShowLastRound] = React.useState(false);
@@ -111,31 +109,21 @@ export function RankingView({ players, rounds, length, actions, top, emptyText }
         sx={{ mt: isNew ? "84px" : "70px", width: isNew ? "min(92%, 560px)" : "85%" }}
       >
         {top}
-        {isNew && (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: layout === "grid" ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)",
-              gap: loose || layout === "grid" ? 1.25 : 0,
+        {isNew && rows.map((row, i) => (
+          <PlayerCard
+            key={row.playerId}
+            player={players.find((p) => p.id === row.playerId)!}
+            row={row}
+            first={i === 0}
+            last={i === rows.length - 1}
+            open={showStats || openCard === row.playerId}
+            onToggle={() => {
+              setShowStats(false);
+              setOpenCard(showStats || openCard === row.playerId ? null : row.playerId);
             }}
-          >
-            {rows.map((row, i) => (
-              <PlayerCard
-                key={row.playerId}
-                player={players.find((p) => p.id === row.playerId)!}
-                row={row}
-                first={i === 0}
-                last={i === rows.length - 1}
-                open={showStats || openCard === row.playerId}
-                onToggle={() => {
-                  setShowStats(false);
-                  setOpenCard(showStats || openCard === row.playerId ? null : row.playerId);
-                }}
-                showLastRound={showLastRound}
-              />
-            ))}
-          </Box>
-        )}
+            showLastRound={showLastRound}
+          />
+        ))}
         {!isNew && rows.map((row) => (
           <PlayerScoreCard
             key={row.playerId}
