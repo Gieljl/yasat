@@ -120,7 +120,7 @@ func TestScore(t *testing.T) {
 		t.Fatalf("yasat: %+v", res)
 	}
 	res, won = Score([]int{5, 2, 9}, 0, []int{10, 10, 10})
-	if won || res[0].Total != 45 || !has(res[0], EvOwned) || res[1].Total != 10 || !has(res[1], EvOwn) || res[2].Total != 19 {
+	if won || res[0].Total != 45 || !has(res[0], EvOwned) || !has(res[0], EvYasat) || res[1].Total != 10 || !has(res[1], EvOwn) || res[2].Total != 19 {
 		t.Fatalf("owned: %+v", res)
 	}
 	res, _ = Score([]int{5, 1, 2}, 0, []int{0, 0, 0})
@@ -151,9 +151,9 @@ func TestScore(t *testing.T) {
 
 func TestWeighted(t *testing.T) {
 	y := []Event{EvYasat}
-	rounds := [][][]Event{{y, {}}, {y, {}}, {{EvOwned}, {EvOwn}}}
+	rounds := [][][]Event{{y, {}}, {y, {}}, {{EvYasat, EvOwned}, {EvOwn}}}
 	s, owner := Weighted(rounds, 2)
-	if owner != 0 || s[0] != 1+1-2+LongestStreak || s[1] != 3 {
+	if owner != 0 || s[0] != 1+1+1-2+LongestStreak || s[1] != 3 {
 		t.Fatalf("weighted %v owner %d", s, owner)
 	}
 }

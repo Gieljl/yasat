@@ -74,7 +74,7 @@ export function score(hands, caller, before) {
   const res = hands.map((p, i) => {
     const r = { hand: p, added: p, total: 0, events: [] };
     if (i === caller && won) { r.added = 0; r.events.push('yasat'); }
-    else if (i === caller) { r.added = PENALTY; r.events.push('owned'); if (owners > 1) r.events.push('multi-owned'); }
+    else if (i === caller) { r.added = PENALTY; r.events.push('yasat', 'owned'); if (owners > 1) r.events.push('multi-owned'); }
     else if (p < hands[caller]) { r.added = 0; r.events.push('own'); }
     return r;
   });
@@ -166,7 +166,7 @@ export function manual() {
       ['Het begin', ['Iedereen krijgt 4 kaarten, de bovenste kaart van de stapel gaat open op de aflegstapel. Wie als laatste met succes Yasat riep, deelt; de speler links van de gever begint.']],
       ['Yasat roepen', ['Heb je aan het begin van je beurt 7 punten of minder, dan mag je Yasat roepen. Iedereen laat zijn kaarten zien.',
         'Heeft niemand minder punten dan jij (gelijk telt voor jou), dan heb je gewonnen: je krijgt 0 punten erbij. De anderen krijgen hun punten erbij.',
-        'Heeft iemand minder, dan ben je Owned: je krijgt 35 strafpunten, en wie minder had krijgt 0.']],
+        'Heeft iemand minder, dan ben je Owned: je krijgt 35 strafpunten, en wie minder had krijgt 0. Je Yasat telt wel mee voor het metaspel.']],
       ['50, 100 en dood', ['Kom je precies op 50 of 100, dan ga je terug naar 0 (Nullify). Ga je over de 100, dan ga je ook terug naar 0, maar dat is een Death.',
         'Aan het eind van een ronde kies je per aas of hij 1 of 11 telt: zo kun je precies op 50 of 100 uitkomen.']],
     ] },
@@ -185,7 +185,7 @@ export function manual() {
 
 function eventInfo(label) {
   return {
-    'Yasat!': 'Je riep Yasat en had het minst (of evenveel).',
+    'Yasat!': 'Je riep Yasat. Ook als je Owned wordt, telt dit punt en loopt je reeks door.',
     Own: 'Iemand riep Yasat, maar jij had minder: je gaat naar 0.',
     Owned: 'Je riep Yasat, maar iemand had minder: 35 strafpunten.',
     'Multi-owned': 'Owned door meer dan één speler tegelijk.',

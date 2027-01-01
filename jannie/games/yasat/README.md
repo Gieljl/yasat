@@ -19,7 +19,8 @@ ported to Go so that they run on Jannie's table.
   refilled with the discards under the top ply, shuffled.
 - At the start of your turn, with 7 points or fewer, you may call Yasat.
   Nobody lower (a tie counts for the caller): the caller adds 0 (*yasat*).
-  Otherwise the caller adds 35 (*owned*, *multi-owned* for more than one)
+  Otherwise the caller adds 35 (*owned*, *multi-owned* for more than one;
+  the call still counts as a *yasat*, also for the streak)
   and whoever was lower adds 0 (*own*). The others add their hand.
 - A total over 100 goes back to 0 (*death*; the winning caller gets a
   *kill*, or a double, multi, mega or monster kill). Exactly 50 or 100 goes
