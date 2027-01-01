@@ -248,6 +248,12 @@ export const playSlice = createSlice({
     },
 
     endGame: () => initialState,
+
+    /** Replaces the game by a given one (the test version's scenarios). */
+    restoreGame: (_state, action: PayloadAction<Partial<PlayState>>) => ({
+      ...initialState,
+      ...action.payload,
+    }),
   },
 });
 
@@ -334,6 +340,7 @@ export const {
   clearRoundResult,
   clearLastEvents,
   endGame,
+  restoreGame,
 } = playSlice.actions;
 
 export default playSlice.reducer;

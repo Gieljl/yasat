@@ -66,39 +66,41 @@ export const eventGood = e => eventWeight(e) > 0;
 const PENALTY = 35;
 
 // score is the round's results: hands[i] the points of seat i, caller the
-// seat that called, before the totals before the round.
+// seat that called, before the totals before the round. An event that
+// happened more than once is listed more than once.
 export function score(hands, caller, before) {
-  const n = hands.length;
-  const owners = hands.filter((p, i) => i !== caller && p < hands[caller]).length;
-  const won = owners === 0;
-  const res = hands.map((p, i) => {
-    const r = { hand: p, added: p, total: 0, events: [] };
-    if (i === caller && won) { r.added = 0; r.events.push('yasat'); }
-    else if (i === caller) { r.added = PENALTY; r.events.push('yasat', 'owned'); if (owners > 1) r.events.push('multi-owned'); }
-    else if (p < hands[caller]) { r.added = 0; r.events.push('own'); }
-    return r;
+  const res = hands.map(p => ({ hand: p, added: p, total: 0, events: [] }));
+  const call = res[caller];
+  call.events.push('yasat');
+  let owners = 0;
+  hands.forEach((p, i) => {
+    if (p >= hands[caller]) return;
+    owners++;
+    res[i].added = 0;
+    res[i].events.push('own');
+    call.events.push('owned');
   });
-  const enable = e => { if (!res[caller].events.includes(e)) res[caller].events.push(e); };
-  for (let i = 0; i < n; i++) {
-    const r = res[i];
-    const prev = before[i] || 0;
-    const sum = prev + r.added;
-    if (sum > 100) { r.total = 0; r.events.push('death'); }
-    else if (prev === 69 && sum === 100) { r.total = 0; r.events.push('lullify'); enable('enable-69'); }
-    else if (sum === 50 || sum === 100) {
-      r.total = 0;
-      if (i === caller && !won && r.added === PENALTY) {
-        r.events.push(`contra-own-${sum}`);
-        enable(`enable-${sum}`);
-      } else {
-        r.events.push(`nullify-${sum}`);
-        if (i !== caller) enable(`enable-${sum}`);
-      }
-    } else r.total = sum;
-  }
-  const kills = res.filter((r, i) => i !== caller && r.events.includes('death')).length;
-  if (kills && won) res[caller].events.push(['kill', 'double-kill', 'multi-kill', 'mega-kill', 'monster-kill'][Math.min(kills, 5) - 1]);
-  return { won, results: res };
+  if (owners > 1) call.events.push('multi-owned');
+  call.added = owners ? PENALTY : 0;
+  let kills = 0;
+  res.forEach((r, i) => {
+    r.total = (before[i] || 0) + r.added;
+    if (r.total > 100) { r.total = 0; r.events.push('death'); kills++; }
+  });
+  if (kills) call.events.push(['kill', 'double-kill', 'multi-kill', 'mega-kill', 'monster-kill'][Math.min(kills, 5) - 1]);
+  res.forEach((r, i) => {
+    if (r.total !== 50 && r.total !== 100) return;
+    if (r.total === 100 && before[i] === 69) {
+      r.events.push('lullify');
+      call.events.push('enable-69');
+    } else {
+      r.events.push(`nullify-${r.total}`);
+      call.events.push(`enable-${r.total}`);
+      if (i === caller && owners) r.events.push(`contra-own-${r.total}`);
+    }
+    r.total = 0;
+  });
+  return { won: owners === 0, results: res };
 }
 
 // weighted is everyone's weighted score after the rounds, and who holds the
@@ -187,9 +189,9 @@ function eventInfo(label) {
   return {
     'Yasat!': 'Je riep Yasat. Ook als je Owned wordt, telt dit punt en loopt je reeks door.',
     Own: 'Iemand riep Yasat, maar jij had minder: je gaat naar 0.',
-    Owned: 'Je riep Yasat, maar iemand had minder: 35 strafpunten.',
-    'Multi-owned': 'Owned door meer dan één speler tegelijk.',
-    Kill: 'Je riep Yasat en iemand ging daardoor over de 100.',
+    Owned: 'Je riep Yasat, maar iemand had minder: 35 strafpunten. Telt per speler die minder had.',
+    'Multi-owned': 'Owned door meer dan één speler tegelijk, boven op de losse Owneds.',
+    Kill: 'Je riep Yasat en iemand ging over de 100. Telt ook als je Owned bent, of als je zelf over de 100 gaat.',
     'Double Kill': 'Twee spelers tegelijk over de 100.',
     'Multi Kill': 'Drie spelers tegelijk over de 100.',
     'Mega Kill': 'Vier spelers tegelijk over de 100.',

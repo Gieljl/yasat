@@ -31,6 +31,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import InfoIcon from "@mui/icons-material/Info";
 import { useAppDispatch } from "../../app/hooks";
+import { APP_URL, TEST_URL, isTestMode } from "../../app/testMode";
 import { goHome } from "../game/gameSlice";
 import { endGame } from "../play/playSlice";
 import { resetPlayers } from "../players/playersSlice";
@@ -51,6 +52,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import RulesPopUp from "../game/RulesText";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import ScienceIcon from "@mui/icons-material/Science";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {
   GAMES,
@@ -224,6 +226,18 @@ export default function Menu({
             <AutoAwesomeIcon />
           </ListItemIcon>
           <ListItemText primary="Try the new Yasat" />
+        </ListItemButton>
+        <ListItemButton
+          key="testMode"
+          component="a"
+          href={isTestMode ? APP_URL : TEST_URL}
+        >
+          <ListItemIcon>
+            <ScienceIcon />
+          </ListItemIcon>
+          <ListItemText
+            primary={isTestMode ? "Leave test mode" : "Test scenarios"}
+          />
         </ListItemButton>
         <ListItemButton key="rules">
           <ListItemIcon>

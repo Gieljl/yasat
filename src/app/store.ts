@@ -18,6 +18,7 @@ import {
   REGISTER,
 } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
+import { PERSIST_KEY } from './testMode';
 
 const reducers = combineReducers({
   scores: undoable(scoresReducer),
@@ -155,7 +156,7 @@ export const migrations: Record<number, (state: any) => any> = {
 const persistConfig = {
   // Avoid spurious timeout errors during slower startup / StrictMode double init.
   timeout: 0,
-  key: 'root',
+  key: PERSIST_KEY,
   storage,
   version: PERSIST_VERSION,
   migrate: createMigrate(migrations, { debug: false }),

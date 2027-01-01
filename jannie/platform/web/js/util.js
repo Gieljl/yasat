@@ -108,6 +108,9 @@ export function icon(name, cls = '') {
 
 // ---------- storage (all keys prefixed kj.) ----------
 
+// With ?proef (the Yasat app's test version) the data is kept apart.
+const PREFIX = new URLSearchParams(location.search).has('proef') ? 'kjproef.' : 'kj.';
+
 // Values that could not be written to localStorage (blocked or full) live
 // on in memory for the life of the page, so the name and the seat tokens
 // still survive a reconnect. They win over whatever localStorage holds.
@@ -116,12 +119,12 @@ const unsaved = new Map();
 export const store = {
   get(key, def = null) {
     if (unsaved.has(key)) return unsaved.get(key);
-    try { const v = localStorage.getItem('kj.' + key); return v == null ? def : v; } catch { return def; }
+    try { const v = localStorage.getItem(PREFIX + key); return v == null ? def : v; } catch { return def; }
   },
   set(key, val) {
     const v = String(val);
     try {
-      localStorage.setItem('kj.' + key, v);
+      localStorage.setItem(PREFIX + key, v);
       unsaved.delete(key);
     } catch {
       unsaved.set(key, v);
@@ -129,7 +132,7 @@ export const store = {
   },
   del(key) {
     unsaved.delete(key);
-    try { localStorage.removeItem('kj.' + key); } catch { /* storage unavailable */ }
+    try { localStorage.removeItem(PREFIX + key); } catch { /* storage unavailable */ }
   },
   json(key, def) {
     try { const v = JSON.parse(store.get(key, 'null')); return v ?? def; } catch { return def; }

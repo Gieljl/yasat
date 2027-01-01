@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { build, defineConfig, loadEnv, type Plugin } from "vite";
@@ -38,6 +38,9 @@ function serviceWorker(): Plugin {
           '<link rel="canonical" href="/mordaunted/">' +
           '<p>Mordaunted has moved: <a href="/mordaunted/">play it here</a>.</p>',
       );
+      // The test version is this app at /test/ (src/app/testMode.ts).
+      mkdirSync(path.join(outDir, "test"), { recursive: true });
+      copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "test", "index.html"));
       const manifest = Object.keys(bundle)
         .filter((file) => !file.endsWith(".map"))
         .sort()

@@ -36,99 +36,81 @@ type Result struct {
 }
 
 // Score scores a round that ended with caller's call: hands are the
-// hands' points (aces as chosen), before the totals before the round.
+// hands' points (aces as chosen), before the totals before the round. The
+// rules are the score tracker's in the Yasat app
+// (src/features/game/roundScoring.ts), which is leading; its scenarios are
+// tested here too.
 //
-// The caller wins when nobody has fewer points: they add nothing (yasat).
-// Otherwise they add 35 (owned; multi-owned for more than one), which still
-// counts as a yasat for the weighted score and the streak, and whoever had
-// fewer adds nothing (own). Everyone else adds their hand. A total
-// over 100 goes back to 0 (death; the winning caller gets a kill, or a
-// double, multi, mega or monster kill). A total that lands on exactly 50
-// or 100 goes back to 0 (nullify; the caller is credited enable), from 69
-// to 100 also (lullify, enable-69), and an owned caller who lands there
-// with the penalty gets contra-own.
+// A call is always a yasat. The caller wins when nobody has fewer points:
+// they add nothing. Otherwise they add 35 and are owned once by everyone
+// who had fewer (multi-owned for more than one), who add nothing (own).
+// Everyone else adds their hand. A total over 100 goes back to 0 (death)
+// and is a kill for the caller, also an owned one, also their own death;
+// several in one round are one double, multi, mega or monster kill. A total
+// that lands on exactly 50 or 100 goes back to 0 (nullify), from 69 to 100
+// also (lullify), each with an enable for the caller; an owned caller who
+// lands there with the penalty gets a contra-own too.
 func Score(hands []int, caller int, before []int) (results []Result, callerWon bool) {
-	n := len(hands)
-	results = make([]Result, n)
+	results = make([]Result, len(hands))
+	for i, p := range hands {
+		results[i] = Result{Hand: p, Added: p, Events: []Event{}}
+	}
+	call := &results[caller]
+	add := func(r *Result, evs ...Event) { r.Events = append(r.Events, evs...) }
+	add(call, EvYasat)
 	owners := 0
-	for i := range n {
-		if i != caller && hands[i] < hands[caller] {
+	for i, p := range hands {
+		if p < hands[caller] {
 			owners++
+			results[i].Added = 0
+			add(&results[i], EvOwn)
+			add(call, EvOwned)
 		}
 	}
-	callerWon = owners == 0
-	for i := range n {
-		r := &results[i]
-		r.Hand, r.Added, r.Events = hands[i], hands[i], []Event{}
-		switch {
-		case i == caller && callerWon:
-			r.Added = 0
-			r.Events = append(r.Events, EvYasat)
-		case i == caller:
-			r.Added = Penalty
-			r.Events = append(r.Events, EvYasat, EvOwned)
-			if owners > 1 {
-				r.Events = append(r.Events, EvMultiOwned)
-			}
-		case hands[i] < hands[caller]:
-			r.Added = 0
-			r.Events = append(r.Events, EvOwn)
-		}
+	call.Added = 0
+	if owners > 0 {
+		call.Added = Penalty
 	}
-	enable := func(ev Event) {
-		c := &results[caller]
-		for _, x := range c.Events {
-			if x == ev {
-				return
-			}
-		}
-		c.Events = append(c.Events, ev)
-	}
-	for i := range n {
-		r := &results[i]
-		prev := before[i]
-		sum := prev + r.Added
-		switch {
-		case sum > 100:
-			r.Total = 0
-			r.Events = append(r.Events, EvDeath)
-		case prev == 69 && sum == 100:
-			r.Total = 0
-			r.Events = append(r.Events, EvLullify)
-			enable(EvEnable69)
-		case sum == 50 || sum == 100:
-			r.Total = 0
-			if i == caller && !callerWon && r.Added == Penalty {
-				r.Events = append(r.Events, pick(sum, EvContra50, EvContra100))
-				enable(pick(sum, EvEnable50, EvEnable100))
-				break
-			}
-			r.Events = append(r.Events, pick(sum, EvNullify50, EvNullify100))
-			if i != caller {
-				enable(pick(sum, EvEnable50, EvEnable100))
-			}
-		default:
-			r.Total = sum
-		}
+	if owners > 1 {
+		add(call, EvMultiOwned)
 	}
 	kills := 0
-	for i := range n {
-		if i != caller && hasEvent(results[i].Events, EvDeath) {
+	for i := range results {
+		r := &results[i]
+		r.Total = before[i] + r.Added
+		if r.Total > 100 {
+			r.Total = 0
+			add(r, EvDeath)
 			kills++
 		}
 	}
-	if kills > 0 && callerWon {
-		ev := []Event{EvKill, EvDoubleKill, EvMultiKill, EvMegaKill, EvMonsterKill}[min(kills, 5)-1]
-		results[caller].Events = append(results[caller].Events, ev)
+	if kills > 0 {
+		add(call, []Event{EvKill, EvDoubleKill, EvMultiKill, EvMegaKill, EvMonsterKill}[min(kills, 5)-1])
 	}
-	return results, callerWon
-}
-
-func pick(sum int, at50, at100 Event) Event {
-	if sum == 50 {
-		return at50
+	for i := range results {
+		r := &results[i]
+		switch {
+		case r.Total == 50:
+			add(r, EvNullify50)
+			add(call, EvEnable50)
+			if i == caller && owners > 0 {
+				add(r, EvContra50)
+			}
+		case r.Total == 100 && before[i] == 69:
+			add(r, EvLullify)
+			add(call, EvEnable69)
+		case r.Total == 100:
+			add(r, EvNullify100)
+			add(call, EvEnable100)
+			if i == caller && owners > 0 {
+				add(r, EvContra100)
+			}
+		default:
+			continue
+		}
+		r.Total = 0
 	}
-	return at100
+	return results, owners == 0
 }
 
 func hasEvent(evs []Event, e Event) bool {

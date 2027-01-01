@@ -2,6 +2,7 @@
 // package yasat has them (yasat_test.go).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as R from '../web/js/rules.js';
 
 test('classify', () => {
@@ -30,8 +31,18 @@ test('score', () => {
   ({ results: r } = R.score([2, 31], 0, [0, 69]));
   assert.ok(has(r[1], 'lullify') && has(r[0], 'enable-69'));
   ({ results: r } = R.score([5, 1], 0, [15, 0]));
-  assert.ok(has(r[0], 'contra-own-50') && !has(r[0], 'nullify-50') && has(r[0], 'enable-50'));
+  assert.ok(has(r[0], 'contra-own-50') && has(r[0], 'nullify-50') && has(r[0], 'enable-50'));
 });
+
+// The score tracker of the Yasat app is leading: its scenarios hold here too.
+const scenarios = JSON.parse(readFileSync(new URL('../../../../src/features/game/roundScoring.scenarios.json', import.meta.url)));
+for (const s of scenarios) {
+  test(`scenario: ${s.title}`, () => {
+    const { results } = R.score(s.hands, s.caller, s.before);
+    assert.deepEqual(results.map(r => r.total), s.expect.totals);
+    assert.deepEqual(results.map(r => [...r.events].sort()), s.expect.events.map(e => [...e].sort()));
+  });
+}
 
 test('weighted', () => {
   const round = evs => ({ results: evs.map(events => ({ events })) });
