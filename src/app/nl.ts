@@ -250,16 +250,6 @@ const nl = {
   'Tap a situation to open the app there. Your real games are left alone.':
     'Tik op een situatie en de app opent daar. Je echte spellen blijven ongemoeid.',
   Test: 'Test',
-  'Card color': 'Kaartkleur',
-  Card: 'Kaart',
-  Line: 'Lijn',
-  White: 'Wit',
-  'Light yellow': 'Lichtgeel',
-  Yellow: 'Geel',
-  "Light player's color": 'Licht spelerskleur',
-  "More player's color": 'Meer spelerskleur',
-  Fading: 'Verloop',
-  "Player's color": 'Spelerskleur',
   'Hide the explanation': 'Uitleg verbergen',
   'Normal app': 'Gewone app',
   'Pick a situation or change the numbers, and play that round. Your real games are left alone.':

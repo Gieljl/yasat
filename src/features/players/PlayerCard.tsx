@@ -1,12 +1,11 @@
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 import { FaFire } from "react-icons/fa";
-import { CARD_RED, INK, SERIF, onCardTheme } from "../../app/design";
+import { CARD_RED, CREAM, INK, SERIF, onCardTheme } from "../../app/design";
 import { t } from "../../app/language";
 import { PokerChip } from "../../components/PokerChip";
 import type { RankingRow } from "../game/gameResults";
 import { PlayerStats } from "./PlayerScoreCard";
-import { cardBackground, useCardLook } from "./cardLook";
 import { textOn } from "./playerColors";
 import type { player } from "./playersSlice";
 import { pointsColor } from "./pointsColor";
@@ -29,13 +28,12 @@ const EDGE = 17;
 const OVERLAP = 20;
 
 /**
- * A player in the ranking of the new design: a playing card with the weighted
+ * A player in the ranking of the new design: a cream playing card with the weighted
  * score on a poker chip, and a line along the edge, both in the color the
  * player chose. The next card lies over its lower edge. Tap for the stats.
  */
 export function PlayerCard(props: Props) {
   const { player, row, first, last, open, onToggle, showLastRound } = props;
-  const look = useCardLook();
   const hasStats = showLastRound || row.stats.length > 0;
   const chipSize = first ? 78 : 56;
   return (
@@ -44,7 +42,7 @@ export function PlayerCard(props: Props) {
         sx={{
           position: "relative",
           flexShrink: 0,
-          background: cardBackground(look.fill, player.color),
+          bgcolor: CREAM,
           color: INK,
           fontFamily: SERIF,
           border: `1px solid ${INK}`,
@@ -54,7 +52,7 @@ export function PlayerCard(props: Props) {
             content: '""',
             position: "absolute",
             inset: "6px",
-            border: `2px solid ${look.line === "white" ? "#fff" : player.color}`,
+            border: `2px solid ${player.color}`,
             borderRadius: "10px",
             pointerEvents: "none",
           },
