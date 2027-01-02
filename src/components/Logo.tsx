@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { CARD_RED, INK, MINT, SERIF } from "../app/design";
+import { CARD_RED, INK, SERIF } from "../app/design";
 import { colorOf, type Suit } from "../features/play/engine/cards";
 import { SuitIcon } from "../features/play/SuitIcon";
 import logo from "../yasa7.png";
@@ -11,14 +11,14 @@ const LETTERS: [letter: string, suit: Suit][] = [
   ["A", "spades"],
   ["S", "diamonds"],
   ["A", "clubs"],
-  ["7", "spades"],
+  ["7", "hearts"],
 ];
 
 type Size = "small" | "medium" | "big";
 const IMAGE_CLASS = { small: "App-logo-small", medium: "App-logo", big: "App-logo-big" };
 const CARD_WIDTH = { small: 21, medium: 40, big: 68 };
 
-/** The name of the app. In the new design: a hand of five cards, the last in mint. */
+/** The name of the app. In the new design: a hand of five cards. */
 export function Logo({ size }: { size: Size }) {
   const theme = useTheme();
   if (theme.design !== "new") {
@@ -48,7 +48,7 @@ export function Logo({ size }: { size: Size }) {
             flexDirection: "column",
             alignItems: fanned ? "flex-start" : "center",
             justifyContent: fanned ? "flex-start" : "center",
-            bgcolor: letter === "7" ? MINT : "#fff",
+            bgcolor: "#fff",
             color: colorOf({ suit }) === "red" ? CARD_RED : INK,
             border: `1px solid ${INK}`,
             borderRadius: `${Math.max(3, width * 0.12)}px`,
