@@ -13,5 +13,8 @@
     "@cloudflare/workers-types": "^5.20261211.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.173.1"
+  },
+  "resolutions": {
+    "ws": "8.23.4"
   }
 }
