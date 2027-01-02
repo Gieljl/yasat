@@ -3,6 +3,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { FaFire } from "react-icons/fa";
 import { CARD_RED, INK, SERIF, onCardTheme } from "../../app/design";
 import { t } from "../../app/language";
+import { PokerChip } from "../../components/PokerChip";
 import type { RankingRow } from "../game/gameResults";
 import { PlayerStats } from "./PlayerScoreCard";
 import type { player } from "./playersSlice";
@@ -19,7 +20,7 @@ interface Props {
   showLastRound: boolean;
 }
 
-/** From the edge of the card to what is on it. The line lies in between. */
+/** From the edge of the card to what is on it. */
 const EDGE = 17;
 /** The height of the score and of the name next to it. */
 const LINE = 36;
@@ -28,7 +29,9 @@ const OVERLAP = 20;
 
 /**
  * A player in the ranking of the new design: a white playing card with the weighted
- * score in the corner, and a line along the edge in the color the player chose.
+ * score in the corner, large enough to read from across the table, and a small
+ * poker chip in the color the player chose. The chip has an outline, so that
+ * light colors show on the card too.
  * All cards are the same size. The next one lies over its lower edge. Tap for the stats.
  */
 export function PlayerCard(props: Props) {
@@ -47,14 +50,6 @@ export function PlayerCard(props: Props) {
           borderRadius: "16px",
           pb: `${OVERLAP}px`,
           ...(!last && { mb: `-${OVERLAP}px` }),
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            inset: "6px",
-            border: `2px solid ${player.color}`,
-            borderRadius: "10px",
-            pointerEvents: "none",
-          },
         }}
       >
         <ButtonBase
@@ -78,14 +73,17 @@ export function PlayerCard(props: Props) {
           }}
         >
           <Box
-            sx={{ flexShrink: 0, minWidth: 62, fontSize: 36, fontWeight: 900, lineHeight: `${LINE}px` }}
+            sx={{ flexShrink: 0, minWidth: 60, fontSize: 36, fontWeight: 900, lineHeight: `${LINE}px` }}
           >
             {row.weightedScore}
+          </Box>
+          <Box sx={{ mt: "5px", ml: "-4px", mr: "-6px" }}>
+            <PokerChip size={26} color={player.color} notch="#fff" />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               noWrap
-              sx={{ fontSize: 22, fontWeight: 700, lineHeight: `${LINE}px` }}
+              sx={{ fontSize: 20, fontWeight: 700, lineHeight: `${LINE}px` }}
             >
               {player.name}
             </Typography>
