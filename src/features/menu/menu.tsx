@@ -6,10 +6,10 @@ import ListItemText from "@mui/material/ListItemText";
 import { IconButton, ListItemButton } from "@mui/material";
 import SettingsIcon from "@mui/icons-material/Settings";
 import MenuIcon from "@mui/icons-material/Menu";
+import HomeIcon from "@mui/icons-material/Home";
 import InfoIcon from "@mui/icons-material/Info";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import DevicesIcon from "@mui/icons-material/Devices";
 import { closeSnackbar } from "notistack";
@@ -92,6 +92,8 @@ export default function Menu() {
 
       <Drawer anchor="bottom" open={open} onClose={() => setOpen(false)}>
         <List onClick={() => setOpen(false)}>
+          {game.status !== "home" &&
+            item(<HomeIcon />, t("Home"), () => (playing ? setDialog("leave") : dispatch(goHome())))}
           {inTrackerGame &&
             manage &&
             canShare() &&
@@ -99,7 +101,6 @@ export default function Menu() {
           {inTrackerGame &&
             manage &&
             item(<ReplayIcon />, t("Again with the same players"), () => setDialog("again"))}
-          {playing && item(<ExitToAppIcon />, guest ? t("Leave game") : t("End Game"), () => setDialog("leave"))}
           {item(<SettingsIcon />, t("Settings"), () => setDialog("settings"))}
           {item(<SwapHorizIcon />, t("Switch game ({game})", { game: label }), () =>
             setDialog("switcher")

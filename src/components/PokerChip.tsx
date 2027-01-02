@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Box } from "@mui/material";
 import { INK } from "../app/design";
 
@@ -7,11 +6,10 @@ interface Props {
   color: string;
   /** The color of the notches along the edge. */
   notch: string;
-  children: ReactNode;
 }
 
-/** A poker chip with something in the middle. Font and text color go on the outside. */
-export function PokerChip({ size, color, notch, children }: Props) {
+/** A poker chip in the color of a player. */
+export function PokerChip({ size, color, notch }: Props) {
   const round = {
     display: "grid",
     placeItems: "center",
@@ -29,7 +27,7 @@ export function PokerChip({ size, color, notch, children }: Props) {
         background: `repeating-conic-gradient(from -11deg, ${notch} 0 22deg, ${color} 22deg 60deg)`,
       }}
     >
-      <Box sx={{ ...round, width: "76%", height: "76%", bgcolor: color }}>{children}</Box>
+      <Box sx={{ ...round, width: "76%", height: "76%", bgcolor: color }} />
     </Box>
   );
 }

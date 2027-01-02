@@ -84,4 +84,4 @@ export function newDesignTheme(mode: 'light' | 'dark', options: ThemeOptions = {
 /** A playing card is white in both modes, so what is on it needs the light theme. */
 export const onCardTheme = newDesignTheme('light');
 
-export { CARD_BACK, CARD_RED, CREAM, GOLD, INK, SERIF };
+export { CARD_BACK, CARD_RED, GOLD, INK, SERIF };

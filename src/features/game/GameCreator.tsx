@@ -19,7 +19,6 @@ import { PlayerHand } from "../players/PlayerHand";
 import { PlayerList } from "../players/Players";
 import { startGame, setGameView, goHome, setGameLength } from "./gameSlice";
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from "./gameLength";
-import HomeIcon from "@mui/icons-material/Home";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import "../../App.css";
 import { Logo } from "../../components/Logo";
@@ -180,18 +179,6 @@ export const GameCreator = () => {
           }}
         >
           {t("Start game")}
-        </Button>
-
-        <Button
-          variant="text"
-          startIcon={<HomeIcon />}
-          onClick={() => dispatch(goHome())}
-          sx={{
-            height: "50px",
-            width: "200px",
-          }}
-        >
-          {t("Home")}
         </Button>
       </Stack>
     </>

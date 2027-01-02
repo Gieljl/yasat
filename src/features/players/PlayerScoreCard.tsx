@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  Avatar,
   Badge,
   Card,
   CardContent,
@@ -94,12 +93,11 @@ export function PlayerStats({ row, showLastRound }: Pick<Props, "row" | "showLas
             color={weight < 0 ? "secondary" : weight > 0 ? "success" : "primary"}
             sx={{ m: 1 }}
           >
-            {name === "Yasat" ? (
-              <Chip avatar={<Avatar src="../logo192.png" alt={name} />} size="small" />
-            ) : icon ? (
+            {icon ? (
               <Chip icon={icon} size="small" aria-label={name} />
             ) : (
-              <Chip label={name} size="small" />
+              // Room for the count, which lies over the corner.
+              <Chip label={name} size="small" sx={{ pr: 0.75 }} />
             )}
           </Badge>
         )}
