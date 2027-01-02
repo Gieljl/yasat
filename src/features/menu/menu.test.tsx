@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
+import { SnackbarProvider } from "notistack";
 import { store } from "../../app/store";
 import { goHome, setGameType, startGame, startNewGame } from "../game/gameSlice";
 import Menu from "./menu";
@@ -13,7 +14,9 @@ beforeEach(() => {
   store.dispatch(setGameType("unranked"));
   render(
     <Provider store={store}>
-      <Menu />
+      <SnackbarProvider>
+        <Menu />
+      </SnackbarProvider>
     </Provider>,
   );
 });
