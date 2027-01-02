@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   Chip,
-  IconButton,
   Stack,
   Tooltip,
   Typography,
@@ -12,7 +11,6 @@ import {
   type Theme,
 } from '@mui/material';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
-import HomeIcon from '@mui/icons-material/Home';
 import { useSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
@@ -24,7 +22,6 @@ import { Card, handPoints, sortHand } from './engine/cards';
 import {
   clearError,
   clearLastEvents,
-  endGame,
   selectPlayCurrentPlayerId,
   selectPlayHumanId,
   selectPlayLastError,
@@ -34,7 +31,6 @@ import {
   selectPlayRound,
   submitAction,
 } from './playSlice';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { HUMAN_NAME, eventText, shownName, turnHint } from './playText';
 import GameEndDialog from './GameEndDialog';
 import { usePlaySounds } from './sounds';
@@ -72,7 +68,6 @@ export const PlayTable: React.FC = () => {
   usePlayGameEnd();
   usePlaySounds();
 
-  const [leaving, setLeaving] = React.useState(false);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
   // --- Card-flight animations -------------------------------------------------
@@ -271,7 +266,7 @@ export const PlayTable: React.FC = () => {
 
   return (
     <Box ref={containerRef} sx={{ width: '100%', pb: 10, pt: 0, px: 0, position: 'relative' }}>
-      {/* Top bar with logo, stats + quit buttons (matches PlayPlayerRanking) */}
+      {/* Top bar with logo and stats button (matches PlayPlayerRanking) */}
       <Stack
         direction="row"
         sx={{
@@ -300,17 +295,6 @@ export const PlayTable: React.FC = () => {
             >
               {t('Stats')}
             </Button>
-          </Tooltip>
-          <Box sx={{ flex: 1 }} />
-          <Tooltip title={t('Back to home')}>
-            <IconButton
-              size="small"
-              sx={{ color: theme.palette.primary.main }}
-              onClick={() => setLeaving(true)}
-              aria-label={t('Back to home')}
-            >
-              <HomeIcon />
-            </IconButton>
           </Tooltip>
         </Stack>
       </Stack>
@@ -551,17 +535,6 @@ export const PlayTable: React.FC = () => {
         ))}
       </Box>
 
-      <ConfirmDialog
-        open={leaving}
-        onClose={() => setLeaving(false)}
-        onConfirm={() => {
-          dispatch(endGame());
-          dispatch(goHome());
-        }}
-        title={t('End this game?')}
-        text={t('The scores of this game are deleted.')}
-        action={t('End Game')}
-      />
       <AceChoiceDialog />
       <RoundEndDialog />
       <GameEndDialog />

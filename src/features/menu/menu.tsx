@@ -10,7 +10,6 @@ import HomeIcon from "@mui/icons-material/Home";
 import InfoIcon from "@mui/icons-material/Info";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import DevicesIcon from "@mui/icons-material/Devices";
 import { closeSnackbar } from "notistack";
@@ -50,8 +49,6 @@ export default function Menu() {
   const closeDialog = () => setDialog(null);
 
   const playing = game.status === "started";
-  /** At the table against the bots the buttons of your turn are here; home is at the top there. */
-  const showHome = game.status === "new" || (playing && game.view !== "play");
   const inTrackerGame = playing && game.type !== "play";
 
   /** End the game and return to the home screen. Settings and weights stay. */
@@ -92,18 +89,11 @@ export default function Menu() {
       >
         <MenuIcon />
       </IconButton>
-      {showHome && (
-        <IconButton
-          color="inherit"
-          aria-label={t("Back to home")}
-          onClick={() => (playing ? setDialog("leave") : dispatch(goHome()))}
-        >
-          <HomeIcon />
-        </IconButton>
-      )}
 
       <Drawer anchor="bottom" open={open} onClose={() => setOpen(false)}>
         <List onClick={() => setOpen(false)}>
+          {game.status !== "home" &&
+            item(<HomeIcon />, t("Home"), () => (playing ? setDialog("leave") : dispatch(goHome())))}
           {inTrackerGame &&
             manage &&
             canShare() &&
@@ -111,7 +101,6 @@ export default function Menu() {
           {inTrackerGame &&
             manage &&
             item(<ReplayIcon />, t("Again with the same players"), () => setDialog("again"))}
-          {playing && item(<ExitToAppIcon />, guest ? t("Leave game") : t("End Game"), () => setDialog("leave"))}
           {item(<SettingsIcon />, t("Settings"), () => setDialog("settings"))}
           {item(<SwapHorizIcon />, t("Switch game ({game})", { game: label }), () =>
             setDialog("switcher")

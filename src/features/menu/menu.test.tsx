@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { store } from "../../app/store";
-import { goHome, setGameType, setGameView, startGame, startNewGame } from "../game/gameSlice";
+import { goHome, setGameType, startGame, startNewGame } from "../game/gameSlice";
 import Menu from "./menu";
 
-const home = () => screen.queryByRole("button", { name: "Back to home" });
+const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+const home = () => screen.queryByRole("button", { name: "Home" });
 const status = () => store.getState().game.status;
 
 beforeEach(() => {
@@ -17,29 +18,24 @@ beforeEach(() => {
   );
 });
 
-it("goes home at once while a game is set up, and has no home button there", () => {
-  expect(home()).toBeNull();
-  act(() => void store.dispatch(startNewGame()));
-  fireEvent.click(home()!);
-  expect(status()).toBe("home");
+it("has no Home on the home screen", () => {
+  openMenu();
+  expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
   expect(home()).toBeNull();
 });
 
-it("asks first during a game", () => {
-  act(() => {
-    store.dispatch(startGame());
-    store.dispatch(setGameView("new"));
-  });
+it("goes home at once while a game is set up", () => {
+  act(() => void store.dispatch(startNewGame()));
+  openMenu();
+  fireEvent.click(home()!);
+  expect(status()).toBe("home");
+});
+
+it("asks first during a game", async () => {
+  act(() => void store.dispatch(startGame()));
+  openMenu();
   fireEvent.click(home()!);
   expect(status()).toBe("started");
-  fireEvent.click(screen.getByRole("button", { name: "End Game" }));
+  fireEvent.click(await screen.findByRole("button", { name: "End Game" }));
   expect(status()).toBe("home");
-});
-
-it("leaves the room to the buttons of your turn at the table", () => {
-  act(() => {
-    store.dispatch(startGame());
-    store.dispatch(setGameView("play"));
-  });
-  expect(home()).toBeNull();
 });

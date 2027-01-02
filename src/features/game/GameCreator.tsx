@@ -2,6 +2,7 @@ import {
   Stack,
   Button,
   FormControl,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -16,8 +17,9 @@ import { setStartScores } from "../game/scoreSlice";
 import { selectPlayers } from "../players/playersSlice";
 import { PlayerHand } from "../players/PlayerHand";
 import { PlayerList } from "../players/Players";
-import { startGame, setGameView, setGameLength } from "./gameSlice";
+import { startGame, setGameView, goHome, setGameLength } from "./gameSlice";
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from "./gameLength";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import "../../App.css";
 import { Logo } from "../../components/Logo";
 import { useIsNewDesign } from "../../app/design";
@@ -45,6 +47,14 @@ export const GameCreator = () => {
 
   return (
     <>
+      <IconButton
+        aria-label={t("Back to home")}
+        color="primary"
+        onClick={() => dispatch(goHome())}
+        sx={{ position: "absolute", top: 8, left: 8 }}
+      >
+        <ArrowBackIcon />
+      </IconButton>
       <Box mt={2.5} mb={-2}>
         <Logo size="small" />
       </Box>
