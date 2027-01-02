@@ -63,6 +63,7 @@ const nl = {
   'Score Tracker': 'Scoretracker',
   'For in-person games. Tap scores as you play.': 'Voor aan tafel. Houd de punten bij terwijl je speelt.',
   'Play vs. AI': 'Spelen tegen AI',
+  'Keep the points at the table.': 'Houd de punten bij aan tafel.',
   'Live card game against bots.': 'Het kaartspel zelf, tegen bots.',
   'The original card-game score tracker.': 'De originele scoretracker voor het kaartspel.',
   'Co-op royal slayer (solo mode).': 'Versla het hof (solo).',

@@ -51,17 +51,17 @@ export const HomePage: React.FC = () => {
         sx={{
           ...colors,
           "&:hover": colors,
-          display: "block",
+          flexDirection: "column",
+          alignItems: "flex-start",
           textAlign: "left",
           px: 2.5,
-          py: 1.5,
-          lineHeight: 1.35,
+          lineHeight: 1.3,
         }}
       >
-        <Box component="span" sx={{ display: "block", fontSize: 21 }}>
+        <Box component="span" sx={{ fontSize: 21 }}>
           {title}
         </Box>
-        <Box component="span" sx={{ display: "block", fontSize: 15, fontWeight: 400 }}>
+        <Box component="span" sx={{ fontSize: 15, fontWeight: 400 }}>
           {text}
         </Box>
       </Button>
@@ -84,10 +84,11 @@ export const HomePage: React.FC = () => {
         <Box sx={{ mb: 1.5 }}>
           <DesignSwitch />
         </Box>
-        <Stack spacing={1.25}>
+        {/* All rows are as high as the highest one. */}
+        <Box sx={{ display: "grid", gap: 1.25, gridAutoRows: "minmax(64px, 1fr)" }}>
           {mode(
             t("Score Tracker"),
-            t("For in-person games. Tap scores as you play."),
+            t("Keep the points at the table."),
             () => choose("unranked"),
             { bgcolor: "#fff", color: INK }
           )}
@@ -96,7 +97,7 @@ export const HomePage: React.FC = () => {
             color: "primary.light",
           })}
           <JoinButton />
-          <Stack direction="row" spacing={1.25} sx={{ "& > *": { flex: 1, minHeight: 50 } }}>
+          <Stack direction="row" spacing={1.25} sx={{ "& > *": { flex: 1 } }}>
             <Button variant="outlined" onClick={() => setRulesOpen(true)}>
               {t("Rules")}
             </Button>
@@ -104,7 +105,7 @@ export const HomePage: React.FC = () => {
               {t("Switch game")}
             </Button>
           </Stack>
-        </Stack>
+        </Box>
         {dialogs}
       </Stack>
     );
