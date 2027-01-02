@@ -24,6 +24,8 @@ const SERIF = 'Besley, Georgia, "Times New Roman", serif';
 /** The app around the cards is a card table: green cloth, cream buttons, red card backs. */
 const GREEN = '#14532d';
 const CREAM = '#f6e7b4';
+/** The color of the classic design. Here only in the logo. */
+const MINT = '#7df3e1';
 const BAR = '#082313';
 const CARD_BACK = '#8f1d2c';
 /** Around a chosen card in dark mode. */
@@ -84,4 +86,4 @@ export function newDesignTheme(mode: 'light' | 'dark', options: ThemeOptions = {
 /** A playing card is white in both modes, so what is on it needs the light theme. */
 export const onCardTheme = newDesignTheme('light');
 
-export { CARD_BACK, CARD_RED, CREAM, GOLD, INK, SERIF };
+export { CARD_BACK, CARD_RED, GOLD, INK, MINT, SERIF };

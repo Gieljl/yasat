@@ -1,12 +1,10 @@
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 import { FaFire } from "react-icons/fa";
-import { CARD_RED, CREAM, INK, SERIF, onCardTheme } from "../../app/design";
+import { CARD_RED, INK, SERIF, onCardTheme } from "../../app/design";
 import { t } from "../../app/language";
-import { PokerChip } from "../../components/PokerChip";
 import type { RankingRow } from "../game/gameResults";
 import { PlayerStats } from "./PlayerScoreCard";
-import { textOn } from "./playerColors";
 import type { player } from "./playersSlice";
 import { pointsColor } from "./pointsColor";
 
@@ -15,39 +13,40 @@ const POINTS_COLORS = { success: "#1b6e3c", secondary: CARD_RED, default: INK };
 interface Props {
   player: player;
   row: RankingRow;
-  first: boolean;
   last: boolean;
   open: boolean;
   onToggle: () => void;
   showLastRound: boolean;
 }
 
-/** From the edge of the card to the chip, on all sides. The line lies halfway. */
+/** From the edge of the card to what is on it. The line lies in between. */
 const EDGE = 17;
+/** The height of the score and of the name next to it. */
+const LINE = 36;
 /** How far a card lies over the one before it. */
 const OVERLAP = 20;
 
 /**
- * A player in the ranking of the new design: a cream playing card with the weighted
- * score on a poker chip, and a line along the edge, both in the color the
- * player chose. The next card lies over its lower edge. Tap for the stats.
+ * A player in the ranking of the new design: a white playing card with the weighted
+ * score in the corner, and a line along the edge in the color the player chose.
+ * All cards are the same size. The next one lies over its lower edge. Tap for the stats.
  */
 export function PlayerCard(props: Props) {
-  const { player, row, first, last, open, onToggle, showLastRound } = props;
+  const { player, row, last, open, onToggle, showLastRound } = props;
   const hasStats = showLastRound || row.stats.length > 0;
-  const chipSize = first ? 78 : 56;
   return (
     <ThemeProvider theme={onCardTheme}>
       <Box
         sx={{
           position: "relative",
           flexShrink: 0,
-          bgcolor: CREAM,
+          bgcolor: "#fff",
           color: INK,
           fontFamily: SERIF,
           border: `1px solid ${INK}`,
           borderRadius: "16px",
-          ...(!last && { mb: `-${OVERLAP}px`, pb: `${OVERLAP}px` }),
+          pb: `${OVERLAP}px`,
+          ...(!last && { mb: `-${OVERLAP}px` }),
           "&::before": {
             content: '""',
             position: "absolute",
@@ -70,30 +69,23 @@ export function PlayerCard(props: Props) {
             width: "100%",
             borderRadius: "16px",
             p: `${EDGE}px`,
-            // The line at the bottom is under the next card.
-            pb: last || (open && hasStats) ? `${EDGE}px` : "11px",
+            pb: "11px",
+            minHeight: 84,
+            alignItems: "flex-start",
             gap: 2,
             textAlign: "left",
             fontFamily: "inherit",
           }}
         >
           <Box
-            sx={{
-              flexShrink: 0,
-              color: textOn(player.color),
-              fontWeight: 900,
-              lineHeight: 1,
-              fontSize: chipSize * (String(row.weightedScore).length > 2 ? 0.34 : 0.45),
-            }}
+            sx={{ flexShrink: 0, minWidth: 62, fontSize: 36, fontWeight: 900, lineHeight: `${LINE}px` }}
           >
-            <PokerChip size={chipSize} color={player.color} notch="#fff">
-              {row.weightedScore}
-            </PokerChip>
+            {row.weightedScore}
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               noWrap
-              sx={{ fontSize: first ? 26 : 21, fontWeight: 700, lineHeight: 1.25 }}
+              sx={{ fontSize: 22, fontWeight: 700, lineHeight: `${LINE}px` }}
             >
               {player.name}
             </Typography>
