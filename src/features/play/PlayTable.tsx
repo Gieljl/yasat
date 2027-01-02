@@ -12,7 +12,7 @@ import {
   type Theme,
 } from '@mui/material';
 import QueryStatsIcon from '@mui/icons-material/QueryStats';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import HomeIcon from '@mui/icons-material/Home';
 import { useSnackbar } from 'notistack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { goHome, setGameView } from '../game/gameSlice';
@@ -302,14 +302,14 @@ export const PlayTable: React.FC = () => {
             </Button>
           </Tooltip>
           <Box sx={{ flex: 1 }} />
-          <Tooltip title={t('End Game')}>
+          <Tooltip title={t('Back to home')}>
             <IconButton
               size="small"
               sx={{ color: theme.palette.primary.main }}
               onClick={() => setLeaving(true)}
-              aria-label={t('End Game')}
+              aria-label={t('Back to home')}
             >
-              <ExitToAppIcon />
+              <HomeIcon />
             </IconButton>
           </Tooltip>
         </Stack>

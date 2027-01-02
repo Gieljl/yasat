@@ -6,6 +6,7 @@ import ListItemText from "@mui/material/ListItemText";
 import { IconButton, ListItemButton } from "@mui/material";
 import SettingsIcon from "@mui/icons-material/Settings";
 import MenuIcon from "@mui/icons-material/Menu";
+import HomeIcon from "@mui/icons-material/Home";
 import InfoIcon from "@mui/icons-material/Info";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import ReplayIcon from "@mui/icons-material/Replay";
@@ -49,6 +50,8 @@ export default function Menu() {
   const closeDialog = () => setDialog(null);
 
   const playing = game.status === "started";
+  /** At the table against the bots the buttons of your turn are here; home is at the top there. */
+  const showHome = game.status === "new" || (playing && game.view !== "play");
   const inTrackerGame = playing && game.type !== "play";
 
   /** End the game and return to the home screen. Settings and weights stay. */
@@ -89,6 +92,15 @@ export default function Menu() {
       >
         <MenuIcon />
       </IconButton>
+      {showHome && (
+        <IconButton
+          color="inherit"
+          aria-label={t("Back to home")}
+          onClick={() => (playing ? setDialog("leave") : dispatch(goHome()))}
+        >
+          <HomeIcon />
+        </IconButton>
+      )}
 
       <Drawer anchor="bottom" open={open} onClose={() => setOpen(false)}>
         <List onClick={() => setOpen(false)}>

@@ -10,9 +10,8 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { goHome, startGame, setGameLength } from '../game/gameSlice';
+import { startGame, setGameLength } from '../game/gameSlice';
 import { GAME_LENGTH_OPTIONS, GAME_LENGTH_DESCRIPTION, type GameLength } from '../game/gameLength';
 import { changeSettings, selectSettings } from '../settings/settingsSlice';
 import { initGame } from './playSlice';
@@ -95,14 +94,6 @@ export const PlayCreator: React.FC = () => {
 
   return (
     <>
-      <IconButton
-        aria-label={t('Back to home')}
-        color="primary"
-        onClick={() => dispatch(goHome())}
-        sx={{ position: 'absolute', top: 8, left: 8 }}
-      >
-        <ArrowBackIcon />
-      </IconButton>
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2.5, mb: -2 }}>
         <Logo size="small" />
       </Box>
